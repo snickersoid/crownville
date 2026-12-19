@@ -3,6 +3,8 @@ import { useT } from '../i18n';
 import { formatNumber } from '../utils';
 import { getSiegePool, contributeSiegePool, withdrawSiegePool, getSiegeROI, startSiegeAttack, getKingBattleReplay, getKingReinforcements, contributeReinforcements, withdrawReinforcements } from '../api';
 import GameIcon from './GameIcon';
+import LampFund from './LampFund'; // LAMPFUND-1912
+import KingFold from './KingFold'; // KINGFOLD-1912
 
 const TROOP_EMOJI = { infantry: '/uploads/icon_troop_infantry.png', archers: '/uploads/icon_troop_archers.png', cavalry: '/uploads/icon_troop_cavalry.png', catapults: '/uploads/icon_troop_catapults.png' };
 const TROOP_KEYS = ['infantry', 'archers', 'cavalry', 'catapults'];
@@ -206,10 +208,12 @@ export default function KingPanel({ kingStatus, onClose, onAttack, onWatchReplay
         <button className="king-panel__close" onClick={onClose}>✕</button>
 
         <div className="king-panel__header">
-          <div className="king-panel__crown">👑</div>
+          <div className="king-panel__crown"><img src="/ui-icons/ic-king.png" alt="" style={{ width: 64, height: 64, borderRadius: '50%', filter: 'drop-shadow(0 0 8px rgba(255,190,60,0.5))' }} /></div>{/* ART-1912 */}
           <h2 className="king-panel__title">{kingStatus.name}</h2>
           <div className="king-panel__subtitle">{t('king.treasury')}</div>
         </div>
+        <LampFund /> {/* LAMPFUND-1912 */}
+        <KingFold treasury={treasuryBalance} troops={totalTroops}> {/* KINGFOLD-1912 */}
 
         {reigning && reigning.active && (
           <div className="king-panel__reigning">
@@ -669,6 +673,7 @@ export default function KingPanel({ kingStatus, onClose, onAttack, onWatchReplay
             </div>
           )}
         </div>
+        </KingFold> {/* KINGFOLD-1912 */}
       </div>
     </div>
   );

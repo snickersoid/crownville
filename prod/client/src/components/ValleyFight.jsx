@@ -49,6 +49,9 @@ export default function ValleyFight({ battleData, targetId, onFinished, onLiveFi
       foe: { th: num(o.townhall?.level), pow: num(o.power), myPow: num(p.power), men: TYPES.reduce((s, t) => s + defTroops[t], 0), canNext: !!nextRef.current, vasilisk: !!o.vasilisk, loot, shield: !!sc.shieldFrame, atk },
       atkPow: Number(p.power) || 1, defPow: Number(o.power) || 1,
       fort: {}, castleLevel: 1, style: 'classic', atkStyle: 'classic', store: {}, atkRes: {}, defRes: {},
+      // «Одинаковые функции перед матчем» (Дрон 19.12): карточка соперника уже показана в поиске,
+      // в долине её не дублируем — бой открывается сразу. Для мести/осады (без карточки) карточка остаётся.
+      skipFoe: !!scoutRef.current,
     };
     fetch('/api/td3/fight', { method: 'POST', headers: hdr(), cache: 'no-store', body: JSON.stringify({ targetId: targetId || battleData?.wave?.target || null }) })
       .then((r) => (r.ok ? r.json() : null)).catch(() => null)

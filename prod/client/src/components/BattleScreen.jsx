@@ -2003,6 +2003,9 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
   const [scoutPos, setScoutPos] = useState(-1);
   const [scoutInfo, setScoutInfo] = useState(null);
   const [scouting, setScouting] = useState(false);
+  // Журнал целей авто-поиска (долина) — для кнопки «Назад» (Дрон 19.12: «вернуться, если случайно нажал дальше»).
+  const [foeHist, setFoeHist] = useState([]);
+  const [foePos, setFoePos] = useState(-1);
   // «Список обидчиков» — те, от кого игрок потерпел поражение (атака/защита).
   const [offenders, setOffenders] = useState([]);
   const [myPower, setMyPower] = useState(0);
@@ -2178,6 +2181,7 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
       setDomeData(null);
       setBattleData(data);
       setScoutData(null);
+      setFoeHist([]); setFoePos(-1); // сброс журнала целей после старта боя (Дрон 19.12)
       if (opts.revenge) loadOffenders();
       if (data.attackInfo) setAtkInfo(data.attackInfo);
       setPhase('prebattle');
@@ -2416,10 +2420,31 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
       setScoutData(target); foeScoutRef.current = target;
       // Дрон 19.12: «без моего согласия иду в бой на сильных» — бой больше не стартует сам.
       // Показываем карточку соперника (сила/добыча/щит), игрок сам жмёт «В бой» или «Искать другого».
+      // Ведём журнал показанных целей, чтобы можно было вернуться «Назад».
+      setFoeHist(h => [...h, target]); setFoePos(p => p + 1);
     } finally { setAutoBusy(false); }
   };
   useEffect(() => { if (autoMode) autoFightRef.current(false); }, []); // eslint-disable-line react-hooks/exhaustive-deps
   const handleNextFoe = useCallback(() => { autoFightRef.current(true); }, []); // «Другой соперник» в долине (3А)
+
+  // «Назад» / «вперёд» по журналу целей (Дрон 19.12: «вернуться, если случайно нажал дальше»).
+  // Назад идёт по уже показанным целям без траты билета; вперёд на последней цели — новая разведка.
+  const foeGoPrev = () => {
+    if (foePos <= 0) return;
+    const np = foePos - 1;
+    const prev = foeHist[np];
+    if (!prev) return;
+    setFoePos(np); setScoutData(prev); foeScoutRef.current = prev; setError(null);
+  };
+  const foeGoNext = () => {
+    if (foePos < foeHist.length - 1) {
+      const np = foePos + 1;
+      const next = foeHist[np];
+      setFoePos(np); setScoutData(next); foeScoutRef.current = next; setError(null);
+    } else {
+      autoFightRef.current(true); // свежая цель — тратит билет
+    }
+  };
 
   // «Вернуться в PvP» — не выходим в город, а сбрасываем экран боя обратно
   // к выбору соперника, чтобы игрок сразу атаковал следующего. Обновляем
@@ -2479,10 +2504,21 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                       ? <img src={scoutData.avatarUrl} alt="" style={{ width: 32, height: 32, borderRadius: '50%', objectFit: 'cover', border: '1px solid rgba(255,255,255,0.25)' }} />
                       : <GameIcon icon={scoutData.thIcon} size={26} />}
                     <div style={{ fontSize: 16, fontWeight: 700, textAlign: 'left' }}>
-                      {scoutData.clanTag ? `[${scoutData.clanTag}] ` : ''}{scoutData.username}
+                      {(scoutData.clanTag || scoutData.clanName) ? `[${scoutData.clanTag || scoutData.clanName}] ` : ''}{scoutData.username}
                       {scoutData.leagueName && <div style={{ fontSize: 12, color: '#9fb6d0', fontWeight: 600 }}>{scoutData.leagueIcon} {scoutData.leagueName}</div>}
                     </div>
                   </div>
+                  {/* Дрон 19.12: щит показываем ПЕРВЫМ, чтобы игрок решил, нападать ли. */}
+                  {scoutData.shieldFrame && (
+                    <div style={{ background: 'rgba(255,80,80,0.16)', border: '1px solid #ff6b6b', borderRadius: 10, padding: '8px 12px', marginBottom: 10, fontSize: 14, fontWeight: 800, color: '#ffb3b3', lineHeight: 1.35 }}>
+                      🛡️ У соперника NFT-щит — {scoutData.scouterHasSword ? 'меч пробьёт' : 'без меча не пробьёшь'}
+                    </div>
+                  )}
+                  {!scoutData.shieldFrame && scoutData.underShield && (
+                    <div style={{ background: 'rgba(255,80,80,0.16)', border: '1px solid #ff6b6b', borderRadius: 10, padding: '8px 12px', marginBottom: 10, fontSize: 14, fontWeight: 800, color: '#ffb3b3', lineHeight: 1.35 }}>
+                      🛡️ Цель под куполом — {scoutData.scouterHasSword ? 'меч пробьёт' : 'обычная атака не пройдёт'}
+                    </div>
+                  )}
                   {(() => {
                     const enemyPower = Math.max(0, Math.round(scoutData.effectivePower || scoutData.power || 0));
                     const myPower = Math.max(0, Math.round(scoutData.myPower || 0));
@@ -2516,9 +2552,6 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                     <span>🗡️ {formatNumber(scoutData.totalTroops)} войск</span>
                     {scoutData.fortressLevel > 0 && <span>🏰 {scoutData.fortressLevel} ур.</span>}
                   </div>
-                  {scoutData.shieldFrame && (
-                    <div style={{ marginBottom: 8, fontSize: 13, color: '#ffb3b3', fontWeight: 700 }}>🛡️ У соперника NFT-щит — без меча не пробьёшь</div>
-                  )}
                   {(() => {
                     const lp = scoutData.lootPreview;
                     if (!lp) return null;
@@ -2536,11 +2569,27 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                       </div>
                     );
                   })()}
+                  {/* «атак осталось» перенесено из карточки долины сюда (Дрон 19.12): карточка долины больше не дублируется */}
+                  {atkInfo && !atkInfo.unlimited && (() => {
+                    const left = Math.max(0, (atkInfo.limit ?? 0) - (atkInfo.used || 0));
+                    return (
+                      <div style={{ marginBottom: 10, fontSize: 13, color: '#cfc3a8' }}>
+                        ⚔️ Атак сегодня осталось: <b style={{ color: left > 0 ? '#6bff6b' : '#ff6b6b' }}>{left}/{atkInfo.limit}</b>
+                        {atkInfo.tickets > 0 ? <span style={{ color: '#ff9b55' }}> +🎫{atkInfo.tickets}</span> : null}
+                      </div>
+                    );
+                  })()}
                   <button onClick={() => handleStart(false, extraBuyRef.current, { targetId: scoutData.id, auto: true })} disabled={loading} style={{ width: '100%', padding: '13px 10px', marginBottom: 8, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 16, color: '#fff', background: 'linear-gradient(#e2503f,#a82519)' }}>
                     {loading ? '…' : '⚔️ В бой'}
                   </button>
-                  <button onClick={() => autoFightRef.current(true)} disabled={loading} style={{ width: '100%', padding: '11px 10px', marginBottom: 8, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 15, color: '#fff', background: 'linear-gradient(#4a6db0,#2f4a7a)' }}>🔄 Искать другого</button>
-                  <button onClick={onClose} style={{ width: '100%', padding: '10px 10px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>Закрыть</button>
+                  <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
+                    <button onClick={foeGoPrev} disabled={loading || foePos <= 0} style={{ flex: 1, padding: '11px 8px', border: 0, borderRadius: 12, fontWeight: 800, fontSize: 14, color: '#fff', background: foePos <= 0 ? 'linear-gradient(#4a4a52,#33333a)' : 'linear-gradient(#5a7bb8,#3a5588)', opacity: foePos <= 0 ? 0.55 : 1 }}>⬅️ Назад</button>
+                    <button onClick={foeGoNext} disabled={loading} style={{ flex: 1, padding: '11px 8px', border: 0, borderRadius: 12, fontWeight: 800, fontSize: 14, color: '#fff', background: 'linear-gradient(#4a6db0,#2f4a7a)' }}>🔄 Искать другого</button>
+                  </div>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button onClick={() => setShowStats(true)} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#4a5a3a,#33422a)' }}>📊 История боёв</button>
+                    <button onClick={onClose} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>Закрыть</button>
+                  </div>
                 </>
               ) : (
                 <>
@@ -2563,7 +2612,10 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                     );
                   })()}
                   <button onClick={() => autoFightRef.current(false)} style={{ width: '100%', padding: '12px 10px', marginBottom: 8, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 16, color: '#fff', background: 'linear-gradient(#e2503f,#a82519)' }}>🔄 Искать снова</button>
-                  <button onClick={onClose} style={{ width: '100%', padding: '11px 10px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 15, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>Закрыть</button>
+                  <div style={{ display: 'flex', gap: 8 }}>
+                    <button onClick={() => setShowStats(true)} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#4a5a3a,#33422a)' }}>📊 История боёв</button>
+                    <button onClick={onClose} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>Закрыть</button>
+                  </div>
                 </>
               )}
             </div>
