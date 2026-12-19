@@ -1205,15 +1205,15 @@ router.post('/distribute', (req, res) => {
   const isLeader = targetRole === 'leader' || clan.leaderId === targetId;
   let tier, dailyCaps, thLevel, ageDays;
   if (isLeader) {
-    // 2026-09-08: лидер по-прежнему безлимитен по РЕСУРСАМ (это его казна и
-    // игра клана), но НЕ по TON. Безлимит по TON превращал казну в канал
-    // обналички: посторонние аккаунты донатили, лидер выдавал всё себе и
-    // выводил. За полчаса так прошло 88 TON. Ресурсы оставляем как были,
-    // чтобы клан не сломался.
+    // 2026-12-19 (Дрон): лидер — хозяин своего клана и ограничений не имеет,
+    // в том числе по TON. Прежний потолок 3 TON/сутки (CLAN_DIST_CAP_LEADER_TONS)
+    // снят. (Ранее, 2026-09-08, его вводили против обналички казны: безлимит
+    // по TON давал лидеру канал вывода — за полчаса проходило 88 TON. Если
+    // снова увидим злоупотребление, вернуть env CLAN_DIST_CAP_LEADER_TONS=3.)
     tier = 'leader';
     dailyCaps = {
       gold: Infinity, food: Infinity, wood: Infinity, ore: Infinity,
-      tons: Number(process.env.CLAN_DIST_CAP_LEADER_TONS ?? 3),
+      tons: Infinity,
     };
     thLevel = null; ageDays = null;
   } else {

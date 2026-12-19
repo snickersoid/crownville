@@ -31,6 +31,7 @@ import treasureKeeperRoutes from './routes/treasure-keeper.js';
 import skinboxRoutes from './routes/skinbox.js';
 import citySkinRoutes from './routes/city-skins.js';
 import kingdomRoutes from './routes/kingdom.js';   // витрина королевств (13.12.2026)
+import lampFundRoutes from './routes/lamp-fund.js'; // LAMPFUND-1912
 import nftMintRoutes from './routes/nft-mint.js'; // 12.12 Royal Tap: подписанный запрос на минт NFT-скина
 import tapperRoutes, { boostFulfilRouter } from './routes/tapper.js';   // «Королевский тап» (07.12.2026, стейдж)   // платные скины главного экрана (04.12.2026)
 import { refundAllActiveRounds, startEggFlushPoller } from './fair.js';
@@ -251,6 +252,7 @@ app.use('/api/walkers', telegramAuth, apiLimiter, walkersRoutes);
 app.use('/api/skinbox', telegramAuth, apiLimiter, skinboxRoutes);
 app.use('/api/city-skins', telegramAuth, apiLimiter, citySkinRoutes);
 app.use('/api/kingdom', telegramAuth, apiLimiter, kingdomRoutes);
+app.use('/api/lamp-fund', telegramAuth, apiLimiter, lampFundRoutes); // LAMPFUND-1912
 app.use('/api/nft-mint', telegramAuth, apiLimiter, nftMintRoutes);
 const tapperLimiter = rateLimit({ windowMs: 60 * 1000, max: 240, standardHeaders: true, legacyHeaders: false,
   keyGenerator: (req) => req.telegramId || req.ip, message: { ok: false, error: 'Too many requests' } });

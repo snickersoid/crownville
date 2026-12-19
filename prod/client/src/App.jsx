@@ -1378,6 +1378,7 @@ export default function App() {
   // KINGALERT-1812 (Олег 18.12): «!» на иконке Короля гаснет после того, как игрок
   // зашёл посмотреть. Запоминаем attackAt, для которого уже смотрели — при новом
   // окне атаки (новый attackAt) «!» появляется снова.
+  const [lampSeen, setLampSeen] = useState(() => { try { return localStorage.getItem('cv.lamp.seen1912') === '1'; } catch { return true; } }); // LAMPBADGE-1912
   const [kingAlertSeenAt, setKingAlertSeenAt] = useState(() => {
     try { return localStorage.getItem('cv.king.alertSeenAt') || ''; } catch { return ''; }
   });
@@ -1428,6 +1429,7 @@ export default function App() {
 
   const openKing = useCallback(() => {
     setShowKing(true);
+    setLampSeen(true); try { localStorage.setItem('cv.lamp.seen1912', '1'); } catch {} // LAMPBADGE-1912
     const at = state?.kingStatus?.attackAt;
     if (at) {
       const key = String(at);
@@ -2858,7 +2860,7 @@ export default function App() {
                   <Drag id="king">
                   <button className="king-float-btn" onClick={openKing} title={t('king.treasury')}>
                     <SkinImg className="rail-ic" src="/ui-icons/ic-king.png" alt="" />
-                    {state.kingStatus && state.kingStatus.canAttack && String(state.kingStatus.attackAt ?? '') !== kingAlertSeenAt && <span className="king-float-btn__alert">!</span>}
+                    {((state.kingStatus && state.kingStatus.canAttack && String(state.kingStatus.attackAt ?? '') !== kingAlertSeenAt) || !lampSeen) && <span className="king-float-btn__alert">!</span>}{/* LAMPBADGE-1912 */}
                     {state.kingStatus?.activeBattle && <span className="king-float-btn__replay">▶</span>}
                     {state.kingStatus?.canAttack
                       ? <FloatTimer label={t('ftimer.ready')} variant="ready" />

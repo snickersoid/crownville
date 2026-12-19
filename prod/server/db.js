@@ -161,6 +161,8 @@ class DB {
     this._migrateOlegSwordToAnykey20261211();
     this._migratePashaShieldToAnykey20261214();
     this._migrateItemMarketGoldFloor20261213();
+    this._migrateViksurShieldExtend20261219();
+    this._migrateMarketClearReturn20261219();
     await this._migratePackQuestGrantVictor20261213();
     // Гидратация оверлея аренды реликтов после миграций (аренды переживают рестарт).
     try { refreshReliktRentalOverlay((this.data.settings.artifactRentals || {}).listings || []); } catch { /* ignore */ }
@@ -779,6 +781,82 @@ class DB {
       console.log('[migrate] viksurShieldExtend20261121: лот не найден или уже изменён — пропуск');
     }
     this.setSetting('viksurShieldExtend20261121', true);
+  }
+
+  // Дрон 2026-12-19: «@viksur72 у него мой щит в аренде. Продли аренду на 2 месяца бесплатно» —
+  // лот аренды rent_1792677076_446 (щит moodpack-142642, Дрон → 1283390418): rentedUntil +60 сут.
+  // Без оплаты. Идемпотентно: флаг + сверка исходного срока.
+  // Бэкап: backup-artifactRentals-pre-viksur-extend-20261219.json.
+  _migrateViksurShieldExtend20261219() {
+    if (this.data.settings.viksurShieldExtend20261219) return;
+    const r = this.data.settings.artifactRentals;
+    const l = (r && Array.isArray(r.listings)) ? r.listings.find((x) => x && x.id === 'rent_1792677076_446') : null;
+    if (l && String(l.rentedBy) === '1283390418' && l.rentedUntil === 1797861099) {
+      l.rentedUntil += 60 * 86400;
+      l.days = (Number(l.days) || 60) + 60;
+      this.setSetting('artifactRentals', r);
+      console.log(`[migrate] viksurShieldExtend20261219: лот ${l.id} продлён до ${new Date(l.rentedUntil * 1000).toISOString()}`);
+    } else {
+      console.log('[migrate] viksurShieldExtend20261219: лот не найден или уже изменён — пропуск');
+    }
+    this.setSetting('viksurShieldExtend20261219', true);
+  }
+
+  // Дрон 2026-12-19: «Отчистить рынок, вернуть все лоты владельцам».
+  // Снимаем ВСЕ активные лоты на продажу ресурсов и все заявки на покупку (биды),
+  // возвращая владельцам заэскроенное (ресурсы/яйца/эскроу GRAM-голд) БЕЗ комиссий и
+  // БЕЗ скима в «склад грабежа» (_noLootSkim) — это админ-возврат, а не отмена игроком.
+  // Предметный рынок (kind==='item') не трогаем: билеты за победы на него не действуют.
+  // Идемпотентно: флаг + отмена только active-ордеров (повторный проход их уже не видит).
+  _migrateMarketClearReturn20261219() {
+    if (this.data.settings.marketClearReturn20261219) return;
+    const now = Math.floor(Date.now() / 1000);
+    // pair -> sell-ресурс (совпадает с getPairInfo в routes/market.js)
+    const SELL_RES = { food_gold: 'food', wood_gold: 'wood', ore_gold: 'ore', gold_ton: 'gold', eggs_ton: 'eggs', eggs_gold: 'eggs' };
+    let lotsReturned = 0, bidsRefunded = 0, skipped = 0;
+    const journal = [];
+
+    // 1) Лоты на продажу (getActiveOrders уже отсекает kind==='item' и side==='buy')
+    for (const o of this.getActiveOrders(null)) {
+      if (String(o.playerId) === 'SYSTEM') { skipped++; continue; }
+      const ret = Number(o.originalAmount || o.amount) || 0;
+      const res = SELL_RES[o.pair];
+      const p = this.data.players[o.playerId];
+      if (!p || !res) { skipped++; continue; }
+      if (res === 'eggs') {
+        const before = Number(p.basiliskEggs) || 0;
+        this.updatePlayer(o.playerId, { basiliskEggs: Math.floor(before + ret) });
+      } else {
+        const before = Number((p.resources || {})[res]) || 0;
+        this.updatePlayer(o.playerId, { resources: { ...(p.resources || {}), [res]: +(before + ret).toFixed(1) }, _noLootSkim: true });
+      }
+      this.updateOrder(o.id, { status: 'cancelled', cancelledAt: now, cancelReason: 'market_clear_return' });
+      journal.push({ id: o.id, pid: o.playerId, type: 'lot', pair: o.pair, resource: res, amount: ret });
+      lotsReturned++;
+    }
+
+    // 2) Заявки на покупку (биды): возврат заэскроенной валюты
+    for (const o of this.getActiveBuyOrders(null)) {
+      if (String(o.playerId) === 'SYSTEM') { skipped++; continue; }
+      const esc = Number(o.escrow) || 0;
+      const p = this.data.players[o.playerId];
+      if (!p) { skipped++; continue; }
+      if (o.escrowCurrency === 'ton') {
+        const before = Number(p.tons) || 0;
+        this.updatePlayer(o.playerId, { tons: +(before + esc).toFixed(4) });
+        journal.push({ id: o.id, pid: o.playerId, type: 'bid', pair: o.pair, resource: 'ton', amount: esc });
+      } else {
+        const before = Number((p.resources || {}).gold) || 0;
+        this.updatePlayer(o.playerId, { resources: { ...(p.resources || {}), gold: +(before + esc).toFixed(1) }, _noLootSkim: true });
+        journal.push({ id: o.id, pid: o.playerId, type: 'bid', pair: o.pair, resource: 'gold', amount: esc });
+      }
+      this.updateOrder(o.id, { status: 'cancelled', escrow: 0, cancelledAt: now, cancelReason: 'market_clear_return' });
+      bidsRefunded++;
+    }
+
+    this.setSetting('marketClearReturn20261219', true);
+    console.log(`[migrate] marketClearReturn20261219: возвращено лотов=${lotsReturned}, бидов=${bidsRefunded}, пропущено=${skipped}`);
+    if (journal.length) console.log(`[migrate] marketClearReturn20261219 journal: ${JSON.stringify(journal)}`);
   }
 
   // Olegka 2026-12-05 (голос): «меч у Виталия 19874 … поставь его на меня, я у него купил».

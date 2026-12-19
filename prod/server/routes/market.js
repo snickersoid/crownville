@@ -141,6 +141,16 @@ const CANCEL_FEE_GOLD = Number(process.env.MARKET_CANCEL_GOLD_FEE) || 3000;
 const orderLocks = new Set();
 const playerLocks = new Set();
 const MAX_ACTIVE_ORDERS = 10;
+// Дрон 19.12.2026 (идея Дмитрия👑 @licmen78): бои дают «билеты» на рынок —
+// число лотов на продажу зависит от побед в боях (player.battlesWon).
+// 30 побед = 1 лот, потолок 10 лотов (300 побед). Переопределяется через
+// MARKET_WINS_PER_LOT / MARKET_MAX_LOTS_BY_WINS. Заявки на покупку (bid) не ограничиваются.
+const WINS_PER_LOT = Number(process.env.MARKET_WINS_PER_LOT) || 30;
+const MAX_LOTS_BY_WINS = Number(process.env.MARKET_MAX_LOTS_BY_WINS) || 10;
+function getMaxSellLots(player) {
+  const wins = Number(player?.battlesWon || 0);
+  return Math.max(0, Math.min(MAX_LOTS_BY_WINS, Math.floor(wins / WINS_PER_LOT)));
+}
 const MAX_LOT_AMOUNT = Number(process.env.MARKET_MAX_LOT) || 1_000_000_000; // Oleg 2026-08-16: max lot 1 млрд ресурсов
 const MAX_LOT_HARD_CAP = 1_000_000_000; // жёсткий потолок: не больше 1 млрд на ордер даже с бонусом
 
@@ -464,8 +474,20 @@ router.post('/create-order', (req, res) => {
   }
 
   const activeOrders = db.getPlayerOrders(telegram_id).filter(o => o.status === 'active');
-  if (activeOrders.length >= MAX_ACTIVE_ORDERS) {
-    return res.status(400).json({ error: `Maximum ${MAX_ACTIVE_ORDERS} active orders` });
+  // Билеты на рынок (Дрон 19.12): лимит лотов на продажу = победы / 30, потолок 10.
+  const maxSellLots = getMaxSellLots(player);
+  const winsForLot = Number(player.battlesWon || 0);
+  if (maxSellLots <= 0) {
+    return res.status(400).json({
+      error: `Чтобы выставлять лоты на продажу, нужны победы в боях: 30 побед = 1 лот, 300 побед = 10 лотов. У тебя ${winsForLot} побед.`,
+      code: 'market_ticket', wins: winsForLot, maxLots: 0,
+    });
+  }
+  if (activeOrders.length >= maxSellLots) {
+    return res.status(400).json({
+      error: `Лимит лотов на продажу — ${maxSellLots} (за ${winsForLot} побед). Побеждай в боях: 30 побед = 1 лот, до 10 лотов.`,
+      code: 'market_ticket', maxLots: maxSellLots, wins: winsForLot,
+    });
   }
 
   const actualCost = amount;

@@ -161,8 +161,11 @@ function spawn(side,type,lane,free){
 /* Бой пачками (Дрон 17.12): каждый выпущенный отряд — на сервер; он отвечает, хватает ли уже сил (fate). */
 let waveQ=Promise.resolve();
 function waveSend(type){const id=EXT.wave.id;waveQ=waveQ.then(()=>fetch('/api/battle/wave/deploy',{method:'POST',headers:liveHdr(),body:JSON.stringify({id,type})}).then(r=>r.json()).then(j=>{if(j&&j.vasilisk&&G&&G.state==='battle'){EXT.fate='loss';say('🐉 Василиск сжёг выпущенный отряд!');for(const t of TYPES)G.A.cards[t]=0;for(const q of G.squads)if(q.side==='A'&&!q.dead){q.hp=0;q.dead=true;fx('fire',q.lx,q.y,1.2);}finish('D');return;}
- if(!j||!j.fate||!G||G.state!=='battle')return;const was=EXT.fate;EXT.fate=j.fate;G.waveN++;
- if(j.fate==='win'){if(was!=='win')say('Сил хватает — ворота падут!');}else say('Пока мало сил — выпускай ещё отряды');}).catch(()=>{}));}
+ if(!G||G.state!=='battle')return;if(!j||!j.fate){G.waveN++;if(j&&j.error==='wave_gone')waveGone();return;}const was=EXT.fate;EXT.fate=j.fate;G.waveN++;
+ if(j.fate==='win'){if(was!=='win')say('Сил хватает — ворота падут!');}else say('Пока мало сил — выпускай ещё отряды');}).catch(()=>{if(G&&G.state==='battle')G.waveN++;}));}
+/* WAVEGONE-1912 (Ден Is: «урон не идёт, хотя время есть, потом проигрыш»): ответ сервера с ошибкой тоже считаем —
+   иначе G.waveN<G.waveSent и бой молча тянулся до таймера. Бой пропал на сервере (перезапуск) — честно закрываем, войска не списаны. */
+function waveGone(){if(!G||G._gone)return;G._gone=true;say('⚠ Связь с боем потеряна (сервер обновлялся). Войска целы — начни бой заново.');G.msgT=5;setTimeout(closeExt,2600);}
 
 function say(m){G.msg=m;G.msgT=1.6;}
 function rb(side,k){const r=EXT&&(side==='A'?EXT.atkRes:EXT.defRes);return r?Number(r[k])||0:0;}
@@ -795,7 +798,7 @@ loadMaps();loadAtlases();if(EXT_OK())loadBanners();
 function EXT_OK(){try{return !!(window.parent!==window&&window.parent.__valleyCfg);}catch(e){return false;}}
 let ext=null;try{ext=window.parent!==window&&window.parent.__valleyCfg;}catch(e){}
 if(ext&&ext.live){applyExt(ext);LIVE=ext.live;AUTO=autoSaved();loadSprites();loadFort();buildBg();newGame(LIVE.side==='A'?'attack':'defense',1);G.ctl={A:'remote',D:'remote'};G.squads=[];show(null);say(LIVE.side==='D'?'На тебя напали! Защищайся':'Живой бой!');if(AUTO)setTimeout(()=>liveCmd({k:'auto',v:true}),400);}
-else if(ext&&ext.real&&ext.wave&&ext.mode!=='defense'){applyExt(ext);AUTO=autoSaved();loadSprites();loadFort();buildBg();newGame('attack');show(null);tutMaybe();nextOn();say('Штурм: '+ENEMY);}
+else if(ext&&ext.real&&ext.wave&&ext.mode!=='defense'){applyExt(ext);AUTO=autoSaved();loadSprites();loadFort();buildBg();newGame('attack');show(null);tutMaybe();if(ext.skipFoe){say('Выпускай отряды!');}else{nextOn();say('Штурм: '+ENEMY);}}
 else if(ext){applyExt(ext);loadSprites();loadFort();buildBg();newGame('auto');showBrief(ext.mode==='defense'?'defense':'attack');}else{buildBg();newGame('auto');}
 requestAnimationFrame(frame);
 </script>
