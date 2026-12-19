@@ -1,0 +1,33 @@
+Звуки боя «Битвы за долину» — из библиотеки Crownville: Новые Земли (OpenGameArt.org).
+
+Crownville: Новые Земли — звуки и эффекты боя (OpenGameArt.org)
+
+Звуки (assets/sfx):
+- "Fleshy Fight Sounds" by will_leamon — OGA-BY 3.0 — https://opengameart.org/content/fleshy-fight-sounds
+- "20 Sword Sound Effects (Attacks and Clashes)" by StarNinjas — CC0 — https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes
+- "10 Impact/Shield Blocks" by StarNinjas — CC0 — https://opengameart.org/content/10-impactshield-blocks
+- "Swishes Sound Pack", "RPG Sound Pack" by artisticdude — CC0 — https://opengameart.org/content/swishes-sound-pack , https://opengameart.org/content/rpg-sound-pack
+- "Deep Bone Crack/Break SFX" by Zane Little Music — CC0 — https://opengameart.org/content/deep-bone-crackbreak-sfx
+- "Bones Rattle" by congusbongus — CC0 — https://opengameart.org/content/bones-rattle
+- "Monster or Beast Sounds" by pauliuw — CC0 — https://opengameart.org/content/monster-or-beast-sounds
+- "Medieval Sound Effects: Weapon Textures" by Ben Jaszczak & Brian Nelson (StillNorthMedia) — CC0 — https://opengameart.org/content/medieval-sound-effects-weapon-textures
+
+Эффекты (assets/vfx):
+- "Weapon Slash - Effect" by Cethiel — CC0 — https://opengameart.org/content/weapon-slash-effect
+- "RPG VFX pack" by System G6 — CC0 — https://opengameart.org/content/rpg-vfx-pack
+- "Animated particle effects #2" by para — CC0 — https://opengameart.org/content/animated-particle-effects-2
+
+Цитадель — звуки и музыка (все CC0, OpenGameArt.org)
+- Heartfelt Battle (Loopable) — https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn
+- War Horns (Eldritch Grim) — https://opengameart.org/node/153572
+- Horde War Drums loop (William Hector) — https://opengameart.org/node/176112
+- Birds and Wind - Ambient (Spring Spring) — https://opengameart.org/content/birds-and-wind-ambient-birds-wind-and-synth
+- Cannon fire, Battle at sea (Thimras) — https://opengameart.org/content/cannon-fire , https://opengameart.org/node/136787
+- 25 CC0 bang / firework SFX (rubberduck) — https://opengameart.org/node/92774
+- 100 CC0 metal and wood SFX (rubberduck) — https://opengameart.org/content/100-cc0-metal-and-wood-sfx
+- 100 CC0 SFX #2 (rubberduck) — https://opengameart.org/content/100-cc0-sfx-2
+- Fast Hammer SFX (themightyglider) — https://opengameart.org/node/79003
+- 50 RPG sound effects (Kenney) — https://opengameart.org/content/50-rpg-sound-effects
+- Freeze Spell (artisticdude), Ice spells (bart) — https://opengameart.org/content/freeze-spell-0 , https://opengameart.org/content/ice-spells
+Стрелы, тетива, гибель, рёв — общие звуки боя из assets/sfx (см. assets/sfx/CREDITS.txt).
+- Medieval: The Bards Tale (RandomMind) — https://opengameart.org/content/medieval-the-bards-tale

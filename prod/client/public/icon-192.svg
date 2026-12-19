@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="192" viewBox="0 0 192 192">
+  <rect width="192" height="192" rx="32" fill="#1a2e0a"/>
+  <path d="M40 130 L56 60 L80 95 L96 50 L112 95 L136 60 L152 130 Z" fill="#f0c040" stroke="#c8a020" stroke-width="3"/>
+  <rect x="38" y="125" width="116" height="16" rx="4" fill="#f0c040" stroke="#c8a020" stroke-width="2"/>
+  <circle cx="62" cy="80" r="5" fill="#e74c3c"/>
+  <circle cx="96" cy="60" r="5" fill="#3498db"/>
+  <circle cx="130" cy="80" r="5" fill="#2ecc71"/>
+  <text x="96" y="170" font-size="18" font-family="Arial,sans-serif" font-weight="bold" fill="#f0c040" text-anchor="middle">CROWNVILLE</text>
+</svg>

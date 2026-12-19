@@ -1,0 +1,15 @@
+services:
+  crownville-admin:
+    build: .
+    container_name: crownville-admin
+    restart: unless-stopped
+    environment:
+      - TZ=Europe/Moscow
+      - ADMIN_PORT=3002
+      - GAME_API=http://host.docker.internal:3050
+      - BASIC_USER=crown
+      - BASIC_PASS=CrownVille2026Secure
+    ports:
+      - "3052:3002"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"

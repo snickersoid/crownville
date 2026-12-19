@@ -1,0 +1,320 @@
+# ЕДИНСТВЕННЫЙ compose прода Кроунвиля (сведён 12.12.2026). Других compose-файлов прода нет:
+# старый docker-compose.prod.yml лежит в archive/ и не используется. Выкат: /root/tools/deploy-safe.sh prod
+services:
+  crownville-db-prod:
+    image: postgres:16-alpine
+    container_name: crownville-db-prod
+    restart: unless-stopped
+    environment:
+      - POSTGRES_DB=crownville
+      - POSTGRES_USER=crownville
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - ./pgdata-prod:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crownville"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  crownville-prod:
+    build:
+      context: .
+      args:
+        VITE_ARTIFACTS_ENABLED: "true"
+    container_name: crownville-prod
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      - GOTH_SALE=on  # продажа «Готики», слово Алексея
+      - CYBER_SALE=on  # продажа «Киберпанка» 5 TON, слово Олега 05.12.2026 (выкл: убрать строку)
+      - ZONE_SALE=on  # продажа «Аномальной зоны» 5 TON, слово Олега 05.12.2026 (выкл: убрать строку)
+      - ATLANTIS_SALE=on  # продажа «Атлантиды» 5 TON, слово Олега 05.12.2026 (выкл: убрать строку)
+      - COAST_SALE=on  # продажа «Неонового берега» 5 TON, слово Олега 07.12.2026 (выкл: убрать строку)
+      - ISTANBUL_SALE=on  # продажа «Стамбула» 5 TON, слово Олега 07.12.2026 (выкл: убрать строку)
+      - KINGDOM_GIFTS=on  # подарки GRAM с баланса игры всем, слово Олега 13.12.2026; выключить: off
+      - ICE_SALE=on   # релиз 12.12: «Ледяное царство» за 2 TON (новым игрокам)
+      # Отмена правила «держать CROWN на кошельке, чтобы Рынок/Ратуша давали золото»
+      # (событие «Заморозка добычи золота» в economy-cap.js). Слово Олега 12.12.2026:
+      # правило отменить, всех разморозить. Вернуть заморозку — убрать строку.
+      - GOLD_FREEZE_EVENT=0
+      # MELT-SWITCH 12.12: переплавка легендарок в ресурсы. ВЫКЛЮЧЕНО до решения Олега/владельца (сейчас как было).
+      # cut10 = ресурсов в 10 раз меньше, off = переплавка выключена. Раскомментировать одну строку и
+      # docker compose up -d --no-deps crownville-prod (пересборка не нужна).
+      # - LEGENDARY_MELT_MODE=cut10
+      - LEGENDARY_MELT_MODE=off   # 12.12 ~21:25 МСК: выключена по слову владельца (источник гигантских лотов)
+      # 12.12 NFT-скины Royal Tap: скин действует у держателя NFT (слово владельца). Выключить = убрать ROYALTAP_FOLLOW; ключи в .env.prod
+      - ROYALTAP_FOLLOW=1
+      - ROYALTAP_API=https://nft.babayoga.pro/rt
+      - AUTOCARE=1   # автоопека 1657473399 до 08.11.2026, выключить: 0
+      - TZ=Europe/Moscow
+      - PORT=3001
+      - NODE_OPTIONS=--max-old-space-size=8192
+      # Штраф за неуплаченный оброк Стене АКТИВЕН и наступает СТРОГО после отсчёта
+      # прихода Ходоков — isWalkerSiege (Olegka 2026-09-16 «штраф наступает после
+      # отсчёта прихода ходоков, пока всё работает»). Флаг WALKERS_RAID_DISABLED=1
+      # (14.09) в рантайм так и не применился — раид/оброк всё это время работали, и
+      # Олег их подтвердил. Оставляем ВЫКЛ отключение (закомментировано), чтобы
+      # следующая пересборка не заглушила штраф. Реверс — раскомментировать строку.
+      # - WALKERS_RAID_DISABLED=1
+      # Рычаг «Амулет Дракариса выкуплен» (Olegka 2026-09-17: «исход должен зависеть
+      # от Александрина»). Амулет считается выкупленным → кнопка «Дракарис» активна у
+      # держателя (Александрин 410917964) в осаду; исход осады НЕ детерминирован
+      # Стеной, а решает нажатие: призвал Василиска — город спасён, не призвал —
+      # Стену пробивают (−50%) независимо от её мощи. Откат — снять флаг.
+      - WALKERS_FORCE_PURCHASED=1
+      - BOT_USERNAME=crownvillebot
+      - TON_NETWORK=mainnet
+      - WITHDRAW_CROWN_ENABLED=true
+      - HYDRA_CROWN_ALLOW=*   # минт HydraNFT за CROWN: кому видна кнопка («*» — всем)
+      # Корм для Василисков: перенос еды/дерева/руды в Basilisk (Олег 06.10.2026). Откат — убрать строку.
+      - FEED_BRIDGE_ENABLED=true
+      - TON_WALLET_VERSION=v5r1
+      - PAYOUT_WALLET_VERSION=v5r1
+      - REF_PAYOUT_WALLET_VERSION=v5r1
+      - ALLOWED_TELEGRAM_IDS=
+      - BETA_FOUNDERS=
+      - ALLOWED_ORIGINS=https://crownville.online,https://stage.crownville.online
+      - STATS_BOT_TOKEN=<TELEGRAM_BOT_TOKEN>
+      - STATS_CHAT_IDS=-1002196179399,-1002787398000
+      - EXTRA_STATS_BOTS=<TELEGRAM_BOT_TOKEN>|-1003727635702;<TELEGRAM_BOT_TOKEN>|-1003782535326,-1003898232828
+      - AMB_CHANNEL_ID=-1002075584176
+      - AMB_GROUP_ID=-1002196179399
+      - PACKS_ONLY_MODE=true
+      # «Зима» ВКЛЮЧЕНА (Олег 2026-08-17). С 14.09.2026 зима идёт по КАТЯЩЕМУСЯ
+      # календарю сезонов (server/winter.js → walkers.getSeasonAt), наступает каждый
+      # 4-й сезон синхронно с Ходоками. Здания НЕ рушатся; «холодные» королевства
+      # (не кормят очаг яйцами) замирают: добыча из пула и бои PvP останавливаются.
+      # Норма кормления (Олег 14.09.2026): 3 яйца/работника/сутки + паёк войск
+      # 1/4 яйца/юнит (WINTER_TROOP_EGG_DIVISOR=4, дефолт в коде).
+      # Выключить зиму: WINTER_ENABLED=false.
+      - WINTER_ENABLED=true
+      - WINTER_EGGS_PER_WORKER=3
+      - MM_PLAYER_ID=<ADMIN_TG_ID>
+      # Olegka 2026-09-02 «выключи все ММ»: ПОЛНОЕ вольное плавание. MM_FREE_FLOAT
+      # супер-килл — глушит ВСЁ: mm-market-sim снимает ask-ордера и не кроссит,
+      # reconcileBuyback/GoldTonCross выкуп выключены, авто-стратегия mm-engine
+      # (buy_and_relist) и артефактный mm-items не работают, золото-пуш дирижёра
+      # заморожен. Ценовой фид/свечи для графиков живут. Реверс — убрать эту строку.
+      # (Ранее стоял мягкий MM_NO_BUYOUT=true — «сами с собой без выкупа»; заменён.)
+      # 12.12.2026, слово Олега и владельца: боты на рынке отключены. Не убирать без их слова.
+      - MM_FREE_FLOAT=true
+      # Olegka 2026-10-04 «ММ на скупку ресов из казны в голде… пусть ММ торгуют ещё и
+      # сами с собой»: поверх вольного плавания сим-ММ (mmk_*) снова держат ask-книгу
+      # по wood/food/ore. Сама скупка — buy-only ММ казны в mm-engine.js
+      # (settings.mm_treasury_buyout_config, авто-стоп 31.10). Реверс — убрать строку.
+      # Olegka 2026-10-04 (позже) «ММ пусть выкупает ресы у игроков но не перепродаёт»:
+      # ask-книга сим-ММ снова выключена (ММ ресурсы не продаёт). Вернуть — раскомментировать.
+      # - MM_SELF_TRADE=true
+      # Olegka 2026-08-14: выпадение TON в рулетке ×2 (0.01 → 0.02).
+      - FAIR_TON_WEIGHT_MULT=0.02
+      # Fair season 8 (2026-06-25, 7 days): Telegram Gift grand prize odds.
+      # 1 in 10M paid spins — one winner per season. NEVER set FAIR_FORCE_OPEN
+      # on prod (it must follow the real season schedule in fair.js).
+      - FAIR_GIFT_SPIN_ODDS=1000000000
+      # Casino mini-games (Crash/Mines/Plinko/Ladder) — house-banked,
+      # provably-fair, 3% edge. Validated on stage, launched on prod 2026-06-25.
+      - GAMES_ENABLED=true
+      # 2026-05-21 King Battle Warm-Up: +100 attacks/day and +100 scouts/day
+      # for everyone for 3 days. Encourages mass PvP practice before the
+      # upcoming king fight. Reverts automatically at SCOUT/ATTACK PROMO
+      # UNTIL_TS — no code change needed afterwards, scout cap will fall
+      # back to SCOUT_BASE_MAX (20 + research) and attack limit to
+      # DAILY_ATTACK_BASE (10 + clan bonus).
+      #
+      # End: 1779656400 = 2026-05-25 00:00 MSK (24 мая, понедельник, ночь)
+      - DAILY_ATTACK_PROMO_UNTIL_TS=1779656400
+      - DAILY_ATTACK_PROMO_BASE=110
+      - DAILY_ATTACK_PROMO_CLAN=115
+      - DAILY_ATTACK_PROMO_NAME=king_warmup
+      - SCOUT_PROMO_UNTIL_TS=1779656400
+      - SCOUT_PROMO_MAX=120
+      - SCOUT_PROMO_NAME=king_warmup
+      # 2026-05-28 Oleg balance: unlimited daily attacks, no attack deploy cap,
+      # market lots capped at 100k (10 slots), orders auto-cancel at MSK midnight.
+      - DAILY_ATTACK_UNLIMITED=true
+      - BATTLE_DEPLOY_CAP=0
+      - MARKET_MAX_LOT=1000000000
+      # Lots are never auto-removed; unsold lots burn 1%/day (Oleg 2026-08-08).
+      - MARKET_ORDER_TTL_SEC=86400
+      - MARKET_DAILY_RESET_ENABLED=false
+      - TOURNAMENT_MAX_WALKOVERS_PER_DAY=15
+      # Same attacker → same victim: 4h before another PvP hit (persisted in DB).
+      - PVP_PAIR_COOLDOWN_SEC=14400
+      # Defender anti-dogpile window after any PvP hit (was 1h).
+      - PVP_DEFENDER_COOLDOWN_SEC=7200
+      # Winner attacking a much weaker army still pays meaningful losses.
+      - PVP_ARMY_SCALE_FLOOR=0.50
+      # Wrong captcha answer → 12 min PvP lockout.
+      - PVP_CAPTCHA_BAN_SEC=720
+      # P2P artifact/item market between players.
+      - ITEM_MARKET_ENABLED=true
+      # Army cap — POWER mode (Pavel 2026-05-23).
+      # Old "weighted points (1/2/3/4)" model was replaced by real
+      # base power (ATK+HP+DEF, ~68/54/88/74 per unit). HARD_CEILING
+      # is now 750k pwr. Audit on 2026-05-23 confirmed 0 overcap
+      # players under the new formula (top army 731k @ all-L5).
+      #
+      # The original Army→Artifacts transition (2-9 мая 2026) is
+      # historical: the auto-trim worker fired on 14.05.2026, trimmed
+      # 26 players, and persisted `army_cap_trim_applied_v1` in
+      # settings — the worker now short-circuits on every tick so the
+      # power-cap switch can never retroactively burn anyone.
+      #
+      # 1777719600 = 02.05.2026 14:00 MSK — activation TS, kept for
+      # phase math (we are past it, so phase = ENFORCED always).
+      - ARMY_CAP_ENABLED=true
+      - ARMY_CAP_ACTIVATION_TS=1777719600
+      - ARMY_EXCHANGE_ENABLED=true
+      - ARTIFACTS_ENABLED=true
+      - CRAFTING_ENABLED=true
+      # ARTIFACT_POWER_MULT stays at 0.25 until the NFT module ships —
+      # full-strength artifacts are reserved for the NFT economy. Shop is
+      # open so F2P can still buy common/rare via resources, but bonuses
+      # are dialed down so a paid epic doesn't trivialize PvP yet.
+      - ARTIFACT_POWER_MULT=0.25
+      - ARTIFACT_SHOP_ENABLED=true
+      - VITE_ARTIFACT_SHOP_ENABLED=true
+      # Forge fusion: dual-RNG adds a real failure chance. Tuned to
+      # 100/90/70/50 on 2026-05-04 per product decision.
+      - CRAFT_DUAL_RNG_ENABLED=true
+      - FORGE_RATE_COMMON=1.00
+      - FORGE_RATE_UNCOMMON=0.90
+      - FORGE_RATE_RARE=0.70
+      - FORGE_RATE_EPIC=0.50
+      # NOTE: ARMY_TRAIN_FREEZE_UNTIL_TS is not consumed by the server — it
+      # was a leftover comment marker. Real freeze logic is in army-cap.js
+      # gated by ARMY_CAP_ACTIVATION_TS + 7d. Keeping in sync for clarity.
+      - ARMY_TRAIN_FREEZE_UNTIL_TS=1778324400
+      # Rate-limit tuning (May 5 2026): split shared 120/min into per-area
+      # buckets so background polling doesn't starve foreground clicks.
+      - RATE_LIMIT_API=300
+      - RATE_LIMIT_SHOP=120
+      - RATE_LIMIT_CRAFT=60
+      # Emission pool — Re-enabled 2026-05-14 after fixing the share
+      # calculation bug (numerator/denominator bonus mismatch caused 1.5-3×
+      # overproduction on the May 7 first attempt). _recomputeTotalWeights
+      # now applies the same full bonus stack as the player's own weight,
+      # so shares sum to ~1.0 and total emission stays at the pool size.
+      # Pool sizes = average of stable telemetry days (May 8-13) WITHOUT
+      # compression — current emission stays steady, no income drop for
+      # existing players. New players entering the main pool (after 14d /
+      # TH4 graduation) dilute the veteran shares naturally.
+      # 🏭 Олег 2026-08-26: пул ресурсов ПОЛНОСТЬЮ убран — добыча только по зданиям
+      # + навыки/уровни героев (классика). Флаги ниже больше не читаются кодом
+      # (economy-cap.js isEmissionPoolEnabled/LogOnly жёстко возвращают false),
+      # оставлены выключенными для явности.
+      - EMISSION_POOL_ENABLED=false
+      - EMISSION_POOL_LOG_ONLY=false
+      # Oleg 2026-08-08: дневные пулы добычи ОСТАВИТЬ КАК БЫЛО (владелец: «пулы
+      # добычи не трогать»). Откат ×0.5-среза — вернул исходные значения.
+      # Экономику режем только через колесо ярмарки (см. server/fair.js).
+      - EMISSION_POOL_DAILY_GOLD=14500000
+      - EMISSION_POOL_DAILY_FOOD=49000000
+      - EMISSION_POOL_DAILY_WOOD=31700000
+      - EMISSION_POOL_DAILY_ORE=25500000
+      # 2026-05-14 19:30 MSK rebalance: first-day audit showed newbies
+      # earning 10x per weight unit vs veterans (newbie pool was sized
+      # for 30% of main weight, but newbies actually account for ~3%).
+      # 2026-05-21 bump: NEWBIE_PCT 0.05 → 0.15. The 5% setting + tight
+      # TH<3 cutoff left only ~2 players in the newbie bucket on prod, so
+      # the bucket was effectively dormant. Bumping to 15% gives the real
+      # newbies (TH1-TH2 in first week) a meaningful kickstart without
+      # also moving the goalposts on who counts as newbie (TH cutoff
+      # stays at 3 and age stays at 7d — Кристина TH3 deliberately stays
+      # in main pool with her honest share).
+      - EMISSION_POOL_NEWBIE_PCT=0.15
+      - EMISSION_POOL_NEWBIE_TH_LEVEL=3
+      # 2026-05-19 rebalance — see docker-compose.stage.yml for full doc.
+      # Phase 1: newbie now requires both age<7d AND TH<3 (was OR, age=14).
+      # Phase 2: per-player share cap inside each bucket.
+      # Phase 3C: free players (dep<MIN_DEPOSIT_TON) lose 90% rate after
+      # a 7-day grace window. Recovers ~10% of total emission previously
+      # leaking to long-tail freebies.
+      - EMISSION_POOL_NEWBIE_AGE_DAYS=7
+      - EMISSION_POOL_NEWBIE_MAX_SHARE=0.10
+      # 2026-05-19 23:00 MSK rolled back to 0.05 — Phase 3D + cap 0.10
+      # caused 213% pool overflow on prod (totalW too small to support
+      # whale-cap interactions). Phase 3D disabled below as well.
+      - EMISSION_POOL_MAIN_MAX_SHARE=0.05
+      - EMISSION_POOL_MIN_DEPOSIT_TON=0.5
+      # 2026-05-20: players complained that rate showed 10x less than their
+      # share-of-pool implied (Дмитрий 1657473399, Алексей 984368319: 0.5%
+      # share = +5/min instead of ~50/min). Phase 3C throttle was correct
+      # by design but invisible in UI and too aggressive. Decision:
+      #   - grace removed (0 days) — no honeymoon, same rule from day 1
+      #   - throttle softened from 0.10 to 0.50 — free farmers still
+      #     under-emit vs payers (2x gap, not 10x), but invested resources
+      #     into reinvest yard now feel like they pay off.
+      # Threshold (MIN_DEPOSIT_TON=0.5) intentionally unchanged.
+      - EMISSION_POOL_FREE_GRACE_DAYS=0
+      - EMISSION_POOL_FREE_RATE_AFTER_GRACE=0.50
+      # Phase 3D (2026-05-19 evening): tested with WEIGHT_BY_PAID=true,
+      # caused 213% pool overflow because shrunk totalW + 5% cap on top
+      # 25 payers summed to 250%. Disabled until we redesign the
+      # concentration mechanism (e.g., normalise sum-of-shares to 1.0
+      # rather than per-player hard cap). Phase 3C alone gives 52% pool
+      # utilisation with 10x payer/freebie gap, which is acceptable.
+      - EMISSION_POOL_WEIGHT_BY_PAID=false
+      - EMISSION_POOL_OWNER_ABSORB_PCT=0.15   # owner "откуп": established non-newbie farm -X% (owner 2026-08-06; 0=off)
+      - BATTLE_POWER_TILT=0.6   # 0=выкл эффект победителя (Дрон: перекрутило бой 07.08); подобрать мягче
+      # Optional emergency knob: if monitoring shows actual emission still
+      # > pool size, set to 1.1-1.5 to scale every player's share down.
+      # Default 1.0 = no correction (math should be self-consistent now).
+      # - EMISSION_POOL_TOTAL_BONUS_MULT=1.0
+      - DATABASE_URL=postgresql://crownville:<PASSWORD>@crownville-db-prod:5432/crownville
+    ports:
+      - "3050:3001"
+    volumes:
+      - ./data-prod:/app/server/data
+      - /root/.secrets/rt-open.key:/run/secrets/rt-open.key:ro   # RT-OPEN 13.12: общий ключ проверки входа в мини-приложения (задания Royal Tap)
+    depends_on:
+      crownville-db-prod:
+        condition: service_healthy
+
+  crownville-prod-tapper:
+    image: prod-crownville-prod:latest
+    container_name: crownville-prod-tapper
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      - TAPPER_STANDALONE=1
+      # 12.12 NFT-скины Royal Tap: скин действует у держателя NFT (слово владельца). Выключить = убрать ROYALTAP_FOLLOW; ключи в .env.prod
+      - ROYALTAP_FOLLOW=1
+      - ROYALTAP_API=https://nft.babayoga.pro/rt
+      - TAPPER_PORT=3002
+      - TAPPER_PG_POOL=30
+      - TAPPER_BOOSTS_FILE=/app/server/data/cfg/tapper-boosts.json
+      - STATS_BOT_TOKEN=<TELEGRAM_BOT_TOKEN>
+      - STATS_CHAT_IDS=-1002196179399,-1002787398000
+      # 12.12 бусты Royal Tap: продажа выключена в server/data/tapper-boosts.json (sale.on=false), отбивки через STATS_*
+      - TZ=UTC
+      - DATABASE_URL=postgresql://crownville:<PASSWORD>@crownville-db-prod:5432/crownville
+      - ALLOWED_TELEGRAM_IDS=
+      - BOT_USERNAME=crownvillebot
+    volumes:
+      - ./data-prod/tapper-cfg:/app/server/data/cfg:ro   # конфиг бустов Royal Tap (sale.on, цены) без пересборки
+      - /root/.secrets/rt-open.key:/run/secrets/rt-open.key:ro   # RT-OPEN 13.12: общий ключ проверки входа в мини-приложения (задания Royal Tap)
+    command: ["node", "tapper-service.js"]
+    ports:
+      - "127.0.0.1:3053:3002"
+    depends_on:
+      crownville-db-prod:
+        condition: service_healthy
+
+  crownville-bot-prod:
+    build: ./bot
+    container_name: crownville-bot-prod
+    restart: unless-stopped
+    env_file:
+      - .env.prod
+    environment:
+      - TZ=Europe/Moscow
+      # Совладельцы: владелец, Олег, Дрон — их задачи принимает инбокс автопилота
+      - TASK_ADMIN_IDS=<ADMIN_TG_ID>,<ADMIN_TG_ID>,446223925
+      - WEBAPP_URL=https://crownville.online
+      - GAME_API_INTERNAL=http://crownville-prod:3001/api/game
+    volumes:
+      - ./data-prod/bot-tasks:/app/tasks

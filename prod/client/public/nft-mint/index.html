@@ -1,0 +1,452 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>NoobGems — минт NFT скина</title>
+<!-- Royal Tap × NoobGems: страница минта NFT-скина (прод, 12.12.2026) и привязки кошелька (?bind=1).
+     Сервис минта: https://nft.babayoga.pro/rt (на 89, mainnet). Игра присылает подписанный запрос ?t=<ticket> (POST /api/nft-mint/ticket).
+     Счёт показываем КАК ЕСТЬ: сумму и комментарий на клиенте не правим. -->
+<style>
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#fff;
+  background:radial-gradient(120% 80% at 50% 0%,#3a1a7a 0%,#120828 55%,#07030f 100%)}
+.wrap{max-width:440px;margin:0 auto;padding:18px 16px 40px}
+.demo{display:none;background:#ffb400;color:#2a1600;font-weight:900;font-size:13px;text-align:center;padding:8px 10px;border-radius:10px;margin-bottom:14px}
+.brand{display:flex;align-items:center;gap:10px;margin-bottom:16px}
+.brand .gem{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,#7b3cff,#2fd0ff);display:flex;align-items:center;justify-content:center;font-size:22px}
+.brand b{font-size:22px;letter-spacing:.3px}.brand small{display:block;opacity:.7;font-size:12px}
+.card{background:rgba(255,255,255,.06);border:1px solid rgba(123,60,255,.5);border-radius:20px;padding:14px;margin-bottom:14px}
+.art{position:relative;border-radius:14px;overflow:hidden;aspect-ratio:2/3;background:#1d0f3a;max-width:320px;margin:0 auto}
+.art img{width:100%;height:100%;object-fit:cover;display:block}
+h1{font-size:22px;margin:12px 0 4px}
+.sub{opacity:.75;font-size:14px;margin:0 0 10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-top:1px solid rgba(255,255,255,.08);font-size:14px}
+.row em{font-style:normal;font-weight:900;color:#2fd0ff;text-align:right}
+.btn{width:100%;border:0;border-radius:14px;padding:14px;font-size:16px;font-weight:900;color:#fff;cursor:pointer;margin-top:10px;
+  background:linear-gradient(90deg,#7b3cff,#2fd0ff)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.2)}
+.btn.small{width:auto;padding:8px 12px;font-size:13px;margin-top:0;border-radius:10px}
+.ok{display:none;text-align:center;padding:10px;border-radius:12px;background:rgba(47,208,160,.15);border:1px solid #2fd0a0;margin-top:10px;font-weight:800;word-break:break-all}
+.ok a{color:#2fd0ff}
+.warn{display:none;text-align:center;padding:10px;border-radius:12px;background:rgba(255,180,0,.12);border:1px solid #ffb400;margin-top:10px;font-weight:700;font-size:14px}
+.err{color:#ff7a7a;font-size:13px;min-height:18px;margin-top:6px;word-break:break-word}
+.wallet{font-size:13px;opacity:.85;text-align:center;margin-top:6px;word-break:break-all}
+.step{font-size:12px;opacity:.6;text-transform:uppercase;letter-spacing:.6px;margin-bottom:6px}
+.inv{display:none;font-size:13px;margin-top:10px;padding:10px;border-radius:12px;background:rgba(0,0,0,.25)}
+.inv div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.inv span:last-child{text-align:right;word-break:break-all;font-weight:700}
+.mine{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.item{display:flex;align-items:center;gap:8px;padding:8px;border-radius:12px;background:rgba(0,0,0,.25);font-size:13px;flex-wrap:wrap}
+.item b{flex:1;min-width:110px}
+.item input{width:78px;padding:7px;border-radius:8px;border:1px solid rgba(255,255,255,.25);background:rgba(0,0,0,.3);color:#fff;font-weight:800}
+.hide{display:none!important}
+</style></head><body><div class="wrap">
+<div class="demo" id="demo"></div>
+<div class="brand"><div class="gem">💎</div><div><b>NoobGems</b><small id="tagline"></small></div></div>
+
+<div class="card">
+  <div class="art"><img id="img" alt=""></div>
+  <h1 id="name">—</h1>
+  <p class="sub" id="desc"></p>
+  <div class="row"><span id="lPrice"></span><em id="price">—</em></div>
+  <div class="row"><span id="lMint"></span><em id="mint">—</em></div>
+  <div class="row"><span id="lFloor"></span><em id="floor">—</em></div>
+  <div class="row"><span id="lLeft"></span><em id="left">—</em></div>
+</div>
+
+<div class="card hide" id="noTicket"><div class="warn" id="wNoTicket" style="display:block"></div></div>
+
+<div class="card hide" id="flow">
+  <div class="step" id="s1"></div>
+  <button class="btn ghost" id="bWallet"></button>
+  <div id="tcRoot"></div>
+  <div class="wallet" id="wallet"></div>
+  <div class="step" id="s2" style="margin-top:14px"></div>
+  <button class="btn" id="bMint" disabled></button>
+  <div class="inv" id="inv"></div>
+  <button class="btn hide" id="bPay"></button>
+  <button class="btn ghost hide" id="bRefresh"></button>
+  <div class="warn" id="status"></div>
+  <div class="ok" id="okMint"></div>
+  <div class="err" id="msg"></div>
+</div>
+
+<div class="card hide" id="mineCard">
+  <div class="step" id="s3"></div>
+  <div class="mine" id="mine"></div>
+  <div class="err" id="errMine"></div>
+</div>
+<button class="btn ghost" id="bBack"></button>
+</div>
+<script src="/nft-mint/tonconnect-ui.min.js?v=6.2.1"></script>
+<script>
+(function () {
+'use strict';
+var API = 'https://nft.babayoga.pro/rt';
+var BOT = 'https://t.me/crownvillebot';
+var SELL = 'https://nft.babayoga.pro/rt/';
+var SKINS = ['ice', 'goth', 'cyber', 'zone', 'atlantis', 'coast', 'istanbul'];
+// 18.12: кошелёк после подтверждения может открыть /nft-mint/ (адрес из манифеста) в новой вкладке без ?t=...: помним параметры 14 минут и возвращаем их
+try {
+  var __c = null; try { __c = JSON.parse(localStorage.getItem('nm_ctx') || 'null'); } catch (e) { /* */ }
+  if (new URLSearchParams(location.search).get('t')) { localStorage.setItem('nm_ctx', JSON.stringify({ s: location.search, ts: Date.now() })); }
+  else if (__c && __c.s && Date.now() - __c.ts < 840000) { history.replaceState(null, '', location.pathname + __c.s + location.hash); }
+} catch (e) { /* */ }
+var q = new URLSearchParams(location.search);
+var id = SKINS.indexOf(q.get('skin')) >= 0 ? q.get('skin') : 'ice';
+// Язык (Олег 12.12): игра присылает ru или en; уточняем по языку устройства, игрок может сменить сам
+var LANGN = { ru: 'Русский', en: 'English', uk: 'Українська', es: 'Español', pt: 'Português', tr: 'Türkçe', ar: 'العربية' };
+var lang = (function () {
+  var p = String(q.get('lang') || '').slice(0, 2), s = ''; try { s = localStorage.getItem('rt_lang') || ''; } catch (e) { /* */ }
+  if (LANGN[s]) return s; if (LANGN[p] && p !== 'ru' && p !== 'en') return p;
+  var n = (navigator.languages || [navigator.language]).map(function (x) { return String(x).slice(0, 2).toLowerCase(); }).filter(function (x) { return LANGN[x]; })[0];
+  if (p === 'ru') return n === 'uk' ? 'uk' : 'ru'; if (p === 'en') return ['es', 'pt', 'tr', 'ar'].indexOf(n) >= 0 ? n : 'en'; return n || 'ru';
+})();
+var en = lang !== 'ru';
+var ticket = q.get('t') || '';
+var bindOnly = q.get('bind') === '1';
+var $ = function (x) { return document.getElementById(x); };
+var show = function (el, on) { el.classList[on ? 'remove' : 'add']('hide'); };
+
+var T = en ? {
+  tagline: 'NFT platform of the CROWN ecosystem', desc: 'After minting, the skin follows the NFT: it works in Crownville 1.0 while the NFT is in your linked wallet. Sell or transfer it and the skin goes to the new owner.',
+  sellPage: 'My NFTs: view and sell', bindTitle: 'Link your NFT wallet', bindDesc: 'Connect the wallet that holds the skin NFT and the skin will work in the game.', bound: 'Wallet linked. Go back to the game and open it again: the skins of your NFTs are on.', e_invoice_other_wallet: 'An invoice is already open for another wallet. Connect that wallet or wait 15 minutes.', e_not_allowed: 'Minting is closed right now.', e_network_busy: 'The TON network is slow, try again in a minute.',
+  demo: 'DEMO: sandbox, no real GRAM',
+  lPrice: 'Skin price in game', lMint: 'Mint', lFloor: 'Sell — not below', lLeft: 'Left', leftOf: '{n} of {m}', reserved: ' (reserved: {r})',
+  noTicket: 'Open this page from the game: Royal Tap → your skin → “Make NFT on NoobGems”.',
+  s1: 'Step 1 · wallet', bWallet: 'Connect TON wallet', bWalletDemo: 'Connect demo wallet', wallet: 'Wallet: ',
+  s2: 'Step 2 · pay and mint', bMint: 'Get invoice', bPay: 'Pay', bPayDemo: 'Pay (demo)', bRefresh: 'Refresh (back to the game)',
+  s3: 'My NFTs (demo)', sell: 'List for sale', cancel: 'Cancel listing', onSale: 'on sale', mineEmpty: 'No NFTs yet', price: 'Price, GRAM',
+  invAmount: 'Amount', invTo: 'To address', invComment: 'Comment', invUntil: 'Reserved until', gram: 'GRAM',
+  st_reserved: 'Waiting for payment…', st_paid: 'Payment received, minting…', st_minting: 'Minting NFT…',
+  minted: '✓ NFT minted: ', item: 'NFT address: ', viewer: 'Tonviewer', gems: 'Getgems',
+  st_expired: 'The invoice expired. Go back to the game for a fresh request.', st_failed: 'Mint failed. Your payment will be refunded; contact support if it does not arrive.',
+  st_refund_due: 'The payment could not be used and will be refunded.', back: 'Back to Crownville',
+  low: 'Minimum {f} GRAM', badPrice: 'Enter a price', listed: 'Listed', waitSync: 'Updated',
+  e_bad_signature: 'The game request is invalid. Open the page from the game again.', e_bad_ticket: 'The game request is invalid. Open the page from the game again.',
+  e_ticket_expired: 'The game request expired. Go back to the game and open it again.', e_ticket_from_future: 'Check your device clock and reopen from the game.',
+  e_skin_not_owned: 'You do not own this skin in the game.', e_lamp_needs_all_previous: 'The lamp needs all six previous skins.',
+  e_sold_out: 'Sold out.', e_already_minted: 'You have already minted this skin.', e_wallet_not_bound: 'Connect the wallet first (ownership proof is required).',
+  e_ticket_used: 'This request is already used for another wallet.', e_ticket_used_get_new: 'This request expired. Go back to the game for a new one.',
+  e_collection_not_deployed: 'This collection is not ready yet.', e_proof: 'Wallet ownership proof failed. Try connecting again.', e_bad_nonce: 'The proof expired. Try connecting again.',
+  e_net: 'Service is unavailable, try again in a minute.', e_other: 'Error: ',
+} : {
+  tagline: 'NFT-платформа экосистемы CROWN', desc: 'После минта скин живёт в NFT: он действует в Кроунвиле 1.0, пока NFT лежит на твоём привязанном кошельке. Продал или передал NFT — скин переходит новому держателю.',
+  sellPage: 'Мои NFT: посмотреть и продать', bindTitle: 'Привязать кошелёк NFT', bindDesc: 'Подключи кошелёк, на котором лежит NFT скина, и скин заработает в игре.', bound: 'Кошелёк привязан. Вернись в игру и открой её заново: скины твоих NFT включены.', e_invoice_other_wallet: 'Счёт уже выставлен на другой кошелёк. Подключи его или подожди 15 минут.', e_not_allowed: 'Минт сейчас закрыт.', e_network_busy: 'Сеть TON отвечает медленно, попробуй через минуту.',
+  demo: 'ДЕМО: песочница, настоящих GRAM нет',
+  lPrice: 'Цена скина в игре', lMint: 'Минт', lFloor: 'Продажа — не дешевле', lLeft: 'Осталось', leftOf: '{n} из {m}', reserved: ' (в резерве: {r})',
+  noTicket: 'Открой эту страницу из игры: Royal Tap → твой скин → «Сделать NFT на NoobGems».',
+  s1: 'Шаг 1 · кошелёк', bWallet: 'Подключить TON-кошелёк', bWalletDemo: 'Подключить демо-кошелёк', wallet: 'Кошелёк: ',
+  s2: 'Шаг 2 · оплата и минт', bMint: 'Получить счёт', bPay: 'Оплатить', bPayDemo: 'Оплатить (демо)', bRefresh: 'Обновить (вернуться в игру)',
+  s3: 'Мои NFT (демо)', sell: 'Выставить на продажу', cancel: 'Снять с продажи', onSale: 'на продаже', mineEmpty: 'Пока нет NFT', price: 'Цена, GRAM',
+  invAmount: 'Сумма', invTo: 'Адрес оплаты', invComment: 'Комментарий', invUntil: 'Резерв до', gram: 'GRAM',
+  st_reserved: 'Ждём оплату…', st_paid: 'Оплата получена, минтим…', st_minting: 'Минтим NFT…',
+  minted: '✓ NFT выпущен: ', item: 'Адрес NFT: ', viewer: 'Tonviewer', gems: 'Getgems',
+  st_expired: 'Срок счёта истёк. Вернись в игру за новым запросом.', st_failed: 'Минт не удался. Платёж будет возвращён; если не придёт — напиши в поддержку.',
+  st_refund_due: 'Платёж не удалось использовать, он будет возвращён.', back: 'Вернуться в Кроунвиль',
+  low: 'Минимум {f} GRAM', badPrice: 'Введи цену', listed: 'Выставлено', waitSync: 'Обновлено',
+  e_bad_signature: 'Запрос из игры недействителен. Открой страницу из игры заново.', e_bad_ticket: 'Запрос из игры недействителен. Открой страницу из игры заново.',
+  e_ticket_expired: 'Запрос из игры устарел. Вернись в игру и открой заново.', e_ticket_from_future: 'Проверь время на устройстве и открой из игры заново.',
+  e_skin_not_owned: 'Этого скина нет у тебя в игре.', e_lamp_needs_all_previous: 'Для лампы нужны все шесть предыдущих скинов.',
+  e_sold_out: 'Тираж распродан.', e_already_minted: 'Ты уже минтил этот скин.', e_wallet_not_bound: 'Сначала подключи кошелёк (нужно доказательство владения).',
+  e_ticket_used: 'Этот запрос уже использован для другого кошелька.', e_ticket_used_get_new: 'Запрос устарел. Вернись в игру за новым.',
+  e_collection_not_deployed: 'Эта коллекция ещё не готова.', e_proof: 'Не удалось доказать владение кошельком. Подключи заново.', e_bad_nonce: 'Доказательство устарело. Подключи заново.',
+  e_net: 'Сервис недоступен, попробуй через минуту.', e_other: 'Ошибка: ',
+};
+var TL = {"uk": {"tagline": "NFT-платформа екосистеми CROWN", "desc": "Після мінту скін живе в NFT: він діє у Кроунвілі 1.0, поки NFT лежить на твоєму прив’язаному гаманці. Продав або передав NFT — скін переходить новому власнику.", "sellPage": "Мої NFT: переглянути й продати", "bindTitle": "Прив’язати гаманець NFT", "bindDesc": "Підключи гаманець, на якому лежить NFT скіна, і скін запрацює у грі.", "bound": "Гаманець прив’язано. Повернись у гру та відкрий її знову: скіни твоїх NFT увімкнено.", "e_invoice_other_wallet": "Рахунок уже виставлено на інший гаманець. Підключи його або зачекай 15 хвилин.", "e_not_allowed": "Мінт зараз закрито.", "e_network_busy": "Мережа TON відповідає повільно, спробуй за хвилину.", "lPrice": "Ціна скіна у грі", "lMint": "Мінт", "lFloor": "Продаж — не дешевше", "lLeft": "Залишилось", "leftOf": "{n} з {m}", "reserved": " (у резерві: {r})", "noTicket": "Відкрий цю сторінку з гри: Royal Tap → твій скін → кнопка створення NFT на NoobGems.", "s1": "Крок 1 · гаманець", "bWallet": "Підключити TON-гаманець", "wallet": "Гаманець:", "s2": "Крок 2 · оплата і мінт", "bMint": "Отримати рахунок", "bPay": "Оплатити", "bRefresh": "Оновити (повернутися у гру)", "invAmount": "Сума", "invTo": "Адреса оплати", "invComment": "Коментар", "invUntil": "Резерв до", "st_reserved": "Чекаємо на оплату…", "st_paid": "Оплату отримано, мінтимо…", "st_minting": "Мінтимо NFT…", "minted": "✓ NFT випущено:", "item": "Адреса NFT:", "st_expired": "Термін рахунку минув. Повернись у гру за новим запитом.", "st_failed": "Мінт не вдався. Платіж буде повернено; якщо не прийде — напиши в підтримку.", "st_refund_due": "Платіж не вдалося використати, його буде повернено.", "back": "Повернутися у Кроунвіль", "e_bad_signature": "Запит із гри недійсний. Відкрий сторінку з гри знову.", "e_bad_ticket": "Запит із гри недійсний. Відкрий сторінку з гри знову.", "e_ticket_expired": "Запит із гри застарів. Повернись у гру та відкрий знову.", "e_ticket_from_future": "Перевір час на пристрої та відкрий із гри знову.", "e_skin_not_owned": "Цього скіна немає у тебе у грі.", "e_lamp_needs_all_previous": "Для лампи потрібні всі шість попередніх скінів.", "e_sold_out": "Тираж розпродано.", "e_already_minted": "Ти вже мінтив цей скін.", "e_wallet_not_bound": "Спершу підключи гаманець (потрібен доказ володіння).", "e_ticket_used": "Цей запит уже використано для іншого гаманця.", "e_ticket_used_get_new": "Запит застарів. Повернись у гру за новим.", "e_collection_not_deployed": "Ця колекція ще не готова.", "e_proof": "Не вдалося довести володіння гаманцем. Підключи знову.", "e_bad_nonce": "Доказ застарів. Підключи знову.", "e_net": "Сервіс недоступний, спробуй за хвилину.", "e_other": "Помилка:", "tasksTitle": "Підтвердити гаманець", "tasksDesc": "Підключи той самий гаманець, яким входиш на NoobGems, і підпиши (безкоштовно, нічого не списується).", "tasksBound": "Гаманець підтверджено. Повернись у гру: Завдання → перевірка. Нагорода належить, коли на цьому гаманці є випущена колекція."}, "es": {"tagline": "Plataforma NFT del ecosistema CROWN", "desc": "Después del minteo, la skin vive en el NFT: funciona en Crownville 1.0 mientras el NFT esté en tu cartera vinculada. Si lo vendes o lo transfieres, la skin pasa al nuevo dueño.", "sellPage": "Mis NFT: ver y vender", "bindTitle": "Vincular la cartera NFT", "bindDesc": "Conecta la cartera donde está el NFT de la skin y la skin funcionará en el juego.", "bound": "Cartera vinculada. Vuelve al juego y ábrelo de nuevo: las skins de tus NFT están activas.", "e_invoice_other_wallet": "Ya hay una factura abierta para otra cartera. Conecta esa cartera o espera 15 minutos.", "e_not_allowed": "El minteo está cerrado ahora.", "e_network_busy": "La red TON va lenta; inténtalo en un minuto.", "lPrice": "Precio de la skin en el juego", "lMint": "Minteo", "lFloor": "Venta: no menos de", "lLeft": "Quedan", "leftOf": "{n} de {m}", "reserved": " (reservados: {r})", "noTicket": "Abre esta página desde el juego: Royal Tap → tu skin → crear NFT en NoobGems.", "s1": "Paso 1 · cartera", "bWallet": "Conectar cartera TON", "wallet": "Cartera:", "s2": "Paso 2 · pago y minteo", "bMint": "Obtener factura", "bPay": "Pagar", "bRefresh": "Actualizar (volver al juego)", "invAmount": "Importe", "invTo": "Dirección de pago", "invComment": "Comentario", "invUntil": "Reservado hasta", "st_reserved": "Esperando el pago…", "st_paid": "Pago recibido, creando el NFT…", "st_minting": "Creando el NFT…", "minted": "✓ NFT creado:", "item": "Dirección del NFT:", "st_expired": "La factura ha caducado. Vuelve al juego para pedir otra.", "st_failed": "El minteo falló. Se te devolverá el pago; si no llega, escribe a soporte.", "st_refund_due": "No se pudo usar el pago; se te devolverá.", "back": "Volver a Crownville", "e_bad_signature": "La solicitud del juego no es válida. Abre la página desde el juego otra vez.", "e_bad_ticket": "La solicitud del juego no es válida. Abre la página desde el juego otra vez.", "e_ticket_expired": "La solicitud del juego ha caducado. Vuelve al juego y ábrela de nuevo.", "e_ticket_from_future": "Comprueba la hora del dispositivo y ábrela de nuevo desde el juego.", "e_skin_not_owned": "No tienes esta skin en el juego.", "e_lamp_needs_all_previous": "Para la lámpara necesitas las seis skins anteriores.", "e_sold_out": "Edición agotada.", "e_already_minted": "Ya has minteado esta skin.", "e_wallet_not_bound": "Primero conecta la cartera (hay que demostrar que es tuya).", "e_ticket_used": "Esta solicitud ya se usó con otra cartera.", "e_ticket_used_get_new": "La solicitud ha caducado. Vuelve al juego para pedir otra.", "e_collection_not_deployed": "Esta colección aún no está lista.", "e_proof": "No se pudo verificar la cartera. Conéctala de nuevo.", "e_bad_nonce": "La verificación ha caducado. Conéctala de nuevo.", "e_net": "El servicio no está disponible; inténtalo en un minuto.", "e_other": "Error:", "tasksTitle": "Confirmar la cartera", "tasksDesc": "Conecta la misma cartera que usas en NoobGems y firma (gratis, no se cobra nada).", "tasksBound": "Cartera confirmada. Vuelve al juego: tareas → comprobar. La recompensa requiere una colección publicada en esta cartera."}, "pt": {"tagline": "Plataforma NFT do ecossistema CROWN", "desc": "Depois do mint, a skin vive no NFT: ela funciona no Crownville 1.0 enquanto o NFT estiver na sua carteira vinculada. Se você vender ou transferir, a skin vai para o novo dono.", "sellPage": "Meus NFTs: ver e vender", "bindTitle": "Vincular carteira NFT", "bindDesc": "Conecte a carteira onde está o NFT da skin e a skin vai funcionar no jogo.", "bound": "Carteira vinculada. Volte ao jogo e abra-o de novo: as skins dos seus NFTs estão ativas.", "e_invoice_other_wallet": "Já existe uma fatura aberta para outra carteira. Conecte essa carteira ou espere 15 minutos.", "e_not_allowed": "O mint está fechado no momento.", "e_network_busy": "A rede TON está lenta; tente em um minuto.", "lPrice": "Preço da skin no jogo", "lMint": "Mint", "lFloor": "Venda: no mínimo", "lLeft": "Restam", "leftOf": "{n} de {m}", "reserved": " (reservados: {r})", "noTicket": "Abra esta página pelo jogo: Royal Tap → sua skin → criar NFT no NoobGems.", "s1": "Passo 1 · carteira", "bWallet": "Conectar carteira TON", "wallet": "Carteira:", "s2": "Passo 2 · pagamento e mint", "bMint": "Obter fatura", "bPay": "Pagar", "bRefresh": "Atualizar (voltar ao jogo)", "invAmount": "Valor", "invTo": "Endereço de pagamento", "invComment": "Comentário", "invUntil": "Reservado até", "st_reserved": "Aguardando o pagamento…", "st_paid": "Pagamento recebido, criando o NFT…", "st_minting": "Criando o NFT…", "minted": "✓ NFT criado:", "item": "Endereço do NFT:", "st_expired": "A fatura expirou. Volte ao jogo para pedir outra.", "st_failed": "O mint falhou. O pagamento será devolvido; se não chegar, escreva ao suporte.", "st_refund_due": "Não foi possível usar o pagamento; ele será devolvido.", "back": "Voltar ao Crownville", "e_bad_signature": "O pedido do jogo é inválido. Abra a página pelo jogo novamente.", "e_bad_ticket": "O pedido do jogo é inválido. Abra a página pelo jogo novamente.", "e_ticket_expired": "O pedido do jogo expirou. Volte ao jogo e abra de novo.", "e_ticket_from_future": "Verifique a hora do aparelho e abra novamente pelo jogo.", "e_skin_not_owned": "Você não tem esta skin no jogo.", "e_lamp_needs_all_previous": "Para a lâmpada são necessárias as seis skins anteriores.", "e_sold_out": "Tiragem esgotada.", "e_already_minted": "Você já fez o mint desta skin.", "e_wallet_not_bound": "Conecte a carteira primeiro (é preciso provar que ela é sua).", "e_ticket_used": "Este pedido já foi usado com outra carteira.", "e_ticket_used_get_new": "O pedido expirou. Volte ao jogo para pedir outro.", "e_collection_not_deployed": "Esta coleção ainda não está pronta.", "e_proof": "Não foi possível verificar a carteira. Conecte novamente.", "e_bad_nonce": "A verificação expirou. Conecte novamente.", "e_net": "O serviço está indisponível; tente em um minuto.", "e_other": "Erro:", "tasksTitle": "Confirmar carteira", "tasksDesc": "Conecte a mesma carteira que você usa no NoobGems e assine (grátis, nada é cobrado).", "tasksBound": "Carteira confirmada. Volte ao jogo: tarefas → verificar. A recompensa exige uma coleção publicada nesta carteira."}, "tr": {"tagline": "CROWN ekosisteminin NFT platformu", "desc": "Mint sonrası görünüm NFT’de yaşar: NFT bağlı cüzdanında durduğu sürece Crownville 1.0’da çalışır. NFT’yi satar veya aktarırsan görünüm yeni sahibine geçer.", "sellPage": "NFT’lerim: gör ve sat", "bindTitle": "NFT cüzdanını bağla", "bindDesc": "Görünüm NFT’sinin bulunduğu cüzdanı bağla, görünüm oyunda çalışsın.", "bound": "Cüzdan bağlandı. Oyuna dön ve yeniden aç: NFT’lerinin görünümleri etkin.", "e_invoice_other_wallet": "Başka bir cüzdan için açık fatura var. O cüzdanı bağla veya 15 dakika bekle.", "e_not_allowed": "Mint şu anda kapalı.", "e_network_busy": "TON ağı yavaş yanıt veriyor, bir dakika sonra dene.", "lPrice": "Görünümün oyundaki fiyatı", "lMint": "Mint", "lFloor": "Satış: en az", "lLeft": "Kalan", "leftOf": "{n} / {m}", "reserved": " (rezerve: {r})", "noTicket": "Bu sayfayı oyundan aç: Royal Tap → görünümün → NoobGems’te NFT yap.", "s1": "Adım 1 · cüzdan", "bWallet": "TON cüzdanını bağla", "wallet": "Cüzdan:", "s2": "Adım 2 · ödeme ve mint", "bMint": "Fatura al", "bPay": "Öde", "bRefresh": "Yenile (oyuna dön)", "invAmount": "Tutar", "invTo": "Ödeme adresi", "invComment": "Açıklama", "invUntil": "Rezerve bitişi", "st_reserved": "Ödeme bekleniyor…", "st_paid": "Ödeme alındı, NFT basılıyor…", "st_minting": "NFT basılıyor…", "minted": "✓ NFT basıldı:", "item": "NFT adresi:", "st_expired": "Faturanın süresi doldu. Yeni istek için oyuna dön.", "st_failed": "Mint başarısız oldu. Ödemen iade edilecek; gelmezse desteğe yaz.", "st_refund_due": "Ödeme kullanılamadı, iade edilecek.", "back": "Crownville’e dön", "e_bad_signature": "Oyundan gelen istek geçersiz. Sayfayı oyundan yeniden aç.", "e_bad_ticket": "Oyundan gelen istek geçersiz. Sayfayı oyundan yeniden aç.", "e_ticket_expired": "Oyundan gelen isteğin süresi doldu. Oyuna dönüp yeniden aç.", "e_ticket_from_future": "Cihaz saatini kontrol et ve oyundan yeniden aç.", "e_skin_not_owned": "Bu görünüm oyunda sende yok.", "e_lamp_needs_all_previous": "Lamba için önceki altı görünümün hepsi gerekli.", "e_sold_out": "Tükendi.", "e_already_minted": "Bu görünümü zaten mintledin.", "e_wallet_not_bound": "Önce cüzdanı bağla (sahiplik kanıtı gerekli).", "e_ticket_used": "Bu istek başka bir cüzdan için kullanılmış.", "e_ticket_used_get_new": "İsteğin süresi doldu. Yenisi için oyuna dön.", "e_collection_not_deployed": "Bu koleksiyon henüz hazır değil.", "e_proof": "Cüzdan sahipliği doğrulanamadı. Yeniden bağla.", "e_bad_nonce": "Doğrulamanın süresi doldu. Yeniden bağla.", "e_net": "Hizmet kullanılamıyor, bir dakika sonra dene.", "e_other": "Hata:", "tasksTitle": "Cüzdanı doğrula", "tasksDesc": "NoobGems’te kullandığın cüzdanı bağla ve imzala (ücretsiz, hiçbir şey çekilmez).", "tasksBound": "Cüzdan doğrulandı. Oyuna dön: görevler → kontrol et. Ödül için bu cüzdanda yayınlanmış bir koleksiyon olmalı."}, "ar": {"tagline": "منصة NFT لمنظومة CROWN", "desc": "بعد السك يعيش المظهر داخل الـ NFT: يعمل في Crownville 1.0 ما دام الـ NFT في محفظتك المرتبطة. إذا بعته أو نقلته ينتقل المظهر إلى المالك الجديد.", "sellPage": "NFT الخاصة بي: عرض وبيع", "bindTitle": "ربط محفظة NFT", "bindDesc": "اربط المحفظة التي تحتوي على NFT المظهر وسيعمل المظهر في اللعبة.", "bound": "تم ربط المحفظة. عد إلى اللعبة وافتحها من جديد: مظاهر الـ NFT لديك مفعّلة.", "e_invoice_other_wallet": "توجد فاتورة مفتوحة لمحفظة أخرى. اربط تلك المحفظة أو انتظر 15 دقيقة.", "e_not_allowed": "السك مغلق حاليًا.", "e_network_busy": "شبكة TON بطيئة، حاول بعد دقيقة.", "lPrice": "سعر المظهر في اللعبة", "lMint": "السك", "lFloor": "البيع: لا يقل عن", "lLeft": "المتبقي", "leftOf": "{n} من {m}", "reserved": " (محجوز: {r})", "noTicket": "افتح هذه الصفحة من اللعبة: Royal Tap ← مظهرك ← إنشاء NFT على NoobGems.", "s1": "الخطوة 1 · المحفظة", "bWallet": "ربط محفظة TON", "wallet": "المحفظة:", "s2": "الخطوة 2 · الدفع والسك", "bMint": "الحصول على الفاتورة", "bPay": "دفع", "bRefresh": "تحديث (العودة إلى اللعبة)", "invAmount": "المبلغ", "invTo": "عنوان الدفع", "invComment": "التعليق", "invUntil": "محجوز حتى", "st_reserved": "بانتظار الدفع…", "st_paid": "تم استلام الدفع، جارٍ السك…", "st_minting": "جارٍ سك NFT…", "minted": "✓ تم سك NFT:", "item": "عنوان NFT:", "st_expired": "انتهت صلاحية الفاتورة. عد إلى اللعبة للحصول على طلب جديد.", "st_failed": "فشل السك. سيُعاد المبلغ؛ وإن لم يصل فراسل الدعم.", "st_refund_due": "تعذر استخدام الدفعة وستُعاد إليك.", "back": "العودة إلى Crownville", "e_bad_signature": "طلب اللعبة غير صالح. افتح الصفحة من اللعبة مرة أخرى.", "e_bad_ticket": "طلب اللعبة غير صالح. افتح الصفحة من اللعبة مرة أخرى.", "e_ticket_expired": "انتهت صلاحية طلب اللعبة. عد إلى اللعبة وافتحها من جديد.", "e_ticket_from_future": "تحقق من وقت جهازك وافتح الصفحة من اللعبة مرة أخرى.", "e_skin_not_owned": "لا تملك هذا المظهر في اللعبة.", "e_lamp_needs_all_previous": "للمصباح تحتاج إلى المظاهر الستة السابقة كلها.", "e_sold_out": "نفد الإصدار.", "e_already_minted": "لقد سككت هذا المظهر من قبل.", "e_wallet_not_bound": "اربط المحفظة أولًا (يلزم إثبات الملكية).", "e_ticket_used": "استُخدم هذا الطلب لمحفظة أخرى.", "e_ticket_used_get_new": "انتهت صلاحية الطلب. عد إلى اللعبة للحصول على طلب جديد.", "e_collection_not_deployed": "هذه المجموعة ليست جاهزة بعد.", "e_proof": "تعذر إثبات ملكية المحفظة. اربطها من جديد.", "e_bad_nonce": "انتهت صلاحية الإثبات. اربطها من جديد.", "e_net": "الخدمة غير متاحة، حاول بعد دقيقة.", "e_other": "خطأ:", "tasksTitle": "تأكيد المحفظة", "tasksDesc": "اربط المحفظة نفسها التي تستخدمها في NoobGems ووقّع (مجانًا، لا يُخصم شيء).", "tasksBound": "تم تأكيد المحفظة. عد إلى اللعبة: المهام ← تحقق. تتطلب المكافأة مجموعة منشورة على هذه المحفظة."}};
+var NAMES = {"uk": {"ice": "Крижане царство", "goth": "Готика", "cyber": "Кіберпанк", "zone": "Аномальна зона", "atlantis": "Атлантида", "coast": "Неонове узбережжя", "istanbul": "Стамбул (лампа)"}, "es": {"ice": "Reino de hielo", "goth": "Gótico", "cyber": "Ciberpunk", "zone": "Zona anómala", "atlantis": "Atlántida", "coast": "Costa de neón", "istanbul": "Estambul (lámpara)"}, "pt": {"ice": "Reino de Gelo", "goth": "Gótico", "cyber": "Cyberpunk", "zone": "Zona Anômala", "atlantis": "Atlântida", "coast": "Costa Neon", "istanbul": "Istambul (lâmpada)"}, "tr": {"ice": "Buz Krallığı", "goth": "Gotik", "cyber": "Siberpunk", "zone": "Anomali Bölgesi", "atlantis": "Atlantis", "coast": "Neon Sahil", "istanbul": "İstanbul (lamba)"}, "ar": {"ice": "مملكة الجليد", "goth": "قوطي", "cyber": "سايبربانك", "zone": "المنطقة الشاذة", "atlantis": "أطلانتس", "coast": "ساحل النيون", "istanbul": "إسطنبول (المصباح)"}};
+if (TL[lang]) Object.keys(TL[lang]).forEach(function (k) { T[k] = TL[lang][k]; });
+document.documentElement.lang = lang; if (lang === 'ar') document.documentElement.dir = 'rtl';
+(function () { var s = document.createElement('select'); s.setAttribute('aria-label', 'Language'); s.style.cssText = 'display:block;margin:0 0 12px auto;min-height:36px;padding:4px 10px;font-size:14px;color:#fff;background:#1c1238;border:1px solid #4b3a86;border-radius:10px';
+  Object.keys(LANGN).forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = LANGN[k]; o.selected = k === lang; s.appendChild(o); });
+  s.onchange = function () { try { localStorage.setItem('rt_lang', s.value); } catch (e) { /* */ } var u = new URL(location.href); u.searchParams.set('lang', s.value); location.replace(u.href); };
+  var b = document.querySelector('.brand'); b.parentNode.insertBefore(s, b.nextSibling); })();
+if (q.get('from') === 'tasks') { // открыто из «Заданий» тапалки: речь о кошельке для NoobGems, а не о скинах
+  T.bindTitle = T.tasksTitle ? T.tasksTitle : en ? 'Confirm your wallet' : 'Подтвердить кошелёк';
+  T.bindDesc = T.tasksDesc ? T.tasksDesc : en ? 'Connect the same wallet you use on NoobGems and sign (free, nothing is charged).' : 'Подключи тот же кошелёк, которым входишь на NoobGems, и подпиши (бесплатно, ничего не списывается).';
+  T.bound = T.tasksBound ? T.tasksBound : en ? 'Wallet confirmed. Go back to the game: Tasks → “Check”. The reward needs a released collection on this wallet.' : 'Кошелёк подтверждён. Вернись в игру: Задания → «Проверить». Награда положена, когда на этом кошельке есть выпущенная коллекция.';
+}
+['tagline', 'desc', 'lPrice', 'lMint', 'lFloor', 'lLeft', 's1', 's2', 's3', 'bMint'].forEach(function (k) { $(k).textContent = T[k]; });
+$('bPay').textContent = T.bPay; $('bRefresh').textContent = T.bRefresh; $('bBack').textContent = T.back;
+$('img').src = '/assets/tapper/nft/' + id + '.webp';
+
+var cfg = null, skin = null, demoMode = false, wallet = '', tc = null, inv = null, pollT = null, ticketExp = 0;
+var errText = function (e) { return T['e_' + e] || (/^proof_/.test(e) ? T.e_proof : T.e_other + e); };
+var fmtGram = function (nano) { var n = BigInt(nano); var whole = n / 1000000000n, fr = String(n % 1000000000n).padStart(9, '0').replace(/0+$/, ''); return whole + (fr ? '.' + fr : ''); };
+async function call(method, path, body) {
+  var r;
+  try {
+    r = await fetch(API + path, method === 'GET' ? { cache: 'no-store' } : { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body || {}) });
+  } catch (e) { var x = new Error('net'); x.code = 'net'; throw x; }
+  var j = null; try { j = await r.json(); } catch (e) { /* */ }
+  if (!r.ok || !j || j.ok === false) { var er = new Error((j && j.error) || ('http_' + r.status)); er.code = (j && j.error) || ('http_' + r.status); er.data = j; throw er; }
+  return j;
+}
+var setMsg = function (t) { $('msg').textContent = t || ''; };
+
+try { var c = JSON.parse(atob(ticket.split('.')[0].replace(/-/g, '+').replace(/_/g, '/'))); ticketExp = Number(c.e) || 0; } catch (e) { ticketExp = 0; }
+
+function backToGame() { try { if (window.Telegram && Telegram.WebApp && Telegram.WebApp.close) { Telegram.WebApp.close(); return; } } catch (e) { /* */ } location.href = BOT; }
+$('bBack').onclick = backToGame; $('bRefresh').onclick = backToGame;
+
+function renderSkin(s, st) {
+  if (bindOnly) return;
+  var name = NAMES[lang] && NAMES[lang][s.id] || (en ? s.en : s.ru);
+  document.title = 'NoobGems — ' + name; $('name').textContent = name + (s.rarity && !NAMES[lang] ? ' · ' + (en ? s.rarity.en : s.rarity.ru) : '');
+  $('price').textContent = s.gamePrice + ' GRAM'; $('mint').textContent = s.mint + ' GRAM'; $('floor').textContent = s.minResale + ' GRAM';
+  var left = st || s;
+  if (left.left != null) $('left').textContent = T.leftOf.replace('{n}', left.left).replace('{m}', left.supply) + (left.reserved ? T.reserved.replace('{r}', left.reserved) : '');
+}
+async function refreshLeft() { try { var j = await call('GET', '/skin/' + id); skin = j.skin; renderSkin(skin, skin); } catch (e) { /* остаток не критичен */ } }
+
+// ---- комментарий платежа как ячейка: op=0 (32 бита) + текст; BOC без индекса и CRC (одна ячейка, до 123 байт текста)
+function commentPayload(text) {
+  var tb = new TextEncoder().encode(text); if (tb.length > 123) throw new Error('comment_too_long');
+  var data = new Uint8Array(4 + tb.length); data.set(tb, 4);
+  var cell = [0, data.length * 2].concat(Array.from(data));
+  var boc = [0xb5, 0xee, 0x9c, 0x72, 0x01, 0x01, 0x01, 0x01, 0x00, cell.length, 0x00].concat(cell);
+  var s = ''; boc.forEach(function (b) { s += String.fromCharCode(b); }); return btoa(s);
+}
+
+function setWallet(w) {
+  wallet = w; $('wallet').textContent = T.wallet + w; $('bWallet').disabled = true; $('bMint').disabled = false;
+}
+
+async function connectDemo() {
+  $('bWallet').disabled = true; setMsg('');
+  try { var j = await call('POST', '/demo/wallet', { ticket: ticket }); setWallet(j.wallet); loadMine(); }
+  catch (e) { $('bWallet').disabled = false; setMsg(errText(e.code)); }
+}
+
+// Окно подключения TON Connect (16.12): SDK 6.x, язык = язык страницы, возврат в приложение, на телефоне — быстрый выбор кошелька.
+var TC_VER = '6.2.1';
+function isTgWebView() { try { return !!(window.Telegram && Telegram.WebApp && Telegram.WebApp.initData); } catch (e) { return false; } }
+// Телефон/планшет, даже если браузер выдаёт себя за компьютер («Версия для ПК» в Chrome, Яндекс, Samsung, Opera): тач + грубый указатель.
+function isTouchPhone() {
+  var coarse = false, noHover = false;
+  try { coarse = matchMedia('(pointer:coarse)').matches; noHover = matchMedia('(any-hover:none)').matches; } catch (e) { /* */ }
+  var small = Math.min(screen.width || 9999, screen.height || 9999) <= 900;
+  if (/Android|iPhone|iPad|iPod|Mobi/i.test(navigator.userAgent || '')) return true;
+  return (navigator.maxTouchPoints || 0) > 0 && small && (coarse || noHover);
+}
+var QW = { tonkeeper: 'Tonkeeper', telegram: 'Wallet в Telegram', mytonwallet: 'MyTonWallet', tonhub: 'Tonhub' };
+var QW_EN = { telegram: 'Wallet in Telegram' };
+var QW_ORDER = ['tonkeeper', 'telegram', 'mytonwallet', 'tonhub'];
+function openQuickPicker(tcui) {
+  return tcui.getWallets().then(function (list) {
+    var by = {}; list.forEach(function (w) { if (w.universalLink && w.bridgeUrl) by[w.appName] = w; });
+    var items = QW_ORDER.filter(function (k) { return by[k]; });
+    if (!items.length) return false;
+    var ov = document.createElement('div');
+    ov.style.cssText = 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.6);display:flex;align-items:flex-end;justify-content:center';
+    var sh = document.createElement('div');
+    sh.style.cssText = 'width:100%;max-width:440px;background:#1a0f33;border:1px solid rgba(123,60,255,.5);border-radius:22px 22px 0 0;padding:16px 16px calc(16px + env(safe-area-inset-bottom));color:#fff;font-family:system-ui,sans-serif';
+    var h = document.createElement('div'); h.textContent = en ? 'Choose a wallet' : 'Выбери кошелёк'; h.style.cssText = 'font-size:18px;font-weight:900;margin:2px 0 12px;text-align:center';
+    sh.appendChild(h);
+    var close = function () { if (ov.parentNode) ov.parentNode.removeChild(ov); };
+    ov.onclick = function (e) { if (e.target === ov) close(); };
+    items.forEach(function (k) {
+      var w = by[k], b = document.createElement('button');
+      b.type = 'button'; b.style.cssText = 'display:flex;align-items:center;gap:12px;width:100%;padding:11px 12px;margin-bottom:8px;border-radius:14px;border:1px solid rgba(255,255,255,.18);background:rgba(255,255,255,.07);color:#fff;font-size:16px;font-weight:800;cursor:pointer;text-align:left';
+      var im = document.createElement('img'); im.src = w.imageUrl; im.alt = ''; im.style.cssText = 'width:36px;height:36px;border-radius:10px;flex:none';
+      var t = document.createElement('span'); t.textContent = (!en ? QW[k] : (QW_EN[k] || QW[k])) || w.name;
+      b.appendChild(im); b.appendChild(t);
+      b.onclick = function () {
+        // ссылка кошелька формируется тут же, по касанию (нужен жест пользователя, иначе Android/iOS блокируют переход)
+        var link;
+        try { link = tcui.connector.connect({ universalLink: w.universalLink, bridgeUrl: w.bridgeUrl }, tcui.__req); } catch (e) { setMsg(errText('other')); return; }
+        if (typeof link !== 'string') { return; }
+        try { if (!/^https:\/\/t\.me\//.test(link)) { var u = new URL(link); u.searchParams.set('ret', /Android/i.test(navigator.userAgent || '') ? 'none' : 'back'); link = u.toString(); } } catch (e) { /* */ }
+        markPending(); close(); location.href = link;
+      };
+      sh.appendChild(b);
+    });
+    var more = document.createElement('button'); more.type = 'button'; more.textContent = en ? 'Other wallets' : 'Другие кошельки';
+    more.style.cssText = 'width:100%;padding:11px;border-radius:14px;border:0;background:transparent;color:#2fd0ff;font-size:15px;font-weight:800;cursor:pointer';
+    more.onclick = function () { close(); tcui.openModal(); };
+    sh.appendChild(more); ov.appendChild(sh); document.body.appendChild(ov);
+    return true;
+  }).catch(function () { return false; });
+}
+
+// Ожидание ответа кошелька. Беда на телефоне: пока вкладка в фоне (мы в Tonkeeper), поток SSE к мосту умирает молча, и ответ кошелька
+// страница не получает. При возврате во вкладку (и по таймеру, пока вкладка видна) пересоздаём соединение с мостом: restoreConnection.
+var pendingAt = 0, pendTimer = null;
+function markPending() {
+  pendingAt = Date.now(); startPendTimer();
+  setMsg(en ? 'Confirm in the wallet, then come back to this tab - the connection will complete by itself.' : 'Подтверди в кошельке и вернись в эту вкладку - подключение завершится само.');
+}
+function resumeBridge() {
+  if (!tc || wallet || !pendingAt) return;
+  if (Date.now() - pendingAt > 10 * 60 * 1000) { pendingAt = 0; return; }
+  try { var p = tc.connector.restoreConnection(); if (p && p.catch) p.catch(function () { /* */ }); } catch (e) { /* */ }
+}
+function onResume() {
+  if (document.visibilityState === 'hidden' || !pendingAt || wallet) return;
+  resumeBridge();
+  setTimeout(resumeBridge, 1500); setTimeout(resumeBridge, 4000);
+}
+function startPendTimer() {
+  if (pendTimer) return;
+  pendTimer = setInterval(function () { if (!pendingAt || wallet) { clearInterval(pendTimer); pendTimer = null; return; } if (document.visibilityState !== 'hidden') resumeBridge(); }, 6000);
+}
+document.addEventListener('visibilitychange', onResume);
+window.addEventListener('focus', onResume); window.addEventListener('pageshow', onResume); window.addEventListener('online', onResume);
+// своё хранилище TON Connect: главная crownville.online в соседней вкладке (её открывает кошелёк) читает общий localStorage и забирала нашу сессию
+var NMStore = {
+  getItem: function (k) { try { return Promise.resolve(localStorage.getItem('nm_' + k)); } catch (e) { return Promise.resolve(null); } },
+  setItem: function (k, v) { try { localStorage.setItem('nm_' + k, v); } catch (e) { /* */ } return Promise.resolve(); },
+  removeItem: function (k) { try { localStorage.removeItem('nm_' + k); } catch (e) { /* */ } return Promise.resolve(); }
+};
+async function initTonConnect() {
+  if (!window.TON_CONNECT_UI) { setMsg(T.e_net); return; }
+  var tgOpts = isTgWebView() ? { twaReturnUrl: 'https://t.me/crownvillebot', returnStrategy: 'back' } : { returnStrategy: 'back' };
+  tc = new TON_CONNECT_UI.TonConnectUI({
+    manifestUrl: location.origin + '/nft-mint/tonconnect-manifest.json', buttonRootId: null, storage: NMStore,
+    language: en ? 'en' : 'ru',
+    actionsConfiguration: tgOpts,
+    uiPreferences: { theme: 'DARK', borderRadius: 'm', colorsSet: { DARK: { accent: '#7b3cff', connectButton: { background: '#7b3cff', foreground: '#ffffff' }, telegramButton: '#7b3cff' } } }
+  });
+  tc.onStatusChange(async function (w) {
+    if (!w || wallet) return;
+    pendingAt = 0; setMsg('');
+    var tp = w.connectItems && w.connectItems.tonProof;
+    if (!tp || !tp.proof) return;                       // без ton_proof привязки нет, счёт не выдаётся
+    try {
+      var j = await call('POST', '/bind', { ticket: ticket, address: w.account.address, proof: { payload: tp } });
+      void j; setWallet(w.account.address);
+      if (bindOnly) { var b = $('status'); b.style.display = 'block'; b.textContent = T.bound; }
+    } catch (e) { setMsg(errText(e.code)); try { tc.disconnect(); } catch (x) { /* */ } }
+  });
+  $('bWallet').onclick = async function () {
+    setMsg('');
+    try {
+      var n = await call('POST', '/nonce', {});
+      tc.setConnectRequestParameters({ state: 'ready', value: { tonProof: n.nonce } });
+      tc.__req = { tonProof: n.nonce };
+      if (tc.connected) { await tc.disconnect(); }
+      if (isTouchPhone() && !isTgWebView()) { if (await openQuickPicker(tc)) return; }
+      tc.openModal();
+    } catch (e) { setMsg(errText(e.code)); }
+  };
+}
+
+function showInvoice(i) {
+  var box = $('inv'); box.innerHTML = '';
+  var add = function (k, v) { var d = document.createElement('div'); var a = document.createElement('span'); a.textContent = k; var b = document.createElement('span'); b.textContent = v; d.appendChild(a); d.appendChild(b); box.appendChild(d); };
+  add(T.invAmount, fmtGram(i.amountNano) + ' ' + T.gram); add(T.invTo, i.payTo); add(T.invComment, i.payComment || i.comment);
+  add(T.invUntil, new Date(Number(i.validUntil) * 1000).toLocaleTimeString());
+  box.style.display = 'block';
+}
+
+function stopPoll() { if (pollT) { clearInterval(pollT); pollT = null; } }
+function viewerLinks(addr) {
+  var chain = cfg && cfg.tonconnectChain;
+  if (demoMode || !chain) return null;
+  var test = String(chain) === '-3';
+  return { viewer: (test ? 'https://testnet.tonviewer.com/' : 'https://tonviewer.com/') + encodeURIComponent(addr), gems: (test ? 'https://testnet.getgems.io/nft/' : 'https://getgems.io/nft/') + encodeURIComponent(addr) };
+}
+function done(text) { var s = $('status'); s.style.display = 'block'; s.textContent = text; }
+async function poll() {
+  if (!inv) return;
+  var j;
+  try { j = await call('GET', '/invoice/' + encodeURIComponent(inv.id)); } catch (e) { return; }
+  var i = j.invoice; i.tx = inv.tx; inv = i;
+  if (i.status === 'minted') {
+    stopPoll(); $('status').style.display = 'none'; $('bPay').classList.add('hide'); var ok = $('okMint'); ok.innerHTML = '';
+    ok.appendChild(document.createTextNode(T.minted + (j.item || '')));
+    var l = j.item && viewerLinks(j.item);
+    if (l) { ok.appendChild(document.createElement('br')); [['viewer', l.viewer], ['gems', l.gems]].forEach(function (p, n) { if (n) ok.appendChild(document.createTextNode(' · ')); var a = document.createElement('a'); a.href = p[1]; a.target = '_blank'; a.rel = 'noopener'; a.textContent = T[p[0]]; ok.appendChild(a); }); }
+    ok.style.display = 'block'; refreshLeft(); loadMine(); return;
+  }
+  if (i.status === 'expired' || i.status === 'failed' || i.status === 'refund_due') {
+    stopPoll(); $('bPay').classList.add('hide'); show($('bRefresh'), i.status === 'expired'); done(T['st_' + i.status]); refreshLeft(); return;
+  }
+  done(T['st_' + i.status] || T.st_reserved);
+}
+
+async function getInvoice() {
+  setMsg(''); $('bMint').disabled = true;
+  if (ticketExp && ticketExp * 1000 < Date.now()) { setMsg(T.e_ticket_expired); show($('bRefresh'), true); return; }
+  try {
+    var j = await call('POST', '/invoice', { ticket: ticket, wallet: wallet });
+    inv = j.invoice; showInvoice(inv); show($('bPay'), true);
+    $('bPay').textContent = demoMode ? T.bPayDemo : T.bPay; done(T['st_' + inv.status] || T.st_reserved);
+    stopPoll(); pollT = setInterval(poll, 3000); refreshLeft();
+  } catch (e) {
+    $('bMint').disabled = false; setMsg(errText(e.code));
+    if (/^ticket_|^bad_(ticket|signature)/.test(e.code)) show($('bRefresh'), true);
+  }
+}
+
+async function pay() {
+  if (!inv) return;
+  if (Number(inv.validUntil) * 1000 < Date.now() && inv.status === 'reserved') { done(T.st_expired); show($('bRefresh'), true); $('bPay').classList.add('hide'); return; }
+  $('bPay').disabled = true; setMsg('');
+  try {
+    if (demoMode) { await call('POST', '/demo/pay', { ticket: ticket, invoiceId: inv.id }); }
+    else {
+      await tc.sendTransaction({
+        validUntil: Number(inv.validUntil),
+        network: String(cfg.tonconnectChain),
+        messages: inv.tx ? inv.tx.messages : [{ address: inv.payTo, amount: String(inv.amountNano), payload: commentPayload(inv.comment) }],
+      });
+    }
+    poll();
+  } catch (e) { setMsg(e && e.code ? errText(e.code) : ''); }
+  $('bPay').disabled = false;
+}
+
+// ---- «Мои NFT» (только демо)
+// expect = {skin, idx, on}: после выставления/снятия индексатор обновляет состояние с задержкой в пару секунд - ждём, пока список покажет новое состояние
+async function loadMine(expect) {
+  if (!demoMode || !ticket) return;
+  show($('mineCard'), true);
+  var j;
+  for (var tries = 0; tries < (expect ? 10 : 1); tries++) {
+    try { j = await call('GET', '/demo/mine?ticket=' + encodeURIComponent(ticket)); } catch (e) { $('errMine').textContent = errText(e.code); return; }
+    if (!expect) break;
+    var cur = j.items.filter(function (x) { return x.skin === expect.skin && x.idx === expect.idx; })[0];
+    if (cur && !!cur.on_sale === expect.on) break;
+    await new Promise(function (r) { setTimeout(r, 1000); });
+  }
+  var box = $('mine'); box.innerHTML = '';
+  if (!j.items.length) { box.textContent = T.mineEmpty; return; }
+  j.items.forEach(function (it) {
+    var sk = (cfg.skins || []).filter(function (x) { return x.id === it.skin; })[0] || { ru: it.skin, en: it.skin, gamePrice: 1, minResale: 0 };
+    var row = document.createElement('div'); row.className = 'item';
+    var b = document.createElement('b'); b.textContent = (en ? sk.en : sk.ru) + ' #' + it.idx + (it.on_sale ? ' · ' + T.onSale : ''); row.appendChild(b);
+    var btn = document.createElement('button'); btn.className = 'btn small';
+    if (it.on_sale) {
+      btn.textContent = T.cancel; btn.onclick = async function () { btn.disabled = true; try { await call('POST', '/demo/cancel', { ticket: ticket, skin: it.skin, index: it.idx }); $('errMine').textContent = ''; $('errMine').className = 'err'; loadMine({ skin: it.skin, idx: it.idx, on: false }); } catch (e) { $('errMine').textContent = errText(e.code); loadMine(); } };
+    } else {
+      var inp = document.createElement('input'); inp.type = 'number'; inp.step = '0.1'; inp.min = sk.minResale; inp.value = sk.gamePrice; inp.setAttribute('aria-label', T.price); row.appendChild(inp);
+      btn.textContent = T.sell;
+      btn.onclick = async function () {
+        var v = Number(inp.value); if (!v) { $('errMine').textContent = T.badPrice; return; }
+        btn.disabled = true;
+        try { await call('POST', '/demo/list', { ticket: ticket, skin: it.skin, index: it.idx, priceGram: v }); $('errMine').textContent = ''; loadMine({ skin: it.skin, idx: it.idx, on: true }); }
+        catch (e) { $('errMine').textContent = e.code === 'price_below_minimum' ? T.low.replace('{f}', sk.minResale) : errText(e.code); loadMine(); }
+      };
+    }
+    row.appendChild(btn); box.appendChild(row);
+  });
+}
+
+async function main() {
+  try { cfg = await call('GET', '/config'); } catch (e) { $('desc').textContent = T.e_net; return; }
+  demoMode = cfg.demo === true;
+  skin = (cfg.skins || []).filter(function (x) { return x.id === id; })[0]; if (skin) renderSkin(skin, skin);
+  if (demoMode) { $('demo').textContent = T.demo; $('demo').style.display = 'block'; }
+  if (!bindOnly) refreshLeft();
+  var sell = document.createElement('a'); sell.className = 'btn ghost'; sell.href = SELL + '?lang=' + lang; sell.textContent = T.sellPage; sell.style.cssText = 'display:block;text-align:center;text-decoration:none';
+  $('bBack').parentNode.insertBefore(sell, $('bBack'));
+  if (bindOnly) { var card = $('img').closest('.card'); card.innerHTML = ''; var h = document.createElement('h1'); h.textContent = T.bindTitle; var p = document.createElement('p'); p.className = 'sub'; p.textContent = T.bindDesc; card.appendChild(h); card.appendChild(p); $('s2').classList.add('hide'); $('bMint').classList.add('hide'); }
+  if (!ticket) { show($('noTicket'), true); $('wNoTicket').textContent = T.noTicket; return; }
+  show($('flow'), true);
+  if (!bindOnly) { $('bMint').onclick = getInvoice; $('bPay').onclick = pay; }
+  if (demoMode) { $('bWallet').textContent = T.bWalletDemo; $('bWallet').onclick = connectDemo; }
+  else { $('bWallet').textContent = T.bWallet; await initTonConnect(); }
+}
+main();
+})();
+</script>
+</body></html>

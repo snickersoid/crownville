@@ -1,0 +1,384 @@
+/* Корпус консоли «Яйца Василиска» — по мотивам карманных ЖК-игр 80-х:
+   кремовый пластик с красным кантом, двойная рамка вокруг экрана с надписями в разрыве линий,
+   красная рамка экрана, кнопки в красных кольцах, стрелки-клинья снаружи по углам.
+   Альбом: кнопки по бокам. Портрет: экран сверху, кнопки под большие пальцы снизу. */
+:root {
+  --desk: #17110f;
+  --case: #efe6d0;
+  --case-hi: #faf4e6;
+  --case-lo: #d8caa8;
+  --rim: #d9452f;          /* красный кант корпуса */
+  --rim-lo: #a82a1b;
+  --bezel: #d8492f;        /* красная рамка экрана */
+  --bezel-hi: #f07a5c;
+  --bezel-lo: #9b2617;
+  --ring: #cf3d29;         /* кольца вокруг кнопок */
+  --ink: #1c1714;
+  --red-ink: #c8241d;
+  --metal-hi: #ffffff;
+  --metal: #c3c6cb;
+  --metal-lo: #7f848b;
+  --pill: #c9a7a2;         /* овальные кнопки */
+  --pill-lo: #8f6560;
+  --led: #ff2b2b;
+  --lcd: #dcd8c4;
+  --btn: clamp(56px, 14.5vmin, 100px);
+  --mbtn: clamp(46px, 8.5vmin, 72px);
+  --line: clamp(1.5px, .3vmin, 2.5px);
+  color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+
+html, body {
+  height: 100%;
+  margin: 0;
+  background: var(--desk);
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+  font-family: "Exo 2", "Russo One", "Arial Black", system-ui, sans-serif;
+  color: var(--ink);
+  background: radial-gradient(120% 80% at 50% 0%, #2a1e19 0%, var(--desk) 70%);
+}
+
+/* ---------- корпус ---------- */
+.console {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  height: 100dvh;
+  display: grid;
+  /* Олег 21.11: на весь экран — под кнопки Telegram (content-safe-area) не ужимаемся, отступаем только
+     от выреза/статус-строки телефона (--tg-safe-area-*, их ставит telegram-web-app.js или приложение Basilisk) */
+  padding:
+    max(14px, env(safe-area-inset-top, 0px), var(--tg-safe-area-inset-top, 0px))
+    max(18px, env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px))
+    max(14px, env(safe-area-inset-bottom, 0px), var(--tg-safe-area-inset-bottom, 0px))
+    max(18px, env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px));
+  border-radius: clamp(14px, 3vmin, 30px);
+  background:
+    radial-gradient(140% 90% at 30% 10%, var(--case-hi) 0%, transparent 55%),
+    radial-gradient(120% 120% at 80% 100%, var(--case-lo) 0%, transparent 60%),
+    var(--case);
+  box-shadow:
+    inset 0 0 0 clamp(4px, 1vmin, 8px) var(--rim),
+    inset 0 0 0 calc(clamp(4px, 1vmin, 8px) + 1px) var(--rim-lo),
+    inset 0 3px 2px calc(clamp(4px, 1vmin, 8px) + 2px) rgba(255, 255, 255, .55),
+    inset 0 -6px 14px rgba(80, 60, 30, .3);
+  overflow: hidden;
+}
+/* матовая фактура пластика */
+.console::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .16;
+  mix-blend-mode: multiply;
+  /* мелкое зерно без рисунка (раньше были концентрические линии — на телефоне они читались как кольца) */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+/* ---------- логотип: точка + буквы в круге ---------- */
+.logo {
+  grid-area: logo;
+  align-self: start;
+  justify-self: center;
+  display: flex;
+  align-items: center;
+  gap: clamp(3px, .7vmin, 6px);
+  margin-top: clamp(4px, 1.5vmin, 14px);
+}
+.logo i {
+  width: clamp(5px, 1vmin, 9px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.logo span {
+  width: clamp(38px, 8vmin, 64px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: clamp(2px, .45vmin, 4px) solid var(--ink);
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: clamp(15px, 3.1vmin, 26px);
+  letter-spacing: -.02em;
+  color: var(--ink);
+}
+
+/* ---------- экран в двойной рамке ---------- */
+.screen-wrap {
+  grid-area: screen;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  align-self: stretch;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: clamp(14px, 3.4vmin, 30px) clamp(10px, 2.6vmin, 26px);
+  border: var(--line) solid var(--ink);
+  border-radius: clamp(14px, 3vmin, 28px);
+}
+.screen-wrap::before {
+  content: "";
+  position: absolute;
+  inset: clamp(3px, .8vmin, 7px);
+  border: var(--line) solid var(--ink);
+  border-radius: clamp(10px, 2.3vmin, 22px);
+  pointer-events: none;
+}
+.title, .brand {
+  position: absolute;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  margin: 0;
+  padding: 0 .6em;
+  background: var(--case);
+  white-space: nowrap;
+  line-height: 1;
+  z-index: 1;
+}
+.title {
+  top: 0;
+  font-family: "Russo One", "Arial Black", sans-serif;
+  font-weight: 400;
+  font-size: clamp(12px, 2.8vmin, 24px);
+  letter-spacing: .1em;
+  color: var(--red-ink);
+}
+.brand {
+  top: 100%;
+  font-weight: 800;
+  font-size: clamp(17px, 4.2vmin, 38px);
+  letter-spacing: .05em;
+  transform: translate(-50%, -52%) scaleX(1.18);
+  color: var(--ink);
+}
+.bezel {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+  padding: clamp(7px, 1.8vmin, 16px);
+  border-radius: clamp(10px, 2.2vmin, 20px);
+  background: linear-gradient(150deg, var(--bezel-hi) 0%, var(--bezel) 35%, var(--bezel-lo) 100%);
+  box-shadow:
+    inset 0 2px 1px rgba(255,255,255,.45),
+    inset 0 -3px 5px rgba(0,0,0,.35),
+    0 1px 0 rgba(255,255,255,.8),
+    0 6px 14px rgba(90, 30, 10, .3);
+}
+/* глянцевый блик рамки */
+.bezel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(170deg, rgba(255,255,255,.32) 0%, rgba(255,255,255,.07) 22%, transparent 23%);
+}
+.lcd {
+  position: relative;
+  border-radius: clamp(5px, 1vmin, 10px);
+  overflow: hidden;
+  background: var(--lcd);
+  box-shadow:
+    0 0 0 var(--line) var(--ink),
+    inset 0 4px 12px rgba(0,0,0,.45);
+}
+.lcd canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 8 / 5;
+  max-width: 100%;
+  touch-action: none;
+}
+
+/* ---------- овальные кнопки ---------- */
+.modes {
+  grid-area: modes;
+  display: flex;
+  gap: clamp(8px, 2vmin, 18px);
+}
+.mode {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+}
+.mode span {
+  font-weight: 700;
+  font-size: clamp(11px, 2.2vmin, 17px);
+  text-align: center;
+  line-height: 1.1;
+  color: var(--ink);
+}
+.mode small {
+  display: block;
+  font-family: system-ui, sans-serif;
+  font-weight: 400;
+  font-size: .68em;
+  opacity: .55;
+}
+.mbtn {
+  position: relative;
+  width: var(--mbtn);
+  height: calc(var(--mbtn) * .48);
+  border: 0;
+  padding: 0;
+  border-radius: 999px;
+  cursor: pointer;
+  background:
+    linear-gradient(180deg, rgba(255,255,255,.75) 0%, rgba(255,255,255,0) 50%),
+    linear-gradient(180deg, var(--pill) 0%, var(--pill-lo) 100%);
+  box-shadow:
+    0 0 0 clamp(2px, .45vmin, 4px) var(--ring),
+    0 0 0 clamp(3px, .65vmin, 5.5px) var(--rim-lo),
+    0 3px 5px rgba(0,0,0,.35);
+  transition: transform .05s, box-shadow .05s;
+}
+.mbtn.on {
+  transform: translateY(1px);
+  box-shadow:
+    0 0 0 clamp(2px, .45vmin, 4px) var(--ring),
+    0 0 0 clamp(3px, .65vmin, 5.5px) var(--rim-lo),
+    inset 0 2px 4px rgba(0,0,0,.45);
+}
+
+/* ---------- игровые кнопки ---------- */
+.pad {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.pad-l { grid-area: padl; }
+.pad-r { grid-area: padr; }
+
+.rbtn {
+  position: relative;
+  width: var(--btn);
+  height: var(--btn);
+  border: 0;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  background:
+    radial-gradient(circle at 34% 28%, rgba(255,255,255,.95) 0 8%, rgba(255,255,255,0) 32%),
+    repeating-conic-gradient(from 10deg, rgba(255,255,255,.10) 0deg 3deg, rgba(0,0,0,.05) 3deg 6deg),
+    radial-gradient(circle at 40% 35%, var(--metal-hi) 0%, var(--metal) 45%, var(--metal-lo) 100%);
+  box-shadow:
+    0 0 0 calc(var(--btn) * .02) #3a2a24,
+    0 0 0 calc(var(--btn) * .1) var(--ring),
+    0 0 0 calc(var(--btn) * .12) var(--rim-lo),
+    0 calc(var(--btn) * .08) calc(var(--btn) * .14) rgba(0,0,0,.3),
+    inset 0 -4px 6px rgba(0,0,0,.25),
+    inset 0 3px 3px rgba(255,255,255,.9);
+  transition: transform .05s;
+}
+/* стрелка-клин снаружи кнопки, остриём по диагонали к своему лотку */
+.rbtn i {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: calc(var(--btn) * .46);
+  height: calc(var(--btn) * .19);
+  background: var(--ink);
+  clip-path: polygon(0 50%, 100% 0, 82% 50%, 100% 100%);
+  transform: translate(-50%, -50%) rotate(var(--rot)) translateX(calc(var(--btn) * -.9));
+  pointer-events: none;
+}
+.rbtn.ul { --rot: 35deg; }
+.rbtn.dl { --rot: -35deg; }
+.rbtn.ur { --rot: 145deg; }
+.rbtn.dr { --rot: 215deg; }
+
+/* светодиодное кольцо при нажатии */
+.rbtn::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--btn) * -.12);
+  border-radius: 50%;
+  pointer-events: none;
+  transition: box-shadow .12s;
+}
+.rbtn.on { transform: scale(.955); }
+.rbtn.on i { transform: translate(-50%, -50%) rotate(var(--rot)) translateX(calc(var(--btn) * -.94)); }
+.rbtn.on::after {
+  transition: none;
+  box-shadow:
+    0 0 0 calc(var(--btn) * .035) var(--led),
+    0 0 calc(var(--btn) * .25) calc(var(--btn) * .05) rgba(255, 40, 40, .8);
+}
+
+.rbtn:focus-visible, .mbtn:focus-visible { outline: 3px solid var(--red-ink); outline-offset: 8px; }
+button:focus:not(:focus-visible) { outline: none; }
+
+/* ---------- альбом: классическая раскладка ---------- */
+@media (orientation: landscape) {
+  .console {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-areas:
+      "logo screen modes"
+      "padl screen padr";
+    column-gap: clamp(14px, 3.2vw, 44px);
+    padding-left: max(calc(18px + 2vw), env(safe-area-inset-left, 0px), var(--tg-safe-area-inset-left, 0px));
+    padding-right: max(calc(18px + 2vw), env(safe-area-inset-right, 0px), var(--tg-safe-area-inset-right, 0px));
+  }
+  .screen-wrap { grid-row: 1 / 3; }
+  .bezel { width: min(100%, calc((100dvh - 30px - var(--tg-safe-area-inset-top, 0px) - var(--tg-safe-area-inset-bottom, 0px) - 2 * clamp(14px, 3.4vmin, 30px) - 2 * clamp(7px, 1.8vmin, 16px)) * 1.6 + 2 * clamp(7px, 1.8vmin, 16px))); }
+  /* кнопки «игра А/Б, время» — ниже кнопок Telegram, чтобы нажатия не уходили в них */
+  .modes { flex-direction: column; align-self: start; justify-self: center; margin-top: calc(clamp(4px, 1.5vmin, 14px) + var(--tg-content-safe-area-inset-top, 0px)); }
+  .pad { gap: clamp(30px, 11vh, 90px); align-self: end; padding-bottom: 3vh; }
+}
+
+/* ---------- невысокий альбом (телефон боком): компактная правая колонка ---------- */
+@media (orientation: landscape) and (max-height: 480px) {
+  :root { --mbtn: clamp(40px, 11vh, 56px); --btn: clamp(50px, 17vh, 80px); }
+  .modes { gap: clamp(4px, 1.6vh, 10px); margin-top: calc(2px + var(--tg-content-safe-area-inset-top, 0px)); }
+  .mode { gap: 2px; }
+  .mode span { font-size: clamp(10px, 3vh, 13px); }
+  .mode small { display: none; }
+  .pad { gap: clamp(20px, 9vh, 44px); padding-bottom: 1vh; }
+  .screen-wrap { padding-block: clamp(12px, 4.5vh, 22px); }
+}
+
+/* ---------- портрет: экран сверху, кнопки внизу ---------- */
+@media (orientation: portrait) {
+  :root { --btn: clamp(70px, 21vw, 118px); --mbtn: clamp(54px, 16vw, 80px); }
+  .console {
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: auto auto auto minmax(0, 1fr);
+    grid-template-areas:
+      "logo logo"
+      "screen screen"
+      "modes modes"
+      "padl padr";
+    row-gap: clamp(14px, 3vh, 30px);
+  }
+  .logo { justify-self: start; margin-left: 2vw; }
+  .bezel { width: min(100%, calc(50dvh * 1.6)); }
+  .modes { justify-content: center; gap: 6vw; margin-top: 1vh; }
+  .pad { gap: clamp(26px, 6vh, 60px); padding-bottom: 3vh; }
+  .pad-l { align-items: flex-start; padding-left: calc(var(--btn) * .62); }
+  .pad-r { align-items: flex-end; padding-right: calc(var(--btn) * .62); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rbtn, .mbtn, .rbtn::after { transition: none; }
+}

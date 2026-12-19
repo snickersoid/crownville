@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Crownville — Terms of Service</title>
+  <script>
+    (function() {
+      var map = { ru: 'ru', uk: 'uk', es: 'es', tr: 'tr', pt: 'pt', 'pt-br': 'pt' };
+      var params = new URLSearchParams(location.search);
+      var lang = params.get('lang');
+      if (!lang) {
+        var nav = (navigator.language || navigator.userLanguage || 'en').toLowerCase();
+        lang = map[nav] || map[nav.split('-')[0]] || 'en';
+      }
+      location.replace('terms-' + lang + '.html');
+    })();
+  </script>
+</head>
+<body style="background:#0d1117;color:#e6edf3;font-family:sans-serif;text-align:center;padding:40px;">
+  <p>Redirecting...</p>
+  <p><a href="terms-en.html" style="color:#58a6ff;">English</a> · <a href="terms-ru.html" style="color:#58a6ff;">Русский</a> · <a href="terms-uk.html" style="color:#58a6ff;">Українська</a> · <a href="terms-es.html" style="color:#58a6ff;">Español</a> · <a href="terms-tr.html" style="color:#58a6ff;">Türkçe</a> · <a href="terms-pt.html" style="color:#58a6ff;">Português</a></p>
+</body>
+</html>

@@ -1,0 +1,83 @@
+{
+ "double": {
+  "classic": "boost-double-classic.webp",
+  "ice": "boost-double-ice.webp",
+  "goth": "boost-double-goth.webp",
+  "cyber": "boost-double-cyber.webp",
+  "zone": "boost-double-zone.webp",
+  "atlantis": "boost-double-atlantis.webp",
+  "coast": "boost-double-coast.webp",
+  "istanbul": "boost-double-istanbul.webp"
+ },
+ "night": {
+  "classic": "boost-night-classic.webp",
+  "ice": "boost-night-ice.webp",
+  "goth": "boost-night-goth.webp",
+  "cyber": "boost-night-cyber.webp",
+  "zone": "boost-night-zone.webp",
+  "atlantis": "boost-night-atlantis.webp",
+  "coast": "boost-night-coast.webp",
+  "istanbul": "boost-night-istanbul.webp"
+ },
+ "pass": {
+  "classic": "boost-pass-classic.webp",
+  "ice": "boost-pass-ice.webp",
+  "goth": "boost-pass-goth.webp",
+  "cyber": "boost-pass-cyber.webp",
+  "zone": "boost-pass-zone.webp",
+  "atlantis": "boost-pass-atlantis.webp",
+  "coast": "boost-pass-coast.webp",
+  "istanbul": "boost-pass-istanbul.webp"
+ },
+ "royal": {
+  "classic": "boost-royal-classic.webp",
+  "ice": "boost-royal-ice.webp",
+  "goth": "boost-royal-goth.webp",
+  "cyber": "boost-royal-cyber.webp",
+  "zone": "boost-royal-zone.webp",
+  "atlantis": "boost-royal-atlantis.webp",
+  "coast": "boost-royal-coast.webp",
+  "istanbul": "boost-royal-istanbul.webp"
+ },
+ "salute": {
+  "classic": "boost-salute-classic.webp",
+  "ice": "boost-salute-ice.webp",
+  "goth": "boost-salute-goth.webp",
+  "cyber": "boost-salute-cyber.webp",
+  "zone": "boost-salute-zone.webp",
+  "atlantis": "boost-salute-atlantis.webp",
+  "coast": "boost-salute-coast.webp",
+  "istanbul": "boost-salute-istanbul.webp"
+ },
+ "shield": {
+  "classic": "boost-shield-classic.webp",
+  "ice": "boost-shield-ice.webp",
+  "goth": "boost-shield-goth.webp",
+  "cyber": "boost-shield-cyber.webp",
+  "zone": "boost-shield-zone.webp",
+  "atlantis": "boost-shield-atlantis.webp",
+  "coast": "boost-shield-coast.webp",
+  "istanbul": "boost-shield-istanbul.webp"
+ },
+ "starter": {
+  "classic": "boost-starter-classic.webp",
+  "ice": "boost-starter-ice.webp",
+  "goth": "boost-starter-goth.webp",
+  "cyber": "boost-starter-cyber.webp",
+  "zone": "boost-starter-zone.webp",
+  "atlantis": "boost-starter-atlantis.webp",
+  "coast": "boost-starter-coast.webp",
+  "istanbul": "boost-starter-istanbul.webp"
+ },
+ "tea": {
+  "classic": "boost-tea-classic.webp",
+  "ice": "boost-tea-ice.webp",
+  "goth": "boost-tea-goth.webp",
+  "cyber": "boost-tea-cyber.webp",
+  "zone": "boost-tea-zone.webp",
+  "atlantis": "boost-tea-atlantis.webp",
+  "coast": "boost-tea-coast.webp",
+  "istanbul": "boost-tea-istanbul.webp"
+ },
+ "fallback": "boost-<boost>-classic.webp"
+}

@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#17110f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<title>Яйца Василиска</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Exo+2:wght@700;800&family=Russo+One&display=swap">
+<link rel="stylesheet" href="css/console.css?v=10">
+<link rel="stylesheet" href="css/top.css?v=13">
+</head>
+<body>
+<!-- КОРПУС-START -->
+<main class="console" id="console">
+  <div class="logo" aria-hidden="true"><i></i><span>КВ</span></div>
+
+  <section class="screen-wrap">
+    <h1 class="title">ЯЙЦА ВАСИЛИСКА</h1>
+    <div class="bezel">
+      <div class="lcd"><canvas id="screen" aria-label="Игровой экран: тапни по четверти экрана, чтобы подставить корзину"></canvas></div>
+    </div>
+    <div class="brand">кроунвиль</div>
+  </section>
+
+  <div class="modes">
+    <div class="mode">
+      <button class="mbtn" id="btn-a" data-act="gameA" aria-label="Игра А"></button>
+      <span>игра А</span>
+    </div>
+    <div class="mode">
+      <button class="mbtn" id="btn-b" data-act="gameB" aria-label="Игра Б"></button>
+      <span>игра Б</span>
+    </div>
+    <div class="mode">
+      <button class="mbtn" id="btn-time" data-act="time" aria-label="Время, удерживай — звук"></button>
+      <span>время<small>держи — звук</small></span>
+    </div>
+  </div>
+
+  <div class="pad pad-l">
+    <button class="rbtn ul" id="btn-ul" data-act="move" data-pos="0" aria-label="Корзину влево вверх (Q)"><i></i></button>
+    <button class="rbtn dl" id="btn-dl" data-act="move" data-pos="1" aria-label="Корзину влево вниз (A)"><i></i></button>
+  </div>
+  <div class="pad pad-r">
+    <button class="rbtn ur" id="btn-ur" data-act="move" data-pos="2" aria-label="Корзину вправо вверх (P)"><i></i></button>
+    <button class="rbtn dr" id="btn-dr" data-act="move" data-pos="3" aria-label="Корзину вправо вниз (L)"><i></i></button>
+  </div>
+</main>
+<!-- КОРПУС-END -->
+
+<script src="js/assets.config.js?v=10"></script>
+<script src="js/audio.js?v=10"></script>
+<script src="js/sprites.js?v=10"></script>
+<script src="js/game.js?v=12"></script>
+<script src="js/bank.js?v=13"></script>
+<script src="js/main.js?v=10"></script>
+<script src="js/top.js?v=14"></script>
+</body>
+</html>

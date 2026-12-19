@@ -1,0 +1,57 @@
+/* «Наши проекты» — кружки-ссылки на другие игры (Олег 2026-10-20) */
+.gamelinks { box-sizing: border-box; display: flex; flex-direction: column; align-items: center; gap: 4px; max-width: 100%; }
+.gamelinks--bar { padding: 5px 6px 6px; background: rgba(10,16,40,0.72); border: 1px solid rgba(226,178,58,0.55); border-radius: 14px; box-shadow: 0 3px 12px rgba(0,0,0,0.45); }
+.gamelinks--splash { margin-top: 14px; width: 100%; max-width: 380px; padding: 0 8px; }
+.gamelinks__title { font-size: 11px; font-weight: 800; letter-spacing: 0.4px; color: #fde68a; text-shadow: 0 1px 3px rgba(0,0,0,0.9); line-height: 1.1; }
+.gamelinks--splash .gamelinks__title { font-size: 13px; }
+.gamelinks__row { display: flex; justify-content: space-around; align-items: flex-start; width: 100%; gap: 4px; }
+.gamelinks__item { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 0; margin: 0; background: none; border: none; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.gamelinks__img { width: 44px; height: 44px; border-radius: 50%; object-fit: cover; border: 2px solid rgba(255,209,92,.75); box-shadow: 0 2px 6px rgba(0,0,0,0.5); display: block; }
+.gamelinks--splash .gamelinks__img { width: 48px; height: 48px; }
+.gamelinks__item:active .gamelinks__img { transform: scale(0.94); }
+.gamelinks__cap { font-size: 10px; font-weight: 700; line-height: 1.15; color: #fff3c4; text-align: center; text-shadow: 0 1px 2px rgba(0,0,0,0.95); max-width: 84px; overflow-wrap: anywhere; }
+.gamelinks--splash .gamelinks__cap { font-size: 11px; }
+/* 6 кружков (Олег 2026-11-20): в плашке чуть меньше, чтобы ряд влез на узкий телефон */
+.gamelinks--bar .gamelinks__img { width: 40px; height: 40px; }
+.gamelinks--bar .gamelinks__cap { font-size: 9.5px; }
+/* крестик «убрать» слева сверху (Олег 2026-12-04; справа там 🔄). Вид — как у ✕ казны */
+.gamelinks--bar { position: relative; }
+.gamelinks--bar .gamelinks__close { left: 4px; right: auto; top: 2px; width: 20px; height: 20px; font-size: 11px; }
+
+/* счётчик «в игре / сейчас играют» на заставке (09.12) */
+.gamelinks__online { display: flex; justify-content: center; flex-wrap: wrap; gap: 6px 14px; margin: 0 0 10px; padding: 6px 14px;
+  border-radius: 14px; background: rgba(10,16,40,0.6); border: 1px solid rgba(226,178,58,0.45); color: #fff3c4; font-size: 13px; font-weight: 800;
+  text-shadow: 0 1px 3px rgba(0,0,0,0.9); }
+.gamelinks__online span { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.gamelinks__dot { width: 9px; height: 9px; border-radius: 50%; background: #3ee07a; box-shadow: 0 0 7px #3ee07a; animation: glOnline 1.6s ease-in-out infinite; }
+@keyframes glOnline { 50% { opacity: .35; } }
+
+/* 11.12.2026 (Олег): пульсирующая подсказка «Турнир» на кнопках Crown Cards */
+@keyframes cvTourneyPulse { 0%,100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(255,196,80,0); } 50% { transform: scale(1.09); box-shadow: 0 0 18px 4px rgba(255,196,80,.85); } }
+.gamelinks__item--tourney .gamelinks__img, .cv-tourney-pulse { animation: cvTourneyPulse 1.4s ease-in-out infinite; border-radius: 50%; }
+.gamelinks__item--tourney { position: relative; }
+.cv-tourney-badge { position: absolute; top: -6px; left: 50%; transform: translateX(-50%); z-index: 3; white-space: nowrap; pointer-events: none;
+  background: linear-gradient(180deg,#ffd76a,#e09a1a); color: #3a1d00; font-weight: 800; font-size: 10px; line-height: 1; padding: 3px 6px; border-radius: 8px;
+  box-shadow: 0 1px 4px rgba(0,0,0,.45); animation: cvTourneyBadge 1.4s ease-in-out infinite; }
+@keyframes cvTourneyBadge { 0%,100% { opacity: 1; } 50% { opacity: .75; } }
+
+/* 12.12 (Олег): в режиме тапа панель улетает вверх и закрывает строку добычи (см. GameLinks.jsx, портал в .app) */
+.gamelinks--bar.gamelinks--dock { position: absolute; left: 0; right: 0; z-index: 12; max-width: none; justify-content: center; background-color: #0a1028; animation: glDock .38s cubic-bezier(.2,.9,.3,1.1); }
+/* PROJ-TOP 13.12: на весь экран — не заезжать под вырез телефона */
+.gamelinks--bar.gamelinks--dock { border-top-left-radius: 0; border-top-right-radius: 0; }
+body.tg-fullscreen .gamelinks--bar.gamelinks--dock { padding-top: calc(5px + env(safe-area-inset-top, 0px)); }
+@keyframes glDock { from { transform: translateY(var(--gl-from, 0px)); } to { transform: none; } }
+
+/* 12.12 (Олег), «Побережье»: лодки только по воде, носом вперёд; фламинго — над зданиями */
+.skin-cst-lane { position: absolute; z-index: -1; overflow: hidden; pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent); }
+.skin-cst-boat { position: absolute; left: 0; bottom: 0; width: 100%; line-height: 0; will-change: transform; animation: cstBoatR 30s linear infinite; }
+.skin-cst-boat--l { animation-name: cstBoatL; }
+.skin-cst-boat--l img { transform: scaleX(-1); }
+@keyframes cstBoatR { from { transform: translateX(-25%); } to { transform: translateX(102%); } }
+@keyframes cstBoatL { from { transform: translateX(102%); } to { transform: translateX(-25%); } }
+.skin-flyers.skin-flyers--top { z-index: 4; pointer-events: none; }
+
+/* 12.12 (Олег): общая стопка предметов титульной — здания, замки, сад и декор в одном слое, порядок задаёт useFloatDrag */
+.village-overlay.title-stack { top: 0; display: block; z-index: 0; }
+.title-stack > .village-overlay { z-index: auto; }

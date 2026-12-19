@@ -1,0 +1,661 @@
+/* «Королевский тап» (07.12.2026, СТЕЙДЖ) */
+.tapper-fab-slot { position: fixed; right: 90px; bottom: 225px; width: 52px; height: 52px; z-index: 55; }
+.tapper-fab {
+  position: relative; width: 52px; height: 52px; border-radius: 50%; padding: 0; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #ff8a7a, #d81f2a 55%, #6d0a12);
+  border: 2px solid #f2c14e; box-shadow: 0 0 16px rgba(255, 196, 80, .7);
+  display: flex; align-items: center; justify-content: center;
+  animation: tpFabPulse 2.2s ease-in-out infinite;
+}
+.tapper-fab__ic { font-size: 24px; filter: drop-shadow(0 2px 2px rgba(0,0,0,.5)); }
+.tapper-fab__tag {
+  position: absolute; bottom: -9px; right: -2px; background: #c22630; color: #fff; font-size: 10px; font-weight: 800;
+  padding: 1px 7px; border-radius: 999px; white-space: nowrap; line-height: 1.05; pointer-events: none; border: 1px solid #f2c14e;
+}
+@keyframes tpFabPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.08); box-shadow: 0 0 26px rgba(255,196,80,.95); } }
+
+.tp-root {
+  position: fixed; inset: 0; z-index: 100000; display: flex; flex-direction: column; color: #fff;
+  font-family: inherit; user-select: none; -webkit-user-select: none; touch-action: manipulation; overflow: hidden;
+  padding-top: env(safe-area-inset-top); padding-bottom: env(safe-area-inset-bottom);
+  animation: tpIn .25s ease-out;
+}
+@keyframes tpIn { from { opacity: 0; transform: scale(1.04); } to { opacity: 1; transform: none; } }
+.tp-bg { position: absolute; inset: 0; z-index: -2; }
+/* Зима: фон — главная картинка скина «Ледяное царство» (замок под сиянием), сверху и снизу
+   притемнение под текст (Олег 07.12: шар висит над ледяным замком на золотой нитке). */
+.tp-winter .tp-bg {
+  background:
+    linear-gradient(180deg, rgba(4,12,30,.62) 0%, rgba(4,12,30,.12) 26%, rgba(4,12,30,.08) 50%, rgba(4,12,30,.55) 78%, rgba(4,12,30,.85) 100%),
+    url(/assets/skins/ice/bg.jpg) center top / cover no-repeat, #173a68;
+}
+.tp-winter.tp-xmas .tp-bg {
+  background:
+    linear-gradient(180deg, rgba(4,12,30,.62) 0%, rgba(4,12,30,.12) 26%, rgba(4,12,30,.08) 50%, rgba(4,12,30,.55) 78%, rgba(4,12,30,.85) 100%),
+    url(/assets/skins/ice/bg-xmas.jpg) center top / cover no-repeat, #173a68;
+}
+@media (min-aspect-ratio: 3/4) {
+  .tp-winter .tp-bg { background-image:
+    linear-gradient(180deg, rgba(4,12,30,.62) 0%, rgba(4,12,30,.12) 26%, rgba(4,12,30,.08) 50%, rgba(4,12,30,.55) 78%, rgba(4,12,30,.85) 100%),
+    url(/assets/skins/ice/bg-wide.jpg); }
+  .tp-winter.tp-xmas .tp-bg { background-image:
+    linear-gradient(180deg, rgba(4,12,30,.62) 0%, rgba(4,12,30,.12) 26%, rgba(4,12,30,.08) 50%, rgba(4,12,30,.55) 78%, rgba(4,12,30,.85) 100%),
+    url(/assets/skins/ice/bg-xmas-wide.jpg); }
+}
+.tp-gold .tp-bg { background: radial-gradient(120% 80% at 50% 38%, #6b3d12 0%, #2d1606 55%, #120801 100%); }
+.tp-turbo .tp-bg { animation: tpTurboBg .6s linear infinite alternate; }
+@keyframes tpTurboBg { from { filter: hue-rotate(0) saturate(1.2); } to { filter: hue-rotate(35deg) saturate(1.6); } }
+
+.tp-snow { position: absolute; inset: 0; z-index: -1; pointer-events: none; }
+.tp-snow i {
+  position: absolute; top: -20px; border-radius: 50%;
+  background: #fff; filter: blur(.6px); box-shadow: 0 0 6px rgba(255,255,255,.7);
+  animation-name: tpFall; animation-timing-function: linear; animation-iteration-count: infinite;
+}
+.tp-gold .tp-snow i { background: #ffd27a; box-shadow: 0 0 6px rgba(255,200,90,.8); }
+@keyframes tpFall { 50% { transform: translate3d(var(--drift, 20px), 55vh, 0); } to { transform: translate3d(0, 110vh, 0); } }
+
+.tp-head { position: relative; text-align: center; padding: 10px 52px 4px; }
+.tp-close {
+  position: absolute; left: 12px; top: 10px; width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid rgba(255,255,255,.35); background: rgba(0,0,0,.35); color: #fff; font-size: 18px; cursor: pointer;
+}
+.tp-title { font-size: 20px; font-weight: 900; letter-spacing: .5px; text-shadow: 0 2px 8px rgba(0,0,0,.6);
+  background: linear-gradient(#fff6c8, #f2c14e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.tp-season { font-size: 11px; opacity: .8; margin-top: 2px; }
+
+.tp-main { flex: 1; display: flex; flex-direction: column; align-items: center; padding: 6px 16px 8px; min-height: 0; }
+.tp-scroll { overflow-y: auto; -webkit-overflow-scrolling: touch; align-items: stretch; }
+.tp-loading { flex: 1; display: grid; place-items: center; font-size: 46px; animation: tpSpin 1s linear infinite; }
+@keyframes tpSpin { to { transform: rotate(360deg); } }
+
+.tp-score { display: flex; align-items: center; gap: 8px; margin-top: 4px; }
+.tp-score--small { justify-content: center; margin-bottom: 6px; }
+.tp-coin { font-size: 30px; filter: drop-shadow(0 0 8px rgba(255,255,255,.6)); }
+.tp-score-n { font-size: 42px; font-weight: 900; font-variant-numeric: tabular-nums; text-shadow: 0 3px 12px rgba(0,0,0,.55); }
+.tp-score--small .tp-score-n { font-size: 28px; }
+
+.tp-league { width: 100%; max-width: 360px; font-size: 13px; font-weight: 700; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 2px 8px; }
+.tp-league-next { opacity: .75; font-weight: 600; }
+.tp-league-bar, .tp-energy-bar { width: 100%; height: 8px; border-radius: 99px; background: rgba(0,0,0,.4); overflow: hidden; border: 1px solid rgba(255,255,255,.2); }
+.tp-league-bar i { display: block; height: 100%; background: linear-gradient(90deg, #f2c14e, #fff3b0); transition: width .3s; }
+.tp-clan { font-size: 12px; margin-top: 6px; padding: 2px 10px; border-radius: 99px; background: rgba(0,0,0,.3); }
+
+.tp-stage { position: relative; flex: 1; width: 100%; display: grid; place-items: center; min-height: 220px; }
+.tp-halo {
+  position: absolute; width: min(78vw, 360px); aspect-ratio: 1; border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,230,160,.55), rgba(255,200,90,.15) 45%, transparent 70%);
+  animation: tpHalo 3s ease-in-out infinite;
+}
+.tp-turbo .tp-halo { background: radial-gradient(circle, rgba(255,120,60,.8), rgba(255,60,120,.25) 45%, transparent 70%); animation-duration: .5s; }
+@keyframes tpHalo { 50% { transform: scale(1.08); opacity: .8; } }
+.tp-obj {
+  position: relative; width: min(66vw, 300px); max-height: 46vh; aspect-ratio: 590 / 720; border: 0; background: none; padding: 0;
+  cursor: pointer; -webkit-tap-highlight-color: transparent; touch-action: none;
+  animation: tpSwing 4s ease-in-out infinite; transform-origin: 50% 0;
+}
+.tp-obj-svg { width: 100%; height: 100%; filter: drop-shadow(0 14px 22px rgba(0,0,0,.55)); pointer-events: none; }
+.tp-obj.hit .tp-obj-svg { animation: tpHit .16s ease-out; }
+@keyframes tpHit {
+  0% { transform: perspective(500px) rotateX(var(--ty, 0)) rotateY(var(--tx, 0)) scale(.9); }
+  100% { transform: none; }
+}
+@keyframes tpSwing { 0%,100% { transform: rotate(-2.5deg); } 50% { transform: rotate(2.5deg); } }
+
+/* Подвес: точка вращения — у верхнего края экрана (--hang = расстояние до неё),
+   поэтому шар качается как маятник на нитке, а не вертится вокруг себя. */
+.tp-hang, .tp-kick { position: relative; transform-origin: 50% calc(-1 * var(--hang, 320px)); }
+.tp-hang { animation: tpPendulum 5.2s ease-in-out infinite; z-index: 1; }
+@keyframes tpPendulum { 0%,100% { transform: rotate(-1.3deg); } 50% { transform: rotate(1.3deg); } }
+.tp-kick.kick { animation: tpKick 1.5s cubic-bezier(.3,.6,.4,1); }
+@keyframes tpKick {
+  0% { transform: none; }
+  12% { transform: rotate(calc(var(--kick, 2deg) * -1)); }
+  34% { transform: rotate(calc(var(--kick, 2deg) * .55)); }
+  56% { transform: rotate(calc(var(--kick, 2deg) * -.28)); }
+  78% { transform: rotate(calc(var(--kick, 2deg) * .12)); }
+  100% { transform: none; }
+}
+/* Сталкер (Олег 08.12): шар-баба отлетает вдаль (уменьшается) и с размаху летит в «стекло» экрана */
+/* Маятник (Олег 08.12): нитка качается вокруг точки подвеса (rotateX — от экрана вглубь и обратно),
+   а сам шар отдельно меняет размер от своего центра: уходит — мельчает, летит назад — растёт и «клацк» в стекло. */
+.tp-kick.tp-smashing { animation: tpPendSmash 2.7s forwards !important; z-index: 5; }
+.tp-kick.tp-smashing .tp-obj { animation: tpDepth 2.7s forwards !important; transform-origin: 50% 50%; }
+@keyframes tpPendSmash {
+  0% { transform: perspective(800px) rotateX(0); animation-timing-function: ease-out; }
+  10% { transform: perspective(800px) rotateX(4deg); animation-timing-function: ease-in-out; }      /* чуть к нам */
+  50% { transform: perspective(800px) rotateX(-15deg); animation-timing-function: ease-in-out; }    /* отлетел от экрана */
+  70% { transform: perspective(800px) rotateX(-16deg); animation-timing-function: cubic-bezier(.6,0,1,.7); } /* верхняя точка */
+  100% { transform: perspective(800px) rotateX(5deg); }                                              /* летит в стекло */
+}
+@keyframes tpDepth {
+  0% { transform: scale(1); animation-timing-function: ease-out; }
+  10% { transform: scale(1.08); animation-timing-function: ease-in-out; }
+  50% { transform: scale(.5); animation-timing-function: ease-in-out; }
+  70% { transform: scale(.46); animation-timing-function: cubic-bezier(.7,0,1,.5); }
+  100% { transform: scale(4.4); }
+}
+/* Классика (Олег 11.12): гвоздь из щита — вылетает, крутится, летит остриём в экран и втыкается; стекло трескается */
+.tp-nail { position: fixed; inset: 0; z-index: 100003; pointer-events: none; perspective: 700px; animation: tpNailFade 4.3s linear forwards; }
+@keyframes tpNailFade { 0%, 86% { opacity: 1; } 100% { opacity: 0; } }
+.tp-nail-fly { position: absolute; left: 0; top: 0; width: 40px; height: 160px; margin: -158px 0 0 -20px; transform-origin: 50% 98.75%;
+  will-change: transform; animation: tpNailFly .95s cubic-bezier(.35,.1,.85,.45) forwards, tpNailShudder .35s .95s ease-out; }
+.tp-nail-fly svg { display: block; filter: drop-shadow(6px 10px 8px rgba(0,0,0,.55)); }
+@keyframes tpNailFly {
+  0%   { transform: translate(var(--x0), var(--y0)) rotate(0deg) rotateX(0deg) scale(.55); }
+  12%  { transform: translate(var(--x0), calc(var(--y0) - 46px)) rotate(-170deg) rotateX(0deg) scale(.62); }
+  55%  { transform: translate(var(--xm), var(--ym)) rotate(-520deg) rotateX(8deg) scale(1.35); }
+  86%  { transform: translate(var(--x1), var(--y1)) rotate(-705deg) rotateX(28deg) scale(2.35); }
+  100% { transform: translate(var(--x1), var(--y1)) rotate(-720deg) rotateX(56deg) scale(2.7); }
+}
+@keyframes tpNailShudder {
+  0%   { transform: translate(var(--x1), var(--y1)) rotate(-720deg) rotateX(56deg) scale(2.7); }
+  25%  { transform: translate(var(--x1), var(--y1)) rotate(-714deg) rotateX(53deg) scale(2.74); }
+  50%  { transform: translate(var(--x1), var(--y1)) rotate(-725deg) rotateX(58deg) scale(2.68); }
+  100% { transform: translate(var(--x1), var(--y1)) rotate(-720deg) rotateX(56deg) scale(2.7); }
+}
+.tp-nail-dust { position: absolute; width: 160px; height: 160px; margin: -80px 0 0 -80px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(circle, rgba(255,255,255,.9) 0 8%, rgba(230,236,240,.45) 22%, rgba(255,255,255,0) 62%);
+  animation: tpNailDust .7s .93s ease-out forwards; }
+@keyframes tpNailDust { 0% { opacity: 1; transform: scale(.3); } 100% { opacity: 0; transform: scale(1.6); } }
+/* Готика (Олег 08.12): стая из фонаря летит в экран, экран чернеет */
+.tp-swarm { position: fixed; inset: 0; z-index: 100001; pointer-events: none; overflow: hidden; }
+.tp-swarm-dark { position: absolute; inset: 0; background: radial-gradient(circle at 50% 45%, rgba(8,4,14,.86), rgba(0,0,0,.97)); opacity: 0;
+  animation: tpSwDark 3.6s ease-in-out forwards; }
+@keyframes tpSwDark { 0% { opacity: 0; } 40% { opacity: 1; } 62% { opacity: 1; } 100% { opacity: 0; } }
+.tp-flyer { position: absolute; left: 0; top: 0; opacity: 0; will-change: transform, opacity;
+  animation-name: tpFly; animation-timing-function: cubic-bezier(.5,0,.85,.6); animation-fill-mode: forwards; }
+.tp-flyer img { display: block; width: 100%; transform: scaleX(var(--flip)); animation: tpFlap .12s ease-in-out infinite alternate; }
+@keyframes tpFly {
+  0% { opacity: 0; transform: translate(var(--x0), var(--y0)) scale(.06) rotate(0); }
+  12% { opacity: 1; }
+  88% { opacity: 1; transform: translate(var(--x1), var(--y1)) scale(1) rotate(var(--r)); }
+  100% { opacity: 0; transform: translate(var(--x1), var(--y1)) scale(1.15) rotate(var(--r)); }
+}
+@keyframes tpFlap { from { transform: scaleX(var(--flip)) scaleY(1); } to { transform: scaleX(var(--flip)) scaleY(.55); } }
+.tp-perch { position: absolute; width: 34vw; max-width: 180px; opacity: 0; z-index: 2; --flip: 1;
+  animation: tpPerch 4.3s linear forwards; filter: drop-shadow(0 6px 10px rgba(0,0,0,.6)); }
+@keyframes tpPerch {
+  0%, 43% { opacity: 0; transform: scaleX(var(--flip)) scale(1.5); }
+  47% { opacity: 1; transform: scaleX(var(--flip)) scale(.94); }
+  50% { transform: scaleX(var(--flip)) scale(1); }
+  60% { transform: scaleX(var(--flip)) scale(1) rotate(-4deg); }   /* крутит головой */
+  66% { transform: scaleX(var(--flip)) scale(1) rotate(3deg); }
+  76% { opacity: 1; transform: scaleX(var(--flip)) scale(1); animation-timing-function: ease-in; }
+  100% { opacity: 0; transform: translate(var(--fx), var(--fy)) scaleX(var(--flip)) scale(.5); }
+}
+/* готика: красные глаза в фонаре перед тем, как он лопнет */
+.tp-eyes { position: absolute; left: 50%; top: 52%; width: 22%; transform: translate(-50%, -50%); display: flex; justify-content: space-between;
+  opacity: var(--eo, 0); animation: tpEyes 2.4s steps(1) infinite; pointer-events: none; }
+.tp-eyes i { width: 26%; aspect-ratio: 2 / 1; border-radius: 50%; background: radial-gradient(#fff6b0 10%, #ff2a1a 45%, rgba(255,0,0,0) 72%);
+  box-shadow: 0 0 10px 3px rgba(255,30,20,.85); }
+@keyframes tpEyes { 0%, 58% { visibility: visible; } 60%, 64% { visibility: hidden; } 66%, 100% { visibility: visible; } }
+/* море: вторая створка ракушки — лежит «ребром» и захлопывается на шарнире (узел верёвки ~33% высоты) */
+.tp-lid { position: absolute; inset: 0; transform-origin: 50% 33%; animation: tpLid .26s forwards; pointer-events: none; }
+.tp-glass--obj .tp-lid img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: none !important; }
+@keyframes tpLid {
+  0% { transform: perspective(500px) rotateX(-86deg); animation-timing-function: cubic-bezier(.9,0,1,1); }
+  32% { transform: perspective(500px) rotateX(0); }                 /* КЛАЦ */
+  50% { transform: perspective(500px) rotateX(-7deg) scale(1.03); }
+  70% { transform: perspective(500px) rotateX(0) scale(1); }
+  85% { transform: perspective(500px) rotateX(-2deg); }
+  100% { transform: perspective(500px) rotateX(0); }
+}
+/* стимпанк-краб: вылезает справа на край ракушки, бежит к узлу, перекусывает верёвку */
+.tp-crab { position: absolute; width: 50%; aspect-ratio: 360 / 289; left: 49%; top: 9%; z-index: 3; pointer-events: none; }
+.tp-glass .tp-crab img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 4px 5px rgba(0,0,0,.45)); }
+.tp-crab-shut { opacity: 0; }
+.tp-crab--cut .tp-crab-open { opacity: 0; }
+.tp-crab--cut .tp-crab-shut { opacity: 1; }
+.tp-crab--in { animation: tpCrabIn .75s cubic-bezier(.2,.7,.3,1) both; }
+.tp-crab--in img { animation: tpScuttle .09s linear infinite alternate; }
+@keyframes tpCrabIn { 0% { transform: translate(90%, 30%); opacity: 0; } 25% { opacity: 1; } 100% { transform: none; } }
+@keyframes tpScuttle { from { transform: translateY(0) rotate(-2deg); } to { transform: translateY(-4%) rotate(2deg); } }
+.tp-crab--cut { animation: tpSnipJerk .18s ease-out; }
+@keyframes tpSnipJerk { 0% { transform: translateX(0); } 40% { transform: translateX(-6%) rotate(-5deg); } 100% { transform: none; } }
+/* верёвка лопнула: нитка над ракушкой улетает вверх, ракушка с крабом падает вниз (не исчезает — падает) */
+.tp-kick.tp-fall .tp-thread { animation: tpRopeUp .5s ease-out forwards !important; }
+@keyframes tpRopeUp { to { transform: translateY(-40%); opacity: 0; } }
+.tp-kick.tp-fall .tp-obj { animation: tpShellFall 1.15s cubic-bezier(.45,0,.9,.6) forwards !important; }
+@keyframes tpShellFall {
+  0% { transform: translateY(0) rotate(0); }
+  12% { transform: translateY(-3%) rotate(-3deg); }
+  100% { transform: translateY(130vh) rotate(38deg); }
+}
+.tp-crit--snap { font-size: 44px !important; color: #fff !important; text-shadow: 0 0 14px #36d7ff, 0 3px 0 #0a3a5a !important; }
+/* Стамбул: дым джинна из лампы Аладдина */
+.tp-genie { position: fixed; inset: 0; z-index: 100001; pointer-events: none; overflow: hidden; }
+.tp-genie-puff { position: absolute; border-radius: 50%; filter: blur(8px); opacity: 0;
+  animation-name: tpGeniePuff; animation-timing-function: cubic-bezier(.2,.6,.4,1); animation-fill-mode: forwards; }
+@keyframes tpGeniePuff {
+  0% { opacity: 0; transform: translate(0, 0) scale(.2) rotate(0); }
+  15% { opacity: .95; }
+  60% { opacity: .8; transform: translate(calc(var(--dx) * .6), calc(var(--dy) * .55)) scale(1.4) rotate(calc(var(--rot) * .6)); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(2.6) rotate(var(--rot)); }
+}
+.tp-genie-spark { position: absolute; color: #ffe08a; font-size: 16px; text-shadow: 0 0 8px #ffb400; opacity: 0;
+  animation: tpGenieSpark 1.6s ease-out forwards; }
+@keyframes tpGenieSpark { 0% { opacity: 0; transform: translate(0,0) scale(.4); } 20% { opacity: 1; } 100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(1.2) rotate(200deg); } }
+/* джинн вылезает из дыма (0.5 с), говорит (облачко с 1.1 с), держится и тает в дыму к 5.4 с */
+/* 08.12 (Олег: «джинн расплывчатый»): blur был только в последнем кадре — браузер плавно размывал джинна всю анимацию.
+   Теперь чёткий до 85%, тает только в самом конце. Размер ограничен по высоте, чтобы облачко влезало в экран. */
+.tp-genie-who { position: absolute; width: min(50vw, 240px, 26vh); transform: translate(-50%, -50%); opacity: 0;
+  animation: tpGenieWho 5.4s ease-out forwards; }
+.tp-genie-who img { display: block; width: 100%; filter: drop-shadow(0 0 14px rgba(150,90,255,.75)); }
+@keyframes tpGenieWho {
+  0%, 9% { opacity: 0; transform: translate(-50%, -20%) scale(.15); filter: none; }
+  22% { opacity: 1; transform: translate(-50%, -55%) scale(1.06); filter: none; }
+  28% { transform: translate(-50%, -50%) scale(1); filter: none; }
+  50% { transform: translate(-50%, -53%) scale(1); filter: none; }
+  85% { opacity: 1; transform: translate(-50%, -49%) scale(1); filter: none; }
+  100% { opacity: 0; transform: translate(-50%, -62%) scale(1.1); filter: blur(4px); }
+}
+.tp-genie-say { position: absolute; left: 50%; bottom: 96%; transform: translateX(-50%); width: min(78vw, 320px); box-sizing: border-box;
+  padding: 10px 14px; border-radius: 18px; background: #fff8e6; color: #3b1a5a; font-weight: 900; font-size: 16px; line-height: 1.25;
+  text-align: center; box-shadow: 0 6px 20px rgba(60,20,110,.45), 0 0 0 2px #e6b84a; opacity: 0; animation: tpGenieSay 5.4s ease-out forwards; }
+.tp-genie-say::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -10px; border: 10px solid transparent; border-top-color: #fff8e6; }
+@keyframes tpGenieSay { 0%, 20% { opacity: 0; transform: translateX(-50%) scale(.6); } 26% { opacity: 1; transform: translateX(-50%) scale(1.05); } 30% { transform: translateX(-50%) scale(1); } 78% { opacity: 1; } 92%, 100% { opacity: 0; } }
+/* Финал: джинн дольше держится, когда лампу потёрли */
+.tp-genie--long .tp-genie-who, .tp-genie--long .tp-genie-say { animation-duration: 9s; }
+.tp-kick .tp-obj { touch-action: none; }
+/* счётчик «в игре / сейчас играют» (09.12) */
+.tp-online { position: relative; z-index: 2; display: flex; justify-content: center; gap: 12px; margin: 4px auto 0; padding: 4px 12px;
+  width: fit-content; border-radius: 12px; background: rgba(10, 20, 40, .45); color: #fff; font-size: 12px; font-weight: 700; }
+.tp-online span { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.tp-online-dot { width: 8px; height: 8px; border-radius: 50%; background: #3ee07a; box-shadow: 0 0 6px #3ee07a; animation: tpOnlinePulse 1.6s ease-in-out infinite; }
+@keyframes tpOnlinePulse { 50% { opacity: .35; } }
+.tp-skin--lock { opacity: .7; }
+.tp-skin-nft { display: inline-block; margin-top: 3px; padding: 1px 8px; border-radius: 8px; font-size: 11px; font-weight: 900;
+  background: linear-gradient(90deg, #7b3cff, #2fd0ff); color: #fff; }
+.tp-mint { position: fixed; inset: 0; z-index: 100003; display: flex; align-items: center; justify-content: center; background: rgba(10,4,30,.6); }
+.tp-mint-box { width: min(86vw, 340px); padding: 18px 16px; border-radius: 20px; display: flex; flex-direction: column; gap: 10px; text-align: center;
+  background: linear-gradient(#24124a, #120828); color: #fff; box-shadow: 0 0 0 2px #7b3cff, 0 0 30px rgba(47,208,255,.35); }
+.tp-mint-box > b { font-size: 19px; }
+.tp-mint-box > small { opacity: .8; line-height: 1.35; }
+.tp-mint-price em { font-style: normal; font-weight: 900; color: #2fd0ff; }
+.tp-mint-go { border: 0; border-radius: 14px; padding: 13px; font-weight: 900; font-size: 16px; color: #fff; cursor: pointer;
+  background: linear-gradient(90deg, #7b3cff, #2fd0ff); }
+.tp-mint-need { color: #ffcf6a; font-weight: 800; line-height: 1.35; }
+.tp-mint-later { border: 0; background: none; color: #bba8ff; font-weight: 700; cursor: pointer; }
+.tp-skin-lock { display: block; font-size: 11px; color: #ffcf6a; }
+.tp-finale-test { display: flex; flex-direction: column; gap: 6px; margin-top: 8px; opacity: .8; }
+/* киберпанк: цифровые помехи */
+.tp-glitch { position: fixed; inset: 0; z-index: 100002; pointer-events: none; overflow: hidden; animation: tpGlFade 1.4s steps(7) forwards;
+  background: repeating-linear-gradient(0deg, rgba(0,0,0,.25) 0 2px, transparent 2px 4px); mix-blend-mode: screen; }
+.tp-glitch i { position: absolute; left: -10%; right: -10%; mix-blend-mode: screen; animation-name: tpGlBar; animation-iteration-count: infinite; animation-timing-function: steps(2); }
+@keyframes tpGlBar { 0% { transform: translateX(var(--gx)); opacity: 1; } 50% { transform: translateX(calc(var(--gx) * -1)); opacity: .3; } 100% { transform: translateX(0); opacity: .9; } }
+@keyframes tpGlFade { 0%, 70% { opacity: 1; } 100% { opacity: 0; } }
+.tp-screencrack { position: fixed; inset: 0; z-index: 100002; pointer-events: none; animation: tpScr 2.85s ease-out forwards; }
+.tp-screencrack svg { position: absolute; left: 0; top: 0; filter: drop-shadow(0 0 1px rgba(255,255,255,.5)); }
+@keyframes tpScr {
+  0% { opacity: 1; transform: translate(0, 0); background: rgba(255,255,255,.55); }
+  3% { transform: translate(-7px, 4px); background: rgba(255,255,255,.12); }
+  6% { transform: translate(6px, -5px); }
+  9% { transform: translate(-3px, 2px); }
+  12% { transform: none; background: rgba(0,0,0,.08); }
+  80% { opacity: 1; }
+  100% { opacity: 0; background: rgba(0,0,0,0); }
+}
+.tp-hang { margin-top: min(25vw, 112px); }
+.tp-hang .tp-obj { animation: none; display: block; z-index: 1; width: min(58vw, 262px); max-height: 40vh; }
+.tp-hang .tp-obj.tp-obj--critical { animation: tpTremble .09s linear infinite; }
+/* золотая нитка: от верха экрана до петли банта. Бант (bow.webp 376×420) шириной 50% шара:
+   его петля — 1% высоты банта, шнурки из узла кончаются на 85.5% — там ушко шара (~3% высоты шара).
+   Высота шара = 1.22 ширины → верх банта на −36% высоты шара, петля на −35.6%. */
+.tp-thread {
+  position: absolute; left: 50%; bottom: 135%; width: 2.4px; margin-left: -1.2px; height: var(--hang, 320px);
+  background: linear-gradient(90deg, #7a4d0c 0%, #ffe9a0 45%, #fff8d6 55%, #b07a1c 100%);
+  box-shadow: 0 0 4px rgba(255,214,120,.75), 0 0 1px rgba(0,0,0,.6);
+  pointer-events: none; z-index: 0;
+}
+.tp-thread::after { /* блеск, бегущий по нитке */
+  content: ''; position: absolute; left: -1px; right: -1px; height: 60px; top: -60px;
+  background: linear-gradient(180deg, transparent, rgba(255,255,255,.95), transparent);
+  animation: tpThreadGlint 4.5s ease-in-out infinite 1.2s;
+}
+@keyframes tpThreadGlint { 0% { top: -60px; } 60%, 100% { top: 100%; } }
+/* бантик над колпачком */
+.tp-head, .tp-score, .tp-league, .tp-clan { position: relative; z-index: 2; }
+/* предметы скинов (без банта): нитка до ушка — ушко у верхнего края холста (~1.5%) */
+.tp-kick--plain .tp-thread { bottom: 98.2%; }
+/* Олег 08.12: лампа Аладдина висит на ЦЕПОЧКЕ, а не на нитке — и ровно над обрывком цепи на арте (61% ширины) */
+.tp-kick--istanbul .tp-thread { left: 61%; width: 6px; margin-left: -3px; bottom: 99%; box-shadow: none;
+  background: radial-gradient(ellipse 2.4px 3.8px at 50% 50%, transparent 52%, #ffe9a0 60%, #c8962e 80%, #6e4510 96%, transparent 100%) 0 0 / 6px 8px repeat-y;
+  filter: drop-shadow(0 0 2px rgba(255,200,90,.6)); }
+.tp-kick--istanbul .tp-thread::after { display: none; }
+/* лампу трут — она понемногу разгорается золотом (без надписей, это секрет) */
+.tp-kick--istanbul .tp-obj::after { content: ''; position: absolute; inset: 10%; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, rgba(255,226,130,.85), rgba(255,180,40,.35) 45%, transparent 70%);
+  opacity: calc(var(--rub, 0) * .9); transform: scale(calc(.6 + var(--rub, 0) * .6)); mix-blend-mode: screen; }
+.tp-glass--obj img:first-child { filter: drop-shadow(0 16px 22px rgba(0,0,0,.5)); }
+.tp-bow {
+  position: absolute; left: 25%; top: -36%; width: 50%; height: auto; /* без drop-shadow: на Android подвешивал */
+  pointer-events: none; z-index: 0;
+}
+.tp-turbo-badge {
+  position: absolute; top: 6px; padding: 4px 12px; border-radius: 99px; font-weight: 900; font-size: 14px;
+  background: linear-gradient(90deg, #ff5a3c, #ff2d8a); box-shadow: 0 0 18px rgba(255,80,80,.8); animation: tpHalo .5s infinite;
+}
+
+.tp-energy { width: 100%; max-width: 360px; }
+.tp-energy-row { display: flex; justify-content: space-between; font-size: 13px; font-weight: 800; margin-bottom: 4px; }
+.tp-energy-bar { height: 12px; }
+.tp-energy-bar--flash { animation: tpEnFlash 1.5s ease-out; }
+@keyframes tpEnFlash {
+  0% { box-shadow: 0 0 0 rgba(255,220,90,0); transform: scaleY(1); }
+  15% { box-shadow: 0 0 22px 6px rgba(255,220,90,.95); transform: scaleY(1.6); }
+  100% { box-shadow: 0 0 0 rgba(255,220,90,0); transform: scaleY(1); }
+}
+.tp-energy-bar i { display: block; height: 100%; background: linear-gradient(90deg, #ffb52e, #ffe27a); box-shadow: 0 0 10px #ffd34d; transition: width .2s linear; }
+/* Быстрые кнопки «Восстановление энергии» и «Ракета» на экране тапа (Дрон 14.12) */
+.tp-quick { display: flex; gap: 8px; margin-bottom: 6px; }
+.tp-quick-b {
+  flex: 1; display: flex; align-items: center; justify-content: center; gap: 6px;
+  padding: 7px 10px; border-radius: 12px; font-weight: 800; font-size: 12.5px; color: #fff; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.09);
+}
+.tp-quick-b:active { transform: scale(.97); }
+.tp-quick-b:disabled { opacity: .38; }
+.tp-quick-b .tp-ic--quick { width: 20px; height: 20px; }
+.tp-quick-b em {
+  font-style: normal; font-size: 11px; font-weight: 900; color: #ffd76a; line-height: 1;
+  background: rgba(0,0,0,.4); border-radius: 8px; padding: 2px 6px; min-width: 18px; text-align: center;
+}
+.tp-note { font-size: 10.5px; opacity: .7; text-align: center; margin-top: 8px; max-width: 360px; line-height: 1.3; }
+
+.tp-tabs { display: flex; gap: 8px; padding: 8px 12px 10px; background: rgba(0,0,0,.35); border-top: 1px solid rgba(255,255,255,.12); }
+.tp-tabs button {
+  flex: 1; display: flex; flex-direction: column; align-items: center; gap: 1px; padding: 6px 0; border-radius: 12px; cursor: pointer;
+  border: 1px solid rgba(255,255,255,.15); background: rgba(255,255,255,.06); color: #fff; font-size: 12px; font-weight: 700;
+}
+.tp-tabs button span { font-size: 20px; }
+.tp-tabs button.on { background: linear-gradient(#f2c14e, #b57a17); color: #2a1500; border-color: #fff3b0; }
+
+.tp-h { font-size: 14px; margin: 12px 2px 6px; opacity: .9; }
+.tp-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.tp-card, .tp-row {
+  border: 1px solid rgba(190,225,255,.28); background: linear-gradient(180deg, rgba(14,34,70,.78), rgba(6,16,36,.82)); color: #fff;
+  border-radius: 14px; cursor: pointer; text-align: left; box-shadow: inset 0 1px 0 rgba(255,255,255,.12), 0 4px 12px rgba(0,0,0,.3);
+}
+.tp-card { display: flex; flex-direction: column; gap: 3px; padding: 10px; }
+.tp-card b { font-size: 14px; } .tp-card small { font-size: 11px; opacity: .75; } .tp-card em { font-style: normal; font-size: 11px; color: #ffd76a; }
+.tp-card:disabled, .tp-row:disabled { opacity: .45; cursor: default; }
+.tp-row { display: flex; align-items: center; gap: 10px; padding: 10px 12px; width: 100%; margin-bottom: 7px; }
+.tp-row-ic { font-size: 26px; }
+.tp-row-txt { flex: 1; display: flex; flex-direction: column; } .tp-row-txt small { font-size: 11px; opacity: .75; }
+.tp-row-cost { font-weight: 900; color: #ffd76a; white-space: nowrap; }
+.tp-row-cost.tp-dim { color: #ff8f8f; }
+.tp-row--bot { border-color: #f2c14e; }
+
+/* Нарисованные значки (Flow, 07.12) — вместо эмодзи */
+.tp-ic { display: inline-block; width: 1.25em; height: 1.25em; object-fit: contain; vertical-align: middle; pointer-events: none; -webkit-user-drag: none; }
+.tp-coin .tp-ic { width: 44px; height: 44px; filter: drop-shadow(0 0 10px rgba(160,220,255,.55)); }
+.tp-score--small .tp-coin .tp-ic { width: 34px; height: 34px; }
+.tp-league-cur { display: inline-flex; align-items: center; gap: 5px; }
+.tp-ic--lg { width: 24px; height: 24px; }
+.tp-league-cur .tp-ic--lg { width: 30px; height: 30px; margin: -6px 0; }
+.tp-en-n { display: inline-flex; align-items: center; gap: 3px; }
+.tp-en-n .tp-ic { width: 22px; height: 22px; margin: -4px 0; }
+.tp-turbo-badge { display: inline-flex; align-items: center; gap: 4px; }
+.tp-turbo-badge .tp-ic { width: 22px; height: 22px; margin: -4px 0; }
+.tp-tabs button span { height: 34px; display: grid; place-items: center; }
+.tp-ic--nav { width: 34px; height: 34px; transition: transform .2s; }
+.tp-tabs button.on .tp-ic--nav { transform: scale(1.15) translateY(-2px); filter: drop-shadow(0 2px 4px rgba(0,0,0,.4)); }
+.tp-card { position: relative; padding-left: 62px; min-height: 76px; justify-content: center; }
+.tp-ic--card { position: absolute; left: 6px; top: 50%; width: 52px; height: 52px; transform: translateY(-50%); }
+.tp-row-ic { width: 46px; height: 46px; flex: none; display: grid; place-items: center;
+  border-radius: 12px; background: radial-gradient(circle at 50% 40%, rgba(150,210,255,.28), rgba(0,0,0,0) 70%); }
+.tp-row-ic .tp-ic { width: 46px; height: 46px; }
+.tp-pos .tp-ic--medal { width: 26px; height: 26px; }
+.tp-nm .tp-ic { width: 22px; height: 22px; margin: -4px 2px 0 0; }
+.tapper-fab__ic .tp-ic { width: 34px; height: 34px; }
+.tp-walker-toast { display: flex; align-items: center; gap: 8px; }
+.tp-walker-toast .tp-ic { width: 34px; height: 34px; flex: none; }
+
+.tp-myrank { text-align: center; font-weight: 800; margin-top: 4px; }
+.tp-hint { font-size: 12px; opacity: .8; margin-bottom: 6px; }
+.tp-list { list-style: none; margin: 0; padding: 0; }
+.tp-list li { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 10px; background: rgba(8,22,48,.72); margin-bottom: 5px; font-size: 13px; }
+.tp-list li.tp-me { background: linear-gradient(90deg, rgba(122,82,12,.9), rgba(52,34,6,.88)); border: 1px solid #f2c14e; }
+.tp-pos { width: 26px; text-align: center; font-weight: 900; }
+.tp-nm { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-list small { opacity: .6; font-size: 11px; max-width: 30%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tp-list b { color: #ffd76a; }
+
+.tp-fx { position: fixed; inset: 0; pointer-events: none; z-index: 5; }
+.tp-plus {
+  position: absolute; transform: translate(-50%, -50%); font-size: 30px; font-weight: 900; color: #fff;
+  text-shadow: 0 0 8px #ffcc4d, 0 2px 3px rgba(0,0,0,.6); animation: tpPlus 1s ease-out forwards;
+}
+.tp-plus--turbo { color: #ffe066; font-size: 38px; text-shadow: 0 0 14px #ff4d6d; }
+@keyframes tpPlus { to { transform: translate(calc(-50% + var(--dx) * 30px), -190%); opacity: 0; } }
+.tp-spark { position: absolute; font-size: 14px; color: #fff; animation: tpSpark .85s ease-out forwards; }
+.tp-spark--gold { color: #ffd34d; font-size: 18px; text-shadow: 0 0 8px #ffb400; }
+@keyframes tpSpark {
+  from { transform: translate(-50%, -50%) rotate(0); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx) * 120px), calc(-50% - 40px - var(--dx) * var(--dx) * 80px)) rotate(var(--rot)); opacity: 0; }
+}
+.tp-crit {
+  position: absolute; transform: translate(-50%, -50%); font-size: 44px; font-weight: 900; white-space: nowrap;
+  background: linear-gradient(#fff6c8, #ff9d2e); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 0 10px rgba(255,150,30,.9)); animation: tpCrit 1.2s ease-out forwards;
+}
+@keyframes tpCrit { 0% { transform: translate(-50%,-50%) scale(.3); } 25% { transform: translate(-50%,-50%) scale(1.25); } 100% { transform: translate(-50%,-120%) scale(1); opacity: 0; } }
+
+.tp-goldflake {
+  position: absolute; top: -60px; z-index: 6; font-size: 54px; border: 0; background: none; color: #ffd34d; cursor: pointer; padding: 10px;
+  text-shadow: 0 0 18px #ffb400, 0 0 36px #fff; animation: tpGoldFly 6s linear forwards, tpSpin 2s linear infinite;
+}
+@keyframes tpGoldFly { to { top: 105%; } }
+/* море: бонусный краб бежит по экрану справа налево (вместо золотой снежинки) */
+.tp-goldflake.tp-runcrab { left: auto; right: -40%; width: 30vw; max-width: 150px; padding: 6px; text-shadow: none;
+  animation: tpCrabRun 5.5s linear forwards; filter: drop-shadow(0 0 10px rgba(255,200,80,.9)) drop-shadow(0 5px 6px rgba(0,0,0,.5)); }
+.tp-runcrab img { display: block; width: 100%; animation: tpScuttle .08s linear infinite alternate; pointer-events: none; }
+@keyframes tpCrabRun {
+  0% { right: -40%; } 30% { right: 38%; } 42% { right: 38%; }   /* добежал, замер, щёлкнул клешнёй — и дальше */
+  100% { right: 125%; }
+}
+
+.tp-toast {
+  position: absolute; left: 50%; bottom: calc(170px + env(safe-area-inset-bottom)); transform: translateX(-50%); z-index: 7; max-width: 86%; text-align: center;
+  padding: 8px 14px; border-radius: 12px; font-size: 13px; font-weight: 800; background: rgba(0,0,0,.75); border: 1px solid rgba(255,255,255,.25);
+  animation: tpToast 2.6s ease forwards;
+}
+.tp-toast--good { border-color: #3ddc84; } .tp-toast--bad { border-color: #ff6b6b; }
+.tp-toast--gold { border-color: #ffd34d; color: #ffe27a; font-size: 16px; }
+@keyframes tpToast { 0% { opacity: 0; transform: translate(-50%, -10px); } 10%, 85% { opacity: 1; transform: translate(-50%, 0); } 100% { opacity: 0; } }
+
+/* ── стеклянный шар из Flow: слои целый / трещины / паутина ── */
+.tp-glass { position: relative; width: 100%; height: 100%; pointer-events: none; }
+.tp-glass img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; transition: opacity .3s;
+  -webkit-user-drag: none; user-select: none; }
+.tp-glass img:first-child { filter: drop-shadow(0 18px 26px rgba(0,0,0,.5)); }
+/* бегущий блик по стеклу */
+.tp-glass-shine { position: absolute; left: 1.5%; right: 1.5%; top: 16%; bottom: 1%; border-radius: 50%; overflow: hidden;
+  -webkit-mask: radial-gradient(circle, #000 68%, transparent 70%); mask: radial-gradient(circle, #000 68%, transparent 70%); }
+.tp-glass-shine::after { content: ''; position: absolute; top: -20%; bottom: -20%; width: 30%; left: -60%;
+  background: linear-gradient(100deg, transparent, rgba(255,255,255,.28), transparent); transform: skewX(-18deg);
+  animation: tpShine 5s ease-in-out infinite; }
+@keyframes tpShine { 0%, 70% { left: -60%; } 100% { left: 130%; } }
+.tp-obj--hot .tp-glass img:first-child { filter: drop-shadow(0 0 22px rgba(255,90,60,.85)) drop-shadow(0 18px 26px rgba(0,0,0,.5)); }
+.tp-obj.hit .tp-glass { animation: tpHit .16s ease-out; }
+
+/* ── трещины, перегрев, разбитый шар (07.12) ── */
+.tp-cracks { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none;
+  filter: drop-shadow(0 0 2px rgba(0,0,0,.7)) drop-shadow(0 0 6px rgba(180,230,255,.8)); }
+.tp-cracks g g { transition: opacity .25s; }
+.tp-obj--hot .tp-obj-svg { filter: drop-shadow(0 0 18px rgba(255,90,60,.8)) drop-shadow(0 14px 22px rgba(0,0,0,.55)); }
+.tp-obj--critical { animation: tpTremble .09s linear infinite; }
+@keyframes tpTremble { 0% { transform: translate(-2px, 1px) rotate(-1deg); } 50% { transform: translate(2px, -1px) rotate(1deg); } 100% { transform: translate(-1px, 0); } }
+.tp-inball { min-height: 18px; font-size: 12px; font-weight: 700; opacity: .85; margin-top: 4px; text-align: center; transition: color .2s; }
+.tp-inball--risk { color: #ffb0a0; animation: tpHalo .8s ease-in-out infinite; }
+.tp-broken { position: relative; display: flex; flex-direction: column; align-items: center; gap: 10px; }
+.tp-broken-cap { font-size: 64px; opacity: .55; animation: tpHalo 1.6s ease-in-out infinite; }
+.tp-broken-t { font-size: 16px; font-weight: 800; padding: 6px 14px; border-radius: 99px; background: rgba(0,0,0,.45); border: 1px solid rgba(255,255,255,.25); }
+.tp-shard { position: absolute; width: 16px; height: 22px; clip-path: polygon(50% 0, 100% 70%, 30% 100%, 0 40%);
+  background: linear-gradient(135deg, #ff8a7a, #c51d27 60%, #6d0a12); animation: tpShard 1.3s cubic-bezier(.2,.7,.4,1) forwards; }
+.tp-gold .tp-shard { background: linear-gradient(135deg, #fff3b0, #f2c14e 60%, #9a6410); }
+.tp-shard--1 { width: 10px; height: 14px; background: linear-gradient(135deg, #fff3b0, #e0a83a); }
+.tp-shard--2 { width: 22px; height: 16px; }
+@keyframes tpShard {
+  from { transform: translate(-50%, -50%) rotate(0); opacity: 1; }
+  to { transform: translate(calc(-50% + var(--dx) * 190px), calc(-50% + 120px + var(--dx) * var(--dx) * 160px)) rotate(calc(var(--rot) * 2)); opacity: 0; }
+}
+.tp-crit--bad { background: linear-gradient(#ffd0c8, #ff4d4d); -webkit-background-clip: text; background-clip: text; }
+.tp-walker-toast {
+  position: fixed; left: 50%; top: 22%; transform: translateX(-50%); z-index: 100001; max-width: 86%; text-align: center;
+  padding: 10px 16px; border-radius: 14px; font-size: 15px; font-weight: 800; color: #fff; pointer-events: none;
+  background: rgba(10,20,40,.88); border: 2px solid #ffd34d; box-shadow: 0 0 24px rgba(255,200,60,.6);
+  animation: tpToast 3.2s ease forwards;
+}
+.tp-walker-toast.tp-toast-- { border-color: rgba(255,255,255,.35); box-shadow: none; }
+.garden-walker__hit { position: absolute; inset: -40px; pointer-events: auto; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+
+/* Скины за очки (08.12) */
+.tp-skins { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 14px; }
+.tp-skin {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 6px 6px 8px; border-radius: 14px; cursor: pointer; color: #fff;
+  border: 1px solid rgba(242,193,78,.55); background: linear-gradient(180deg, rgba(14,34,70,.82), rgba(6,16,36,.88));
+}
+.tp-skin img { width: 100%; aspect-ratio: 9 / 16; object-fit: cover; border-radius: 9px; }
+.tp-skin b { font-size: 11.5px; line-height: 1.1; text-align: center; }
+.tp-skin em { font-style: normal; font-size: 12px; font-weight: 900; color: #ffd76a; display: inline-flex; align-items: center; gap: 3px; }
+.tp-skin em .tp-ic { width: 16px; height: 16px; }
+.tp-skin em.tp-dim { color: #ff8f8f; }
+.tp-skin--own { border-color: #3ddc84; opacity: .8; cursor: default; }
+.tp-skin--own em { color: #7dffb0; }
+
+/* ── Шар на главном экране + панель тапалки вместо нижней панели (Олег 08.12) ── */
+.tp-dock-layer { position: absolute; inset: 0; pointer-events: none; z-index: 5; overflow: hidden; } /* 12.12 Олег: шар поверх зданий, декора и фламинго; кнопки (60) и шапка (10) выше */
+.tp-dock-ball { position: absolute; pointer-events: none; }
+.tp-dock-ball .tp-hang { margin-top: 0; }
+.tp-dock-ball .tp-obj { width: 100%; max-height: none; pointer-events: auto; }
+.tp-dock-ball .tp-thread { -webkit-mask-image: linear-gradient(to top, #000 55%, transparent); mask-image: linear-gradient(to top, #000 55%, transparent); }
+.tp-dock-hint {
+  position: absolute; left: 50%; top: 100%; transform: translateX(-50%); margin-top: 4px; white-space: nowrap;
+  font-size: 11px; font-weight: 900; color: #fff3b0; padding: 2px 9px; border-radius: 99px;
+  background: rgba(10,26,56,.78); border: 1px solid #f2c14e; animation: tpHint 1.6s ease-in-out infinite;
+}
+@keyframes tpHint { 50% { transform: translateX(-50%) scale(1.08); } }
+.tp-dock-ball .tp-turbo-badge { top: auto; bottom: -26px; left: 50%; transform: translateX(-50%); font-size: 11px; padding: 2px 8px; white-space: nowrap; }
+.tp-dock-broken {
+  position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); white-space: nowrap; color: #fff;
+  font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; background: rgba(10,26,56,.82); border: 1px solid rgba(255,255,255,.3);
+}
+
+.bottom-nav { transition: transform .35s ease; }
+body.tp-docked .bottom-nav { transform: translateY(115%); pointer-events: none; }
+/* Режим тапа (панель открыта): ВСЕ кнопки города выключены — работает только шар и панель тапалки.
+   Олег 12.12: «кнопки выключай в режиме так все кроме всплывающей панели». Раньше гасились только
+   прямые дети .app — Ходок (.garden-walker__hit), замок (.castle-overlay__hit) и баннеры с
+   pointer-events:auto внутри .village-view всё равно ловили палец. Теперь гасим всё поддерево .app,
+   а шар (.tp-obj) возвращаем отдельно. Панель тапалки (.tp-dock-portal) живёт в портале body — её не трогаем. */
+body.tp-docked .app * { pointer-events: none !important; }
+body.tp-docked .tp-dock-layer .tp-obj { pointer-events: auto !important; }
+/* Олег 12.12 (уточнение): в режиме тапа ловимым остаётся Ходок (.garden-walker__hit) и кликабельной —
+   плашка «Наши проекты» (.gamelinks): в режиме тапа она порталится в .app и попала под общий запрет.
+   Золотая снежинка/краб (.tp-goldflake) живёт в портале body — уже вне .app, её не трогаем. */
+body.tp-docked .app .garden-walker__hit { pointer-events: auto !important; }
+/* PROJ-TOP 13.12 (Олег): плашка «Наши проекты» в режиме тапа тоже выключена — исключение для неё убрано */
+.tp-dockbar {
+  position: fixed; left: 0; right: 0; bottom: 0; max-width: 600px; margin: 0 auto; z-index: 61; color: #fff;
+  padding: 8px 12px calc(4px + env(safe-area-inset-bottom, 0px));
+  background: linear-gradient(180deg, rgba(16,40,82,.94), rgba(6,16,38,.97));
+  border-top: 2px solid #f2c14e; border-radius: 18px 18px 0 0;
+  box-shadow: 0 -6px 24px rgba(0,0,0,.45), inset 0 1px 0 rgba(255,255,255,.15);
+  animation: tpDockUp .38s cubic-bezier(.2,.9,.3,1.15);
+  user-select: none; -webkit-user-select: none;
+}
+@keyframes tpDockUp { from { transform: translateY(110%); } to { transform: none; } }
+.tp-dockbar-load { text-align: center; font-size: 26px; animation: tpSpin 1s linear infinite; }
+.tp-dockbar-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.tp-score--dock { margin: 0; }
+.tp-score--dock .tp-score-n { font-size: 28px; }
+.tp-score--dock .tp-coin .tp-ic { width: 32px; height: 32px; }
+.tp-dock-league { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 800; }
+.tp-dock-league .tp-ic--lg { width: 28px; height: 28px; }
+.tp-dockbar .tp-inball { min-height: 16px; font-size: 11.5px; margin: 0; text-align: left; }
+.tp-dockbar .tp-energy { max-width: none; margin-bottom: 6px; }
+.tp-tabs--dock { background: none; border-top: 0; padding: 0; }
+.tp-tabs--dock button { padding: 4px 0; }
+.tp-tabs--dock .tp-ic--nav { width: 28px; height: 28px; }
+.tp-tabs--dock span { height: 28px; }
+.tp-tabs-close { flex: 0 0 56px !important; }
+.tp-tabs-close span { font-size: 18px; font-weight: 900; }
+.tp-dock-portal .tp-fx { z-index: 70; }
+.tp-dock-portal .tp-toast { position: fixed; z-index: 72; bottom: calc(170px + env(safe-area-inset-bottom, 0px)); }
+.tp-dock-portal > .tp-goldflake { position: fixed; z-index: 71; }
+.tp-sheet { z-index: 100000; }
+
+@media (prefers-reduced-motion: reduce) {
+  .tp-snow, .tp-obj, .tp-halo, .tapper-fab, .tp-hang, .tp-kick, .tp-thread::after { animation: none !important; }
+}
+
+/* ── Друзья и сквады недели (08.12) ── */
+.tp-tabs { gap: 6px; }
+.tp-tabs button { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tp-promo {
+  position: relative; display: flex; flex-direction: column; gap: 4px; padding: 12px 12px 12px 70px; margin: 4px 0 8px;
+  border-radius: 16px; border: 1px solid rgba(242,193,78,.55); color: #fff;
+  background: linear-gradient(180deg, rgba(60,36,6,.86), rgba(20,12,2,.86)); box-shadow: inset 0 1px 0 rgba(255,243,176,.25), 0 6px 16px rgba(0,0,0,.35);
+}
+.tp-promo b { font-size: 15px; color: #ffe08a; }
+.tp-promo small { font-size: 12px; opacity: .85; line-height: 1.35; }
+.tp-promo-ic { position: absolute; left: 8px; top: 12px; width: 56px; height: 56px; }
+.tp-promo--squad { padding-left: 12px; border-color: rgba(190,225,255,.35); background: linear-gradient(180deg, rgba(14,34,70,.86), rgba(6,16,36,.88)); }
+.tp-promo--squad b { display: flex; align-items: center; gap: 6px; }
+.tp-promo--squad b .tp-ic { width: 24px; height: 24px; }
+.tp-btns { display: flex; gap: 8px; margin-top: 6px; }
+.tp-btn {
+  flex: 1; padding: 9px 10px; border-radius: 12px; font-weight: 800; font-size: 13px; cursor: pointer; color: #fff;
+  border: 1px solid rgba(255,255,255,.25); background: rgba(255,255,255,.08);
+}
+.tp-btn--gold { flex: 2; background: linear-gradient(#f2c14e, #b57a17); color: #2a1500; border-color: #fff3b0; }
+.tp-btn:active { transform: scale(.97); }
+.tp-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 8px; }
+.tp-stats div { display: flex; flex-direction: column; align-items: center; padding: 8px 4px; border-radius: 12px; background: rgba(8,22,48,.72); }
+.tp-stats b { font-size: 16px; color: #ffd76a; } .tp-stats small { font-size: 10px; opacity: .75; text-align: center; }
+.tp-hint--c { text-align: center; padding: 10px 6px; }
+.tp-ok { color: #8ef0a8 !important; opacity: 1 !important; font-weight: 800; }
+.tp-prog { position: relative; width: 70px; height: 14px; border-radius: 7px; background: rgba(255,255,255,.12); overflow: hidden; flex: none; }
+.tp-prog i { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #5fb8ff, #b8e4ff); }
+.tp-prog em { position: relative; display: block; text-align: center; font-style: normal; font-size: 10px; line-height: 14px; font-weight: 800; color: #04122a; }
+.tp-h--row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.tp-h--row span { display: flex; align-items: center; gap: 6px; } .tp-h--row .tp-ic { width: 22px; height: 22px; }
+.tp-h--row small { font-size: 11px; opacity: .7; font-weight: 600; }
+.tp-prizes { padding: 8px 10px; border-radius: 12px; background: rgba(8,22,48,.72); margin-bottom: 6px; }
+.tp-prizes small { font-size: 11px; opacity: .75; }
+.tp-prizes div { display: flex; justify-content: space-around; margin-top: 4px; font-weight: 900; color: #ffd76a; }
+.tp-prizes span, .tp-last span { display: inline-flex; align-items: center; gap: 3px; }
+.tp-prizes .tp-ic--medal, .tp-last .tp-ic--medal { width: 22px; height: 22px; }
+.tp-squad-row { display: flex; justify-content: space-between; font-weight: 900; color: #ffd76a; font-size: 14px; margin: 2px 0; }
+.tp-last { font-size: 12px; opacity: .85; margin: 6px 2px 2px; display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.tp-nail-hole { position: absolute; left: 49.6%; top: 22%; width: 9.5%; aspect-ratio: 1; transform: translate(-50%, -50%); border-radius: 50%; z-index: 2;
+  background: radial-gradient(circle, #0b0705 0 26%, #2a170b 40%, #5a3a1f 58%, #7a5330 66%, rgba(122,83,48,0) 74%); }
+
+/* 12.12.2026: кнопки «Пригласить / В сторис / Ссылка» вылезали за карточку, появлялась горизонтальная прокрутка */
+.tp-scroll { overflow-x: hidden; }
+.tp-promo:not(.tp-promo--squad) > .tp-btns { margin-left: -58px; }
+.tp-btns { flex-wrap: wrap; }
+.tp-btns .tp-btn { min-width: 0; flex: 1 1 96px; box-sizing: border-box; }
+.tp-btns .tp-btn--gold { flex: 2 1 130px; }
+.tp-btns .tp-btn--gold:nth-last-child(n+3) { flex: 1 1 100%; }
+
+/* 12.12: «✓ N сохранено» после отдыха — на месте подписи серии, высоту строки не меняет */
+.tp-inball-saved { color: #7be495; font-weight: 800; }
+/* 12.12: широкий экран — сетка скинов и окно бустов не растягиваются; нижний отступ под панель, чтобы последний ряд прокручивался */
+.tp-skins, .tp-main.tp-scroll { box-sizing: border-box; }
+.tp-main.tp-scroll { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 700px) {
+  .tp-main.tp-scroll > * { max-width: 460px; margin-left: auto; margin-right: auto; width: 100%; }
+  .tp-skins { grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 460px; }
+  .tp-skins .tp-skin { max-width: 148px; justify-self: center; }
+}
+/* TAP-LOCK 13.12 (Олег): боковые кнопки рисуются порталом прямо в body, вне .app,
+   поэтому правило «body.tp-docked .app *» их не гасило — клик при ловле Ходока/снежинки уходил в них.
+   Добавить в конец client/src/components/tapper.css. Откат: удалить этот блок. */
+body.tp-docked > .float-rail,
+body.tp-docked > .float-rail *,
+body.tp-docked > .skins-fab-slot,
+body.tp-docked > .skins-fab-slot *,
+body.tp-docked > .float-reset-btn { pointer-events: none !important; }

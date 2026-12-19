@@ -1,0 +1,19 @@
+.survpromo-banner{position:relative;display:flex;align-items:center;gap:10px;margin:6px 8px;padding:8px 10px;border-radius:12px;background:linear-gradient(90deg,#2a1a3e,#3a2456);border:1px solid #7a4bd6;color:#fff;font-size:13px;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.survpromo-emoji{width:40px;height:40px;border-radius:50%;object-fit:cover;border:2px solid #ffb400;flex:0 0 auto}
+.survpromo-btext{display:flex;flex-direction:column;flex:1;min-width:0}
+.survpromo-btext b{font-size:14px;line-height:1.2}
+.survpromo-sub{color:#d9c6ff;font-size:12px;font-variant-numeric:tabular-nums}
+.survpromo-cta{flex:0 0 auto;background:#ffb400;color:#2a1330;border:none;border-radius:8px;padding:7px 12px;font-weight:700;font-size:13px;cursor:pointer;white-space:nowrap}
+.survpromo-x{flex:0 0 auto;background:transparent;border:none;color:#cbb6e6;font-size:14px;cursor:pointer;padding:2px 4px;line-height:1}
+.survpromo-overlay{position:fixed;inset:0;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;z-index:99999;padding:20px}
+.survpromo-modal{position:relative;max-width:340px;width:100%;background:linear-gradient(160deg,#2a1a3e,#1a1030);border:1px solid #7a4bd6;border-radius:18px;padding:26px 20px 20px;text-align:center;color:#fff;box-shadow:0 10px 40px rgba(0,0,0,.5)}
+.survpromo-modal-emoji{width:84px;height:84px;border-radius:50%;object-fit:cover;border:3px solid #ffb400;display:inline-block}
+.survpromo-modal-title{font-size:22px;font-weight:800;margin-top:8px}
+.survpromo-modal-soon{color:#ffb400;font-weight:700;margin-top:4px}
+.survpromo-modal-desc{color:#d9c6ff;font-size:14px;line-height:1.5;margin-top:10px}
+.survpromo-modal-timer{margin-top:14px;font-size:22px;font-weight:800;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;align-items:center}
+.survpromo-until{font-size:12px;font-weight:400;color:#a98fd0;margin-top:2px}
+.survpromo-modal-cta{display:block;width:100%;margin-top:16px;background:#ffb400;color:#2a1330;border:none;border-radius:12px;padding:13px;font-weight:800;font-size:15px;cursor:pointer}
+.survpromo-modal-later{display:block;width:100%;margin-top:8px;background:transparent;border:none;color:#a98fd0;font-size:13px;cursor:pointer;padding:6px}
+.survpromo-x--modal{position:absolute;top:10px;right:12px;font-size:18px}
+[dir=rtl] .survpromo-modal-timer,[dir=rtl] .survpromo-btext{text-align:center}

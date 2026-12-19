@@ -1,0 +1,228 @@
+.bo-overlay {
+  position: fixed; inset: 0; z-index: 1200;
+  background: rgba(0,0,0,0.72);
+  display: flex; align-items: flex-start; justify-content: center;
+  /* Olegka 2026-08-14: опущено ниже, чтобы окно не пряталось за верхними панелями
+     (сила/ресурсы) и целиком помещалось на экране. */
+  padding: 12px;
+  padding-top: calc(env(safe-area-inset-top, 0px) + 108px);
+}
+
+/* Пока открыта Бинарка ОТС — нижняя навигация полностью скрыта,
+   виден только клиент биржи (задача Олега 2026-08-13). */
+body.binary-open .bottom-nav { display: none !important; }
+.bo-panel {
+  position: relative;
+  width: 100%; max-width: 380px;
+  max-height: calc(100dvh - env(safe-area-inset-top, 0px) - 120px); overflow-y: auto;
+  background: linear-gradient(180deg, #131b2b, #0c1220);
+  border: 1px solid rgba(255,215,106,0.25);
+  border-radius: 16px;
+  padding: 14px 12px 12px;
+  color: #eaf0fa;
+  box-shadow: 0 12px 40px rgba(0,0,0,0.6);
+}
+.bo-close {
+  position: absolute; top: 8px; right: 10px;
+  width: 30px; height: 30px; border-radius: 8px;
+  background: rgba(255,255,255,0.08); border: none; color: #eaf0fa;
+  font-size: 16px; cursor: pointer;
+}
+.bo-title {
+  font-size: 18px; font-weight: 800; text-align: center;
+  color: #ffd76a; margin-bottom: 8px;
+}
+.bo-pair {
+  position: relative;
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 8px; font-size: 14px;
+}
+.bo-pair__name { font-weight: 700; letter-spacing: 0.5px; color: #cfe0ff; }
+.bo-pair__name--btn {
+  background: rgba(120,150,220,0.14); border: 1px solid rgba(140,170,255,0.32);
+  color: #cfe0ff; border-radius: 9px; padding: 5px 12px; cursor: pointer;
+  font-size: 14px; display: inline-flex; align-items: center; gap: 6px;
+}
+.bo-pair__name--btn:active { background: rgba(120,150,220,0.26); }
+.bo-pair__caret { color: #ffd76a; font-size: 11px; }
+.bo-pair__bal { font-weight: 800; color: #ffd76a; }
+
+/* Переключатель валюты ставки: GOLD / TON (Olegka 2026-08-24) */
+.bo-curr { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px; }
+.bo-curr__btn {
+  padding: 7px 8px; border-radius: 10px; cursor: pointer; font-weight: 800; font-size: 13px;
+  background: rgba(120,150,220,0.10); border: 1px solid rgba(140,170,255,0.28); color: #b8c6e0;
+}
+.bo-curr__btn.active { background: rgba(255,215,106,0.16); border-color: #ffd76a; color: #ffe9ad; }
+.bo-curr__btn--ton.active { background: rgba(60,170,255,0.18); border-color: #4aa8ff; color: #cfeaff; }
+.bo-caplimit {
+  margin-bottom: 8px; padding: 6px 9px; border-radius: 9px; text-align: center;
+  font-size: 11.5px; line-height: 1.35; color: #cbd5e8;
+  background: rgba(255,215,106,0.08); border: 1px solid rgba(255,215,106,0.22);
+}
+.bo-ton-unlock {
+  margin-bottom: 8px; padding: 10px; border-radius: 10px;
+  background: rgba(60,170,255,0.10); border: 1px solid rgba(74,168,255,0.35);
+}
+.bo-ton-unlock__desc { font-size: 12px; color: #cfe0ff; line-height: 1.4; margin-bottom: 8px; }
+.bo-ton-unlock__btn {
+  width: 100%; padding: 9px; border-radius: 9px; cursor: pointer; font-weight: 800; font-size: 13px;
+  background: linear-gradient(180deg, #4aa8ff, #2b7fd6); border: none; color: #fff;
+}
+.bo-ton-unlock__btn:disabled { opacity: 0.55; cursor: default; }
+.bo-pair__menu {
+  position: absolute; top: 100%; left: 0; z-index: 40; margin-top: 4px;
+  background: #141c2e; border: 1px solid rgba(140,170,255,0.3);
+  border-radius: 10px; padding: 4px; min-width: 210px;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.5);
+}
+.bo-pair__opt {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  width: 100%; text-align: left; background: transparent;
+  border: none; color: #cfe0ff; padding: 9px 12px; border-radius: 7px;
+  font-size: 13px; font-weight: 600; cursor: pointer;
+}
+.bo-pair__opt-pct {
+  font-weight: 800; font-size: 12px; color: #4be08a; white-space: nowrap;
+}
+.bo-pair__opt:active { background: rgba(120,150,220,0.2); }
+.bo-pair__opt.active { background: rgba(255,215,106,0.16); color: #ffd76a; }
+
+.bo-chart-wrap {
+  position: relative;
+  border-radius: 12px; overflow: hidden;
+  border: 1px solid rgba(255,255,255,0.08);
+  margin-top: 6px;
+  margin-bottom: 10px;
+}
+.bo-canvas { display: block; width: 100%; height: auto; touch-action: none; }
+
+.bo-countdown {
+  position: absolute; top: 8px; left: 8px;
+  display: flex; flex-direction: column; gap: 4px;
+  max-height: calc(100% - 16px); overflow: hidden;
+}
+.bo-cd-badge {
+  padding: 3px 9px; border-radius: 8px; font-weight: 800; font-size: 12px;
+  color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.4); align-self: flex-start;
+}
+.bo-cd-badge--buy { background: #1e8f83; }
+.bo-cd-badge--sell { background: #c94743; }
+
+.bo-toasts {
+  position: absolute; bottom: 8px; right: 8px;
+  display: flex; flex-direction: column; gap: 4px; align-items: flex-end;
+}
+.bo-toast {
+  padding: 4px 10px; border-radius: 8px; font-weight: 800; font-size: 12px;
+  color: #fff; box-shadow: 0 2px 10px rgba(0,0,0,0.45);
+  animation: bo-pop 0.2s ease;
+}
+.bo-toast--win { background: rgba(30,143,131,0.95); }
+.bo-toast--lose { background: rgba(201,71,67,0.95); }
+.bo-toast--push { background: rgba(120,124,132,0.95); }
+
+.bo-result {
+  position: absolute; inset: 0;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  text-align: center; font-size: 18px; font-weight: 800;
+  background: rgba(8,12,20,0.78); backdrop-filter: blur(2px);
+  animation: bo-pop 0.25s ease;
+}
+.bo-result span { font-size: 13px; font-weight: 600; opacity: 0.85; }
+.bo-result b { font-size: 20px; }
+.bo-result--win { color: #4be08a; }
+.bo-result--lose { color: #ff6b6b; }
+@keyframes bo-pop { from { transform: scale(0.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+
+.bo-tf-label {
+  font-size: 11px; font-weight: 700; color: rgba(255,255,255,0.55);
+  margin: 2px 2px 5px; letter-spacing: 0.02em;
+}
+.bo-tf {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-bottom: 10px;
+}
+.bo-tf__btn {
+  padding: 9px 0; border-radius: 9px; font-size: 13px; font-weight: 700;
+  background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.1);
+  color: #cfe0ff; cursor: pointer;
+}
+.bo-tf__btn.active {
+  background: rgba(255,215,106,0.18); border-color: #ffd76a; color: #ffd76a;
+}
+.bo-tf__btn:disabled { opacity: 0.5; }
+
+.bo-amount { display: flex; gap: 5px; margin-bottom: 8px; }
+.bo-amount input {
+  flex: 1; min-width: 0; padding: 11px 12px; border-radius: 10px;
+  border: 1px solid rgba(255,255,255,0.14); background: rgba(255,255,255,0.05);
+  color: #eaf0fa; font-size: 14px;
+}
+.bo-max {
+  flex: 0 0 auto; padding: 0 11px; border-radius: 10px;
+  background: rgba(255,215,106,0.16); border: 1px solid rgba(255,215,106,0.4);
+  color: #ffd76a; font-weight: 800; font-size: 13px; cursor: pointer;
+}
+.bo-max--half {
+  background: rgba(255,255,255,0.06); border-color: rgba(255,255,255,0.18); color: #cfe0ff;
+}
+.bo-max--full {
+  background: rgba(75,224,138,0.16); border-color: rgba(75,224,138,0.45); color: #7ff0b0;
+}
+.bo-max:disabled, .bo-amount input:disabled { opacity: 0.6; }
+
+/* Компактная встроенная цифровая клавиатура — низкая раскладка 5 кнопок в ряд,
+   чтобы клавиатура занимала меньше высоты и кнопки SELL/BUY были видны. */
+.bo-pad {
+  display: grid; grid-template-columns: repeat(5, 1fr); gap: 5px;
+  margin: 0 auto 8px; max-width: 340px;
+}
+.bo-pad__key {
+  padding: 8px 0; border-radius: 8px; font-size: 16px; font-weight: 800;
+  background: rgba(255,255,255,0.07); border: 1px solid rgba(255,255,255,0.12);
+  color: #eaf0fa; cursor: pointer;
+}
+.bo-pad__key:active { background: rgba(255,215,106,0.2); }
+.bo-pad__key--fn { color: #ffd76a; font-size: 15px; }
+.bo-pad__key--clear { grid-column: span 2; }
+.bo-pad__key--back { grid-column: span 3; }
+
+.bo-error {
+  color: #ff8a8a; font-size: 13px; text-align: center; margin-bottom: 8px;
+}
+
+.bo-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.bo-btn {
+  padding: 15px 0; border-radius: 12px; font-size: 18px; font-weight: 900;
+  color: #fff; border: none; cursor: pointer; letter-spacing: 1px;
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+  box-shadow: 0 4px 14px rgba(0,0,0,0.35);
+}
+.bo-btn__arrow { font-size: 16px; }
+.bo-btn--buy { background: linear-gradient(180deg, #2ecc9b, #159f76); }
+.bo-btn--sell { background: linear-gradient(180deg, #ff6b6b, #d63b3b); }
+.bo-btn:active { transform: translateY(1px); }
+.bo-btn:disabled { opacity: 0.55; cursor: default; }
+
+.bo-hint {
+  margin-top: 10px; font-size: 11.5px; text-align: center;
+  color: #9fb0c8; line-height: 1.45;
+}
+.bo-hint b { color: #ffd76a; }
+
+/* Экран блокировки Бинарки — дневной лимит выигрыша достигнут, 24-часовой отсчёт. */
+.bo-panel--locked { max-width: 340px; }
+.bo-locked {
+  display: flex; flex-direction: column; align-items: center; text-align: center;
+  padding: 14px 8px 8px; gap: 8px;
+}
+.bo-locked__icon { font-size: 40px; line-height: 1; }
+.bo-locked__head { font-size: 16px; font-weight: 800; color: #ffd76a; }
+.bo-locked__desc { font-size: 13px; color: #cfe0ff; line-height: 1.4; }
+.bo-locked__timer {
+  font-size: 34px; font-weight: 900; letter-spacing: 2px;
+  font-variant-numeric: tabular-nums;
+  color: #ff8a8a; margin: 6px 0 2px;
+  text-shadow: 0 2px 12px rgba(255,90,90,0.35);
+}
+.bo-locked__hint { font-size: 12px; color: #9fb0c8; }

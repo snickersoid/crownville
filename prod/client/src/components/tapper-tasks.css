@@ -1,0 +1,33 @@
+/* Задания Royal Tap. Кнопка — absolute: соседние кнопки и панель не двигаются. */
+.tpt-btn { position: absolute; z-index: 3; display: inline-flex; align-items: center; gap: 4px; padding: 6px 10px; border-radius: 99px;
+  border: 1px solid #fff3b0; background: linear-gradient(#f2c14e, #b57a17); color: #2a1500; font-size: 12px; font-weight: 900;
+  line-height: 1.2; white-space: nowrap; box-shadow: 0 3px 10px rgba(0,0,0,.4); cursor: pointer; }
+.tpt-btn b { min-width: 16px; padding: 0 4px; border-radius: 99px; background: #c0262d; color: #fff; font-size: 11px; text-align: center; }
+.tpt-btn--dock { right: 10px; bottom: calc(100% + 8px); }
+.tpt-btn--head { right: 6px; top: 6px; padding: 4px 7px; font-size: 11px; gap: 3px; }
+
+.tpt .tp-h { align-self: stretch; text-align: center; }
+.tpt-list { list-style: none; margin: 8px 0 0; padding: 0; width: 100%; max-width: 460px; display: flex; flex-direction: column; gap: 8px; }
+.tpt-item { border-radius: 14px; background: #0c1d3d; border: 1px solid rgba(255,255,255,.18); overflow: hidden; flex: 0 0 auto; }
+.tpt-item--on { border-color: #f2c14e; box-shadow: 0 0 0 1px #f2c14e; }
+.tpt-item--done { opacity: .6; }
+.tpt-row { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; background: none; border: 0; color: #fff; text-align: start; cursor: pointer; }
+.tpt-n { flex: 0 0 26px; height: 26px; border-radius: 50%; display: grid; place-items: center; font-weight: 900; font-size: 13px; background: rgba(255,255,255,.16); }
+.tpt-item--on .tpt-n { background: #f2c14e; color: #2a1500; }
+.tpt-item--done .tpt-n { background: #2e9e5b; }
+.tpt-name { flex: 1; min-width: 0; font-size: 13.5px; font-weight: 800; }
+.tpt-rew { font-size: 13px; font-weight: 900; color: #ffe08a; white-space: nowrap; }
+.tpt-body { padding: 0 12px 12px; color: #fff; }
+.tpt-body small { display: block; font-size: 12px; opacity: .85; margin-bottom: 8px; line-height: 1.4; }
+.tpt-body .tp-btns { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0; }
+
+/* окно TON Connect поверх листа тапалки (z-index 100000) */
+body.tpt-open tc-root, body.tpt-open #tc-widget-root { position: relative; z-index: 100200; }
+
+/* подложка вкладок тапалки (Задания, Бусты, Друзья, Рейтинг): непрозрачная, в стиле нижней панели — фон с замком не мешает читать.
+   box-shadow вместо border: кнопки не сдвигаются ни на пиксель. */
+.tp-root .tp-main.tp-scroll { background: linear-gradient(180deg, #102852, #061026); border-radius: 18px 18px 0 0; box-shadow: inset 0 2px 0 #f2c14e; }
+.tp-root.tp-gold .tp-main.tp-scroll { background: linear-gradient(180deg, #3a2109, #140a02); }
+.tpt-note { margin-top: 10px; padding: 9px 11px; border-radius: 10px; background: #4a1218; border: 1px solid #ff8d8d; color: #fff; font-size: 12.5px; font-weight: 700; line-height: 1.4; }
+/* всплывашка поверх листа (раньше на главном экране оставалась ПОД ним — ответы не было видно) */
+.tp-dock-portal .tp-toast { z-index: 100100; }

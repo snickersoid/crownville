@@ -1,0 +1,85 @@
+/* «Витрина королевств» (13.12.2026): чужая титульная без игровых кнопок. */
+.kv-root { position: fixed; inset: 0; z-index: 100000; background: #0a0f18; overflow: hidden; }
+/* колонка той же формы, что телефон: на компьютере видна вся картинка, а не её верх */
+.kv-root > .app.kv-app { width: 100%; max-width: min(600px, max(62vh, 300px)); height: 100%; min-height: 0; padding: 0; display: block; }
+/* кнопки, которые рисуются прямо в body, над витриной не показываем */
+body.kv-open .float-rail, body.kv-open .skins-fab-slot, body.kv-open .float-reset-btn, body.kv-open .tapper-fab-slot,
+body.kv-open .garden-mode-fab, body.kv-open .tp-dock-portal, body.kv-open .skin-side-decor { display: none !important; }
+.kv-blur { position: absolute; inset: -24px; background: var(--skin-bg-portrait, var(--img-bg-village, url('/assets/bg-village.png?v=81666345'))) center / cover no-repeat; filter: blur(14px) brightness(0.8); }
+.kv-frame-wrap { position: absolute; inset: 0; display: flex; justify-content: center; overflow: hidden; }
+.kv-frame-wrap { align-items: center; }
+.kv-frame { position: relative; flex: none; overflow: hidden; }
+/* экран хозяина в его пикселях, целиком масштабируется под экран гостя (Дрон 15.12) */
+.kv-frame__screen { position: absolute; left: 0; top: 0; transform-origin: 0 0; overflow: hidden; }
+/* масштаб картинки - как у владельца (по высоте экрана), хотя сцена поднята на --kv-lift */
+.kv-stage .skin-bg { bottom: var(--kv-lift, 0); }
+html .kv-stage .skin-bg .skin-bg__img { background-size: var(--kv-bgw, 100%) auto; }
+.kv-stage > .skin-cst-vig, .kv-stage > .skin-atl-vig, .kv-stage > .skin-ist-vig, .kv-stage > .skin-fog, .kv-stage > .skin-neon, .kv-stage > .skin-frost, .kv-stage > .skin-rain { top: calc(-1 * var(--kv-lift, 0px)); bottom: var(--kv-lift, 0); height: auto; }
+.kv-stage { position: absolute; left: 0; right: 0; height: 100%; isolation: isolate; background: var(--img-bg-village, url('/assets/bg-village.png?v=81666345')) center / cover no-repeat; } /* как у .app на главной (center, не top): иначе фон у гостя ниже, чем у хозяина (Дрон 15.12) */
+.kv-app .skin-garland { top: 0 !important; margin-top: 0; }
+.kv-scene { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.kv-paths { position: absolute; left: 0; overflow: visible; z-index: 0; }
+.kv-item { position: absolute; display: block; height: auto; max-width: none; max-height: none; user-select: none; -webkit-user-drag: none; }
+.kv-item--b { object-fit: contain; opacity: 0.95; filter: drop-shadow(10px 10px 14px rgba(0, 0, 0, 0.28)); }
+.kv-item--g { filter: drop-shadow(6px 8px 8px rgba(0, 0, 0, 0.32)); }
+.kv-item--festive { filter: drop-shadow(0 4px 6px rgba(0, 18, 40, 0.45)); }
+.kv-item--emoji { line-height: 1; width: auto !important; white-space: nowrap; }
+
+.kv-head { position: absolute; z-index: 30; top: calc(10px + env(safe-area-inset-top, 0px)); inset-inline: 10px; display: flex; align-items: center; gap: 10px; pointer-events: none; }
+.kv-root button { font-family: inherit; cursor: pointer; pointer-events: auto; -webkit-tap-highlight-color: transparent; }
+.kv-root button:focus-visible { outline: 3px solid #ffe08a; outline-offset: 2px; }
+.kv-root svg { width: 22px; height: 22px; flex: none; display: block; }
+.kv-round, .kv-plate, .kv-pill { background: rgba(18, 14, 10, 0.78); border: 1.5px solid rgba(255, 214, 120, 0.6); color: #fff3d6; box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); }
+.kv-round { width: 46px; height: 46px; border-radius: 50%; padding: 0; display: grid; place-items: center; flex: none; }
+[dir="rtl"] .kv-back svg { transform: scaleX(-1); }
+.kv-plate { display: flex; align-items: center; gap: 9px; min-width: 0; border-radius: 23px; padding: 5px 16px 5px 6px; min-height: 46px; }
+[dir="rtl"] .kv-plate { padding: 5px 6px 5px 16px; }
+.kv-plate:not(:has(.kv-ava)) { padding-inline-start: 16px; }
+.kv-ava { width: 34px; height: 34px; border-radius: 50%; object-fit: cover; flex: none; }
+.kv-plate__t { min-width: 0; line-height: 1.15; }
+.kv-plate__t small { display: block; font-size: 11px; color: #e6cf9c; }
+.kv-plate__t b { display: block; font-size: 16px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.kv-hint { position: absolute; z-index: 29; top: calc(66px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); width: max-content; max-width: calc(100% - 28px); padding: 7px 12px; border-radius: 12px; background: rgba(18, 14, 10, 0.72); color: #fbeccb; font-size: 12.5px; line-height: 1.35; text-align: center; }
+
+.kv-foot { position: absolute; z-index: 30; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); inset-inline: 10px; display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; pointer-events: none; }
+.kv-pill { display: inline-flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 18px; border-radius: 24px; font-size: 15px; font-weight: 700; }
+.kv-pill b { font-variant-numeric: tabular-nums; }
+@media (max-width: 350px) { .kv-foot { flex-wrap: nowrap; gap: 6px; } .kv-pill { padding: 0 11px; gap: 5px; font-size: 13px; white-space: nowrap; } .kv-pill svg { width: 18px; height: 18px; } }
+.kv-pill--btn:active, .kv-round:active { transform: scale(0.96); }
+.kv-like svg { color: #ff9aa8; }
+.kv-like--on { background: rgba(150, 24, 48, 0.9); border-color: #ffb3bf; }
+.kv-like--on svg { color: #fff; }
+.kv-state { position: absolute; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px; text-align: center; font-size: 16px; color: #fff3d6; background: rgba(8, 12, 20, 0.82); }
+.kv-note { position: absolute; z-index: 60; top: calc(120px + env(safe-area-inset-top, 0px)); left: 50%; transform: translateX(-50%); max-width: 88%; padding: 10px 16px; border-radius: 12px; background: rgba(12, 10, 8, 0.94); color: #fff3d6; font-size: 14px; text-align: center; }
+
+.kv-sheet-wrap { position: absolute; inset: 0; z-index: 50; background: rgba(4, 8, 16, 0.6); display: flex; align-items: flex-end; justify-content: center; }
+.kv-sheet { width: 100%; padding: 18px 16px calc(18px + env(safe-area-inset-bottom, 0px)); border-radius: 20px 20px 0 0; background: #1d1712; border-top: 1.5px solid rgba(255, 214, 120, 0.6); color: #fff3d6; text-align: center; }
+.kv-sheet__t { font-size: 18px; font-weight: 800; }
+.kv-sheet__who { font-size: 14px; color: #e6cf9c; margin-top: 2px; }
+.kv-sheet__row { display: flex; gap: 8px; margin: 14px 0 12px; }
+.kv-chip { flex: 1; min-width: 0; min-height: 48px; padding: 0; border-radius: 12px; border: 1.5px solid rgba(255, 214, 120, 0.4); background: rgba(255, 255, 255, 0.06); color: #fff3d6; font-size: 17px; font-weight: 800; }
+.kv-chip--on { background: #f2c94c; border-color: #f2c94c; color: #241a02; }
+.kv-chip:disabled { opacity: 0.35; }
+.kv-sheet__bal { font-size: 15px; font-weight: 700; }
+.kv-sheet__d { font-size: 13.5px; line-height: 1.45; color: #ecdcb8; margin: 10px 0 14px; }
+.kv-btn { min-height: 48px; padding: 0 20px; border-radius: 12px; border: 1.5px solid rgba(255, 214, 120, 0.5); background: transparent; color: #fff3d6; font-size: 15px; font-weight: 700; }
+.kv-sheet .kv-btn { display: block; width: 100%; margin-top: 8px; }
+.kv-btn--gold { background: #f2c94c; border-color: #f2c94c; color: #241a02; }
+.kv-btn:disabled, .kv-pill:disabled { opacity: 0.6; }
+
+/* «Моё королевство»: кнопки в шапке, чтобы не закрывать своё же королевство */
+.kv-head__me { margin-inline-start: auto; display: flex; gap: 8px; pointer-events: auto; }
+.kv-mini { display: inline-flex; align-items: center; gap: 5px; height: 46px; min-width: 46px; justify-content: center; padding: 0 11px; border-radius: 23px; font-weight: 700; font-size: 15px; background: rgba(18, 14, 10, 0.78); border: 1.5px solid rgba(255, 214, 120, 0.6); color: #fff3d6; }
+.kv-sub { position: absolute; z-index: 30; top: calc(64px + env(safe-area-inset-top, 0px)); inset-inline: 10px; display: flex; justify-content: flex-end; gap: 8px; pointer-events: none; }
+.kv-sub .kv-mini { height: 44px; font-size: 13px; padding: 0 12px; }
+.kv-app--me .kv-hint { top: calc(116px + env(safe-area-inset-top, 0px)); }
+.kv-mini--off { background: rgba(120, 30, 30, 0.88); }
+@media (max-width: 400px) { .kv-head { gap: 6px; } .kv-head__me { gap: 5px; } .kv-mini { padding: 0 8px; min-width: 44px; } .kv-app--me .kv-ava { display: none; } .kv-app--me .kv-plate { padding-inline: 12px; } }
+
+/* вход из рейтинга */
+.rankings-panel__row--open { cursor: pointer; }
+.rankings-panel__row--open:focus-visible { outline: 2px solid #ffd700; outline-offset: -2px; }
+.rankings-panel__go { flex: none; width: 8px; height: 8px; margin-inline-start: 2px; border-top: 2px solid #8bb8d8; border-inline-end: 2px solid #8bb8d8; transform: rotate(45deg); }
+[dir="rtl"] .rankings-panel__go { transform: rotate(-45deg); }
+.rankings-panel__kv { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 12px 8px; font-size: 12px; color: #a9c4d8; }
+.rankings-panel__kv button { flex: none; min-height: 36px; padding: 0 12px; border-radius: 10px; border: 1px solid rgba(255, 215, 0, 0.45); background: rgba(255, 215, 0, 0.1); color: #ffd700; font: inherit; font-weight: 700; cursor: pointer; }

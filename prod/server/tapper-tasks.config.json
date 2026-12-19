@@ -1,0 +1,14 @@
+{
+  "_help": "Задания Royal Tap. Менять без пересборки: положить копию в data-prod/tapper-cfg/tapper-tasks.json (подхватывается за несколько секунд). type: wallet | noobgems | member | app (check: cards|lands|touch|video) (нужен chat; наш бот должен быть админом, иначе задание скрыто само) | link. id не переиспользовать: по нему помнится выданная награда. Для чужого канала: {\"id\":\"partner_x\",\"type\":\"member\",\"reward\":1000,\"chat\":\"@x\",\"url\":\"https://t.me/x\",\"title\":{\"ru\":\"…\",\"en\":\"…\"}}. on:false — выключить.",
+  "tasks": [
+    { "id": "wallet",        "type": "wallet",   "reward": 10000 },
+    { "id": "nft",           "type": "noobgems", "reward": 10000, "url": "https://t.me/noobgems_bot" },
+    { "id": "ch_crownville", "type": "member",   "reward": 1000,  "chat": "@hificrownville", "url": "https://t.me/hificrownville" },
+    { "id": "ch_ingrid",     "type": "member",   "reward": 1000,  "chat": "@CrownvilleLove", "url": "https://t.me/CrownvilleLove" },
+    { "id": "chat_ingrid",   "type": "member",   "reward": 1000,  "chat": "@ingrid_erik",    "url": "https://t.me/ingrid_erik" },
+    { "id": "crowncards",    "type": "app",      "reward": 500,   "check": "cards", "url": "https://t.me/CrownCards_game?startapp=r393596785" },
+    { "id": "crownville2",   "type": "app",      "reward": 500,   "check": "lands", "url": "https://t.me/NewCrownLandsBot?startapp=ref_393596785" },
+    { "id": "touchheart",    "type": "app",      "reward": 500,   "check": "touch", "url": "https://t.me/touchmyheart_app?start=ref_393596785&startapp=ref_393596785" },
+    { "id": "vidik",         "type": "app",      "reward": 500,   "check": "video", "url": "https://t.me/CrownVideoAI_Bot/vidik?startapp=rt" }
+  ]
+}

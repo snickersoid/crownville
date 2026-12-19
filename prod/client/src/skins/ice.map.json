@@ -1,0 +1,422 @@
+{
+  "skin": "ice",
+  "generated": "2026-12-02 14:31:45",
+  "assets": {
+    "/assets/basilisk-boss.png": "/assets/skins/ice/banner/banner.basiliskhunt.img.webp?v=49c5760f",
+    "/assets/buildings/mill_render.png": "/assets/skins/ice/building/building.mill.render.webp?v=2603c47a",
+    "/assets/buildings/mine_render.png": "/assets/skins/ice/building/building.mine.render.webp?v=01faccd6",
+    "/assets/buildings/sawmill_render.png": "/assets/skins/ice/building/building.sawmill.render.webp?v=9ed05c6e",
+    "/assets/castles/castle-1-prev.webp": "/assets/skins/ice/castle/castle-1-prev.webp?v=872d1a33",
+    "/assets/castles/castle-1.webp": "/assets/skins/ice/castle/castle-1.webp?v=53fd7e30",
+    "/assets/castles/castle-10-prev.webp": "/assets/skins/ice/castle/castle-10-prev.webp?v=57094457",
+    "/assets/castles/castle-10.webp": "/assets/skins/ice/castle/castle-10.webp?v=9a652cd6",
+    "/assets/castles/castle-2-prev.webp": "/assets/skins/ice/castle/castle-2-prev.webp?v=d4ff3cad",
+    "/assets/castles/castle-2.webp": "/assets/skins/ice/castle/castle-2.webp?v=a8f5dda5",
+    "/assets/castles/castle-3-prev.webp": "/assets/skins/ice/castle/castle-3-prev.webp?v=755da210",
+    "/assets/castles/castle-3.webp": "/assets/skins/ice/castle/castle-3.webp?v=67e42fbd",
+    "/assets/castles/castle-4-prev.webp": "/assets/skins/ice/castle/castle-4-prev.webp?v=5424e37c",
+    "/assets/castles/castle-4.webp": "/assets/skins/ice/castle/castle-4.webp?v=8393f22b",
+    "/assets/castles/castle-5-prev.webp": "/assets/skins/ice/castle/castle-5-prev.webp?v=1e19f3a7",
+    "/assets/castles/castle-5.webp": "/assets/skins/ice/castle/castle-5.webp?v=dbcf334f",
+    "/assets/castles/castle-6-prev.webp": "/assets/skins/ice/castle/castle-6-prev.webp?v=94b2fb8e",
+    "/assets/castles/castle-6.webp": "/assets/skins/ice/castle/castle-6.webp?v=2053004a",
+    "/assets/castles/castle-7-prev.webp": "/assets/skins/ice/castle/castle-7-prev.webp?v=968c4ae5",
+    "/assets/castles/castle-7.webp": "/assets/skins/ice/castle/castle-7.webp?v=db093293",
+    "/assets/castles/castle-8-prev.webp": "/assets/skins/ice/castle/castle-8-prev.webp?v=d9b26f4c",
+    "/assets/castles/castle-8.webp": "/assets/skins/ice/castle/castle-8.webp?v=9d710e10",
+    "/assets/castles/castle-9-prev.webp": "/assets/skins/ice/castle/castle-9-prev.webp?v=fddc5e58",
+    "/assets/castles/castle-9.webp": "/assets/skins/ice/castle/castle-9.webp?v=622aca39",
+    "/assets/city-wall.png": "/assets/skins/ice/v3/fab/fab.walkers.webp?v=eeec0db1",
+    "/assets/crownlands-logo.png": "/assets/skins/ice/banner/banner.crowntreasury.logo.webp?v=5fbf23a3",
+    "/assets/drakaris-amulet-prize.jpg": "/assets/skins/ice/rail-left/rail.left.siege.webp?v=86eebb7d",
+    "/assets/emoji/1f381.webp": "/assets/skins/ice/rail-left/rail.left.tasks.webp?v=61b710c1",
+    "/assets/emoji/1f3ae.webp": "/assets/skins/ice/banner/banner.demo.icon.webp?v=9ccd5b09",
+    "/assets/emoji/1f3c6.webp": "/assets/skins/ice/rail-left/rail.left.tournament.webp?v=322e6d02",
+    "/assets/emoji/1f3e6.webp": "/assets/skins/ice/emoji/emoji.text.1f3e6.webp?v=257a218e",
+    "/assets/emoji/1f409.webp": "/assets/skins/ice/banner/banner.treasury.icon.webp?v=fc7c4cb3",
+    "/assets/emoji/1f447.webp": "/assets/skins/ice/nav/nav.onboard.arrow.webp?v=77088397",
+    "/assets/emoji/1f451.webp": "/assets/skins/ice/banner/banner.crowntreasury.crown.webp?v=6f9ffb54",
+    "/assets/emoji/1f464.webp": "/assets/skins/ice/top/top.avatar.placeholder.webp?v=efbc4b73",
+    "/assets/emoji/1f48e.webp": "/assets/skins/ice/top/top.wallet.default.webp?v=d78eb1ef",
+    "/assets/emoji/1f4b3.webp": "/assets/skins/ice/emoji/emoji.text.1f4b3.webp?v=3040198e",
+    "/assets/emoji/1f504.webp": "/assets/skins/ice/fab/fab.reset.webp?v=8a91896f",
+    "/assets/emoji/1f512.webp": "/assets/skins/ice/emoji/emoji.text.1f512.webp?v=201e0c6c",
+    "/assets/emoji/1f525.webp": "/assets/skins/ice/fab/fab.winterhearth.fire.webp?v=b9f6afdb",
+    "/assets/emoji/1f527.webp": "/assets/skins/ice/top/top.citybar.repair.webp?v=435b5091",
+    "/assets/emoji/1f531.webp": "/assets/skins/ice/fab/fab.winterhearth.spear.webp?v=a34d0500",
+    "/assets/emoji/1f6e1.webp": "/assets/skins/ice/emoji/emoji.text.1f6e1.webp?v=25f8214b",
+    "/assets/emoji/1f9ca.webp": "/assets/skins/ice/fab/fab.winterhearth.frozen.webp?v=36142263",
+    "/assets/emoji/1fa99.webp": "/assets/skins/ice/emoji/emoji.text.1fa99.webp?v=5393897d",
+    "/assets/emoji/23f3.webp": "/assets/skins/ice/banner/banner.armycap.icons.webp?v=8365d617",
+    "/assets/emoji/23f8.webp": "/assets/skins/ice/res/res.paused.webp?v=36325370",
+    "/assets/emoji/2694.webp": "/assets/skins/ice/top/top.army.webp?v=1c69749e",
+    "/assets/emoji/26a0.webp": "/assets/skins/ice/top/top.citybar.penalty.webp?v=8ddb7274",
+    "/assets/emoji/26a1.webp": "/assets/skins/ice/top/top.power.webp?v=4a793135",
+    "/assets/emoji/2764.webp": "/assets/skins/ice/top/top.citybar.hp.icon.webp?v=c069b990",
+    "/assets/gamelinks/gl-basilisk.jpg": "/assets/skins/ice/banner/banner.gamelinks.basilisk.webp?v=18247a08",
+    "/assets/gamelinks/gl-cards.jpg": "/assets/skins/ice/banner/banner.gamelinks.cards.webp?v=4648a58e",
+    "/assets/gamelinks/gl-heart.jpg": "/assets/skins/ice/banner/banner.gamelinks.heart.webp?v=d6684818",
+    "/assets/gamelinks/gl-lands.jpg": "/assets/skins/ice/banner/banner.gamelinks.lands.webp?v=d59a1bde",
+    "/assets/gamelinks/gl-miner.jpg": "/assets/skins/ice/banner/banner.gamelinks.miner.webp?v=56064824",
+    "/assets/gamelinks/gl-survival.jpg": "/assets/skins/ice/banner/banner.gamelinks.survival.webp?v=49e76fb5",
+    "/assets/garden/garden-decor-arena.png": "/assets/skins/ice/garden/garden.decor-arena.webp?v=fced2147",
+    "/assets/garden/garden-decor-bed1.png": "/assets/skins/ice/garden/garden.decor-bed1.webp?v=19abae47",
+    "/assets/garden/garden-decor-bed2.png": "/assets/skins/ice/garden/garden.decor-bed2.webp?v=1e03270d",
+    "/assets/garden/garden-decor-bed3.png": "/assets/skins/ice/garden/garden.decor-bed3.webp?v=f39e0909",
+    "/assets/garden/garden-decor-cottage.png": "/assets/skins/ice/garden/garden.decor-cottage.webp?v=6d4c7740",
+    "/assets/garden/garden-decor-crownville-sign.png": "/assets/skins/ice/garden/garden.decor-crownville-sign.webp?v=942d7210",
+    "/assets/garden/garden-decor-flowerbed.png": "/assets/skins/ice/garden/garden.decor-flowerbed.webp?v=d1ae9c00",
+    "/assets/garden/garden-decor-foundation.png": "/assets/skins/ice/garden/garden.decor-foundation.webp?v=bf420d91",
+    "/assets/garden/garden-decor-gate.png": "/assets/skins/ice/garden/garden.decor-gate.webp?v=0c5e54f9",
+    "/assets/garden/garden-decor-hut.png": "/assets/skins/ice/garden/garden.decor-hut.webp?v=c2e749d1",
+    "/assets/garden/garden-decor-medallion.png": "/assets/skins/ice/garden/garden.decor-medallion.webp?v=e562c6ef",
+    "/assets/garden/garden-decor-path-fork.png": "/assets/skins/ice/garden/garden.decor-path-fork.webp?v=2619811a",
+    "/assets/garden/garden-decor-path-fork2.png": "/assets/skins/ice/garden/garden.decor-path-fork2.webp?v=48eab52f",
+    "/assets/garden/garden-decor-sheeppen.png": "/assets/skins/ice/garden/garden.decor-sheeppen.webp?v=8cb56ca7",
+    "/assets/garden/garden-decor-sheeppen2.png": "/assets/skins/ice/garden/garden.decor-sheeppen2.webp?v=a56aa501",
+    "/assets/garden/garden-decor-tower.png": "/assets/skins/ice/garden/garden.decor-tower.webp?v=c1beed9b",
+    "/assets/garden/garden-decor-veggarden.png": "/assets/skins/ice/garden/garden.decor-veggarden.webp?v=ee22207c",
+    "/assets/garden/garden-decor-well.png": "/assets/skins/ice/garden/garden.decor-well.webp?v=406f8c95",
+    "/assets/garden/garden-lot-flowerpath.png": "/assets/skins/ice/garden/garden.lot-flowerpath.webp?v=9d655054",
+    "/assets/garden/garden-lot-sheepfold.png": "/assets/skins/ice/garden/garden.lot-sheepfold.webp?v=67de7b04",
+    "/assets/garden/garden-lot-vegbeds.png": "/assets/skins/ice/garden/garden.lot-vegbeds.webp?v=035d54e7",
+    "/assets/garden/garden-lot-vegcart.png": "/assets/skins/ice/garden/garden.lot-vegcart.webp?v=9432dd58",
+    "/assets/garden/garden-lot-wellshed.png": "/assets/skins/ice/garden/garden.lot-wellshed.webp?v=76ab5b7e",
+    "/assets/garden/garden-premium-arbor.png": "/assets/skins/ice/garden/garden.premium-arbor.webp?v=c2d5c25a",
+    "/assets/garden/garden-premium-bridge.png": "/assets/skins/ice/garden/garden.premium-bridge.webp?v=75d75859",
+    "/assets/garden/garden-premium-fountain.png": "/assets/skins/ice/garden/garden.premium-fountain.webp?v=6dadcffd",
+    "/assets/garden/garden-village-l6.png": "/assets/skins/ice/garden/garden.village-l6.webp?v=cd7dfeac",
+    "/assets/garden/path-tile.png": "/assets/skins/ice/garden/garden.path-tile.webp?v=ce6bc360",
+    "/assets/newlands-banner.jpg": "/assets/skins/ice/banner/banner.crowntreasury.bg.webp?v=92fb80a1",
+    "/assets/newlands-btn.webp": "/assets/skins/ice/banner/banner.crowntreasury.btn.webp?v=302f70b5",
+    "/assets/skins/ic-skins.svg": "/assets/skins/ice/ic-skins-default.svg?v=7d02686c",
+    "/tavern-icon.png": "/assets/skins/ice/v3/rail-right/rail.right.tavern.webp?v=a05964dc",
+    "/ui-icons/ic-basilisk.png": "/assets/skins/ice/banner/banner.basiliskportal.emblem.webp?v=fa2dcc6d",
+    "/ui-icons/ic-battle.png": "/assets/skins/ice/v3/rail-left/rail.left.battle.webp?v=649009a1",
+    "/ui-icons/ic-clan.png": "/assets/skins/ice/v3/rail-left/rail.left.clan.webp?v=03dff8ea",
+    "/ui-icons/ic-fair.png": "/assets/skins/ice/v3/rail-right/rail.right.fair.webp?v=a9223c9d",
+    "/ui-icons/ic-king.png": "/assets/skins/ice/v3/rail-left/rail.left.king.webp?v=c08b1b7a",
+    "/ui-icons/ic-quests.png": "/assets/skins/ice/v3/rail-left/rail.left.quests.webp?v=b4789e7a",
+    "/ui-icons/ic-shop.png": "/assets/skins/ice/v3/rail-right/rail.right.shop.webp?v=c957f6c0",
+    "/uploads/archers_1.png": "/assets/skins/ice/building/building.archers.l1.webp?v=cb3bc440",
+    "/uploads/archers_2.png": "/assets/skins/ice/building/building.archers.l2.webp?v=4bddc44c",
+    "/uploads/archers_3.png": "/assets/skins/ice/building/building.archers.l3.webp?v=392eab9d",
+    "/uploads/archers_4.png": "/assets/skins/ice/building/building.archers.l4.webp?v=ace5cb9f",
+    "/uploads/archers_5.png": "/assets/skins/ice/building/building.archers.l5.webp?v=2a1f2da8",
+    "/uploads/bank_building.png": "/assets/skins/ice/nav/nav.bank.webp?v=87c6059d",
+    "/uploads/catapults_1.png": "/assets/skins/ice/building/building.catapults.l1.webp?v=1c5e5ee9",
+    "/uploads/catapults_2.png": "/assets/skins/ice/building/building.catapults.l2.webp?v=c9cce3f4",
+    "/uploads/catapults_3.png": "/assets/skins/ice/building/building.catapults.l3.webp?v=4b672d3d",
+    "/uploads/catapults_4.png": "/assets/skins/ice/building/building.catapults.l4.webp?v=a2552e9e",
+    "/uploads/catapults_5.png": "/assets/skins/ice/building/building.catapults.l5.webp?v=87cd20f9",
+    "/uploads/cavalry_1.png": "/assets/skins/ice/building/building.cavalry.l1.webp?v=71b61631",
+    "/uploads/cavalry_2.png": "/assets/skins/ice/building/building.cavalry.l2.webp?v=9d058f88",
+    "/uploads/cavalry_3.png": "/assets/skins/ice/building/building.cavalry.l3.webp?v=5a6baff1",
+    "/uploads/cavalry_4.png": "/assets/skins/ice/building/building.cavalry.l4.webp?v=25a87773",
+    "/uploads/cavalry_5.png": "/assets/skins/ice/building/building.cavalry.l5.webp?v=9d63b9ac",
+    "/uploads/forge_1.png": "/assets/skins/ice/building/building.forge.l1.webp?v=40a498b9",
+    "/uploads/forge_2.png": "/assets/skins/ice/building/building.forge.l2.webp?v=7a03afed",
+    "/uploads/forge_3.png": "/assets/skins/ice/building/building.forge.l3.webp?v=d5958fb5",
+    "/uploads/forge_4.png": "/assets/skins/ice/building/building.forge.l4.webp?v=7e90b873",
+    "/uploads/forge_5.png": "/assets/skins/ice/building/building.forge.l5.webp?v=51ad714c",
+    "/uploads/fortress_1.png": "/assets/skins/ice/building/building.fortress.l1.webp?v=e78dc0a2",
+    "/uploads/fortress_2.png": "/assets/skins/ice/building/building.fortress.l2.webp?v=0f7f96ec",
+    "/uploads/fortress_3.png": "/assets/skins/ice/building/building.fortress.l3.webp?v=a454162a",
+    "/uploads/fortress_4.png": "/assets/skins/ice/building/building.fortress.l4.webp?v=a779b8fd",
+    "/uploads/fortress_5.png": "/assets/skins/ice/building/building.fortress.l5.webp?v=0eeea3e7",
+    "/uploads/herohouse_1.png": "/assets/skins/ice/building/building.herohouse.l1.webp?v=f0441525",
+    "/uploads/herohouse_2.png": "/assets/skins/ice/building/building.herohouse.l2.webp?v=46b592d5",
+    "/uploads/herohouse_3.png": "/assets/skins/ice/building/building.herohouse.l3.webp?v=df328b36",
+    "/uploads/herohouse_4.png": "/assets/skins/ice/building/building.herohouse.l4.webp?v=e0b96ce9",
+    "/uploads/herohouse_5.png": "/assets/skins/ice/building/building.herohouse.l5.webp?v=ab16f540",
+    "/uploads/hut_1.png": "/assets/skins/ice/building/building.hut.l1.webp?v=267609c1",
+    "/uploads/hut_2.png": "/assets/skins/ice/building/building.hut.l2.webp?v=0c371e96",
+    "/uploads/hut_3.png": "/assets/skins/ice/building/building.hut.l3.webp?v=8fd0e5fc",
+    "/uploads/hut_4.png": "/assets/skins/ice/building/building.hut.l4.webp?v=2cda92f4",
+    "/uploads/hut_5.png": "/assets/skins/ice/building/building.hut.l5.webp?v=bdb41f5e",
+    "/uploads/icon_boost_damage.png": "/assets/skins/ice/res/res.boost.damage.webp?v=33d9d49a",
+    "/uploads/icon_boost_garrison.png": "/assets/skins/ice/res/res.boost.garrison.webp?v=ab0c1ee4",
+    "/uploads/icon_boost_star.png": "/assets/skins/ice/res/res.boost.star.webp?v=ea5138a7",
+    "/uploads/icon_boost_vip.png": "/assets/skins/ice/res/res.boost.vip.webp?v=21891ed4",
+    "/uploads/icon_currency_ton.png": "/assets/skins/ice/top/top.ton.webp?v=195b4d5a",
+    "/uploads/icon_nav_hero.png": "/assets/skins/ice/nav/nav.herohouse.webp?v=4da5af1d",
+    "/uploads/icon_nav_hut.png": "/assets/skins/ice/nav/nav.hut.webp?v=324f945e",
+    "/uploads/icon_nav_market.png": "/assets/skins/ice/nav/nav.market.webp?v=1012efd4",
+    "/uploads/icon_nav_military.png": "/assets/skins/ice/nav/nav.military.webp?v=9ef0d5e2",
+    "/uploads/icon_nav_resources.png": "/assets/skins/ice/nav/nav.resources.webp?v=d021703f",
+    "/uploads/icon_nav_townhall.png": "/assets/skins/ice/nav/nav.townhall.webp?v=f9829b66",
+    "/uploads/icon_nav_upgrades.png": "/assets/skins/ice/nav/nav.upgrades.webp?v=69b5ef4b",
+    "/uploads/icon_nav_warehouse.png": "/assets/skins/ice/nav/nav.warehouse.webp?v=8a6d7174",
+    "/uploads/icon_res_food.png": "/assets/skins/ice/res/res.food.webp?v=087d562b",
+    "/uploads/icon_res_gold.png": "/assets/skins/ice/res/res.gold.webp?v=32b8a454",
+    "/uploads/icon_res_ore.png": "/assets/skins/ice/res/res.ore.webp?v=9b227782",
+    "/uploads/icon_res_wood.png": "/assets/skins/ice/res/res.wood.webp?v=73dbbfb2",
+    "/uploads/icon_stat_population.png": "/assets/skins/ice/top/top.population.webp?v=3e08667f",
+    "/uploads/infantry_1.png": "/assets/skins/ice/building/building.infantry.l1.webp?v=4b97bbbb",
+    "/uploads/infantry_2.png": "/assets/skins/ice/building/building.infantry.l2.webp?v=1fa58f30",
+    "/uploads/infantry_3.png": "/assets/skins/ice/building/building.infantry.l3.webp?v=3df9f601",
+    "/uploads/infantry_4.png": "/assets/skins/ice/building/building.infantry.l4.webp?v=9e3dcbed",
+    "/uploads/infantry_5.png": "/assets/skins/ice/building/building.infantry.l5.webp?v=41dceaef",
+    "/uploads/laboratory_1.png": "/assets/skins/ice/building/building.laboratory.l1.webp?v=d9554d00",
+    "/uploads/laboratory_2.png": "/assets/skins/ice/building/building.laboratory.l2.webp?v=051627ef",
+    "/uploads/laboratory_3.png": "/assets/skins/ice/building/building.laboratory.l3.webp?v=d799bb29",
+    "/uploads/laboratory_4.png": "/assets/skins/ice/building/building.laboratory.l4.webp?v=14cfff7b",
+    "/uploads/laboratory_5.png": "/assets/skins/ice/building/building.laboratory.l5.webp?v=21ee0403",
+    "/uploads/market_1.png": "/assets/skins/ice/building/building.market.l1.webp?v=5f52ac9a",
+    "/uploads/market_2.png": "/assets/skins/ice/building/building.market.l2.webp?v=6e1689b8",
+    "/uploads/market_3.png": "/assets/skins/ice/building/building.market.l3.webp?v=1a41667f",
+    "/uploads/market_4.png": "/assets/skins/ice/building/building.market.l4.webp?v=f325edc7",
+    "/uploads/market_5.png": "/assets/skins/ice/building/building.market.l5.webp?v=5cbba51a",
+    "/uploads/townhall_1.png": "/assets/skins/ice/building/building.townhall.l1.webp?v=3296b770",
+    "/uploads/townhall_2.png": "/assets/skins/ice/building/building.townhall.l2.webp?v=5569c2f0",
+    "/uploads/townhall_3.png": "/assets/skins/ice/building/building.townhall.l3.webp?v=7847f112",
+    "/uploads/townhall_4.png": "/assets/skins/ice/building/building.townhall.l4.webp?v=2e639528",
+    "/uploads/townhall_5.png": "/assets/skins/ice/building/building.townhall.l5.webp?v=0a80b714",
+    "/uploads/warehouse_1.png": "/assets/skins/ice/building/building.warehouse.l1.webp?v=e8ef0cc8",
+    "/uploads/warehouse_2.png": "/assets/skins/ice/building/building.warehouse.l2.webp?v=2008f5c4",
+    "/uploads/warehouse_3.png": "/assets/skins/ice/building/building.warehouse.l3.webp?v=f493ea41",
+    "/uploads/warehouse_4.png": "/assets/skins/ice/building/building.warehouse.l4.webp?v=64e77b5f",
+    "/uploads/warehouse_5.png": "/assets/skins/ice/building/building.warehouse.l5.webp?v=4c8e22a1",
+    "/uploads/mill_1.png": "/assets/skins/ice/building/building.mill.l1.webp?v=c903a2bc",
+    "/uploads/mill_2.png": "/assets/skins/ice/building/building.mill.l2.webp?v=d2d6383e",
+    "/uploads/mill_3.png": "/assets/skins/ice/building/building.mill.l3.webp?v=9e2bb75b",
+    "/uploads/mill_4.png": "/assets/skins/ice/building/building.mill.l4.webp?v=362b687a",
+    "/uploads/mill_5.png": "/assets/skins/ice/building/building.mill.l5.webp?v=3c35c673",
+    "/uploads/mill_6.png": "/assets/skins/ice/building/building.mill.render.webp?v=2603c47a",
+    "/uploads/sawmill_1.png": "/assets/skins/ice/building/building.sawmill.l1.webp?v=ac561c3f",
+    "/uploads/sawmill_2.png": "/assets/skins/ice/building/building.sawmill.l2.webp?v=d479b06e",
+    "/uploads/sawmill_3.png": "/assets/skins/ice/building/building.sawmill.l3.webp?v=33deb86f",
+    "/uploads/sawmill_4.png": "/assets/skins/ice/building/building.sawmill.l4.webp?v=bd430425",
+    "/uploads/sawmill_5.png": "/assets/skins/ice/building/building.sawmill.l5.webp?v=6b60c889",
+    "/uploads/sawmill_6.png": "/assets/skins/ice/building/building.sawmill.render.webp?v=9ed05c6e",
+    "/uploads/mine_1.png": "/assets/skins/ice/building/building.mine.l1.webp?v=1ea23f3f",
+    "/uploads/mine_2.png": "/assets/skins/ice/building/building.mine.l2.webp?v=8c4a1e7e",
+    "/uploads/mine_3.png": "/assets/skins/ice/building/building.mine.l3.webp?v=d16c874c",
+    "/uploads/mine_4.png": "/assets/skins/ice/building/building.mine.l4.webp?v=051d6985",
+    "/uploads/mine_5.png": "/assets/skins/ice/building/building.mine.l5.webp?v=63f3efc1",
+    "/uploads/mine_6.png": "/assets/skins/ice/building/building.mine.render.webp?v=01faccd6"
+  },
+  "xmasAssets": {},
+  "ui": {},
+  "keys": {
+    "fab.gardenmode": "/assets/skins/ice/v3/keys/fab.gardenmode.webp?v=74a8c929",
+    "fab.reset": "/assets/skins/ice/v3/keys/fab.reset.webp?v=5fa3de6f",
+    "fab.skins": "/assets/skins/ice/v3/keys/fab.skins.webp?v=57d4c425",
+    "fab.winterhearth.fire": "/assets/skins/ice/v3/keys/fab.winterhearth.fire.webp?v=925be35c",
+    "fab.winterhearth.spear": "/assets/skins/ice/v3/keys/fab.winterhearth.spear.webp?v=7cb64934",
+    "rail.left.battle.dome": "/assets/skins/ice/v3/keys/rail.left.battle.dome.webp?v=71d5d29f",
+    "rail.left.siege": "/assets/skins/ice/v3/keys/rail.left.siege.webp?v=fd5ca1de",
+    "rail.left.tasks": "/assets/skins/ice/v3/keys/rail.left.tasks.webp?v=0119696d",
+    "rail.left.tournament": "/assets/skins/ice/v3/keys/rail.left.tournament.webp?v=0328dc1e",
+    "rail.right.garden": "/assets/skins/ice/v3/keys/rail.right.garden.webp?v=6c8ba979"
+  },
+  "frames": {
+    "frame-top": {
+      "url": "/assets/skins/ice/frames/frame-top.webp?v=c281fda8",
+      "size": [
+        1200,
+        497
+      ],
+      "slice": "90 90 150 90",
+      "fill": true,
+      "repeat": "stretch",
+      "width": "45px 45px 75px 45px"
+    },
+    "frame-pill": {
+      "url": "/assets/skins/ice/v3/frames/frame-pill.webp?v=273aa6d6",
+      "size": [
+        480,
+        166
+      ],
+      "v3": true,
+      "slice": "44 96 44 96",
+      "fill": true,
+      "repeat": "stretch",
+      "width": "22px 48px 22px 48px"
+    },
+    "ring-rail": {
+      "url": "/assets/skins/ice/v3/frames/ring-rail.webp?v=753e9e61",
+      "size": [
+        256,
+        256
+      ],
+      "v3": true
+    },
+    "badge-label": {
+      "url": "/assets/skins/ice/frames/badge-label.webp?v=5d322735",
+      "size": [
+        420,
+        147
+      ],
+      "slice": "36 70 36 70",
+      "fill": true,
+      "repeat": "stretch",
+      "width": "18px 35px 18px 35px"
+    },
+    "frame-banner": {
+      "url": "/assets/skins/ice/frames/frame-banner.webp?v=80bb949a",
+      "size": [
+        1200,
+        493
+      ],
+      "slice": "110 120 110 120",
+      "fill": true,
+      "repeat": "stretch",
+      "width": "55px 60px 55px 60px"
+    },
+    "nav-panel": {
+      "url": "/assets/skins/ice/v3/frames/nav-panel.webp?v=7ea30ee4",
+      "size": [
+        560,
+        237
+      ],
+      "v3": true,
+      "slice": "100 130 36 130",
+      "fill": true,
+      "repeat": "round stretch",
+      "width": "50px 65px 18px 65px"
+    },
+    "bar-def": {
+      "url": "/assets/skins/ice/frames/bar-def.webp?v=80f4d4f5",
+      "size": [
+        512,
+        48
+      ]
+    },
+    "bar-hp": {
+      "url": "/assets/skins/ice/frames/bar-hp.webp?v=484ccf95",
+      "size": [
+        512,
+        48
+      ]
+    },
+    "close-btn": {
+      "url": "/assets/skins/ice/v3/frames/close-btn.webp?v=fd52976a",
+      "size": [
+        128,
+        128
+      ],
+      "v3": true
+    },
+    "cta-btn": {
+      "url": "/assets/skins/ice/v3/frames/cta-btn.webp?v=6fde3af0",
+      "size": [
+        480,
+        171
+      ],
+      "v3": true,
+      "slice": "44 96 50 96",
+      "fill": true,
+      "repeat": "stretch",
+      "width": "22px 48px 25px 48px"
+    },
+    "bar-frame": {
+      "url": "/assets/skins/ice/v3/frames/bar-frame.webp?v=cb4e2573",
+      "size": [
+        640,
+        169
+      ],
+      "v3": true,
+      "slice": "34 84 34 84",
+      "fill": false,
+      "repeat": "stretch",
+      "width": "17px 42px 17px 42px"
+    },
+    "ring-glass": {
+      "url": "/assets/skins/ice/v3/frames/ring-glass.webp?v=baed72de",
+      "size": [
+        256,
+        256
+      ],
+      "v3": true
+    },
+    "frost-vignette": {
+      "url": "/assets/skins/ice/v3/frames/frost-vignette.webp?v=25190c6c",
+      "size": [
+        1080,
+        2338
+      ],
+      "v3": true
+    },
+    "aurora": {
+      "url": "/assets/skins/ice/v3/frames/aurora.webp?v=9ede3146",
+      "size": [
+        1080,
+        603
+      ],
+      "v3": true
+    },
+    "column-edge": {
+      "url": "/assets/skins/ice/v3/frames/column-edge.webp?v=36f4f700",
+      "size": [
+        80,
+        329
+      ],
+      "v3": true
+    },
+    "garland": {
+      "url": "/assets/skins/ice/v3/frames/garland.webp?v=c256868f",
+      "size": [
+        488,
+        128
+      ],
+      "v3": true
+    }
+  },
+  "bg": {
+    "portrait": "/assets/skins/ice/bg.jpg?v=f81afe80",
+    "xmas": "/assets/skins/ice/bg-xmas.jpg?v=9e56c8ee",
+    "wide": "/assets/skins/ice/bg-wide.jpg?v=7d295539",
+    "xmasWide": "/assets/skins/ice/bg-xmas-wide.jpg?v=838f1a7c"
+  },
+  "preview": {
+    "base": "/assets/skins/ice/preview-base.webp?v=17741423",
+    "xmas": "/assets/skins/ice/preview-xmas.webp?v=ccf54e7a"
+  },
+  "missing": [
+    "building.market.frozen",
+    "building.townhall.frozen",
+    "garden.walker",
+    "garden.walker.static"
+  ],
+  "decor": {
+    "tree": "/assets/skins/ice/v3/decor/tree.webp?v=868b4d0e",
+    "gifts": "/assets/skins/ice/v3/decor/gifts.webp?v=55982615",
+    "snowman": "/assets/skins/ice/v3/decor/snowman.webp?v=98799943",
+    "lanterns": "/assets/skins/ice/v3/decor/lanterns.webp?v=312fcd1a"
+  },
+  "decorLayout": {},
+  "ringAll": true,
+  "railKeys": {
+    "rail.left.siege": "/assets/skins/ice/v3/keys/rail.left.siege.webp?v=fd5ca1de",
+    "rail.left.tournament": "/assets/skins/ice/v3/keys/rail.left.tournament.webp?v=0328dc1e",
+    "rail.left.tasks": "/assets/skins/ice/v3/keys/rail.left.tasks.webp?v=0119696d",
+    "rail.left.battle.dome": "/assets/skins/ice/v3/keys/rail.left.battle.dome.webp?v=71d5d29f",
+    "rail.right.garden": "/assets/skins/ice/v3/keys/rail.right.garden.webp?v=6c8ba979",
+    "fab.gardenmode": "/assets/skins/ice/v3/keys/fab.gardenmode.webp?v=74a8c929",
+    "fab.skins": "/assets/skins/ice/v3/keys/fab.skins.webp?v=57d4c425",
+    "fab.reset": "/assets/skins/ice/v3/keys/fab.reset.webp?v=5fa3de6f",
+    "fab.winterhearth.fire": "/assets/skins/ice/v3/keys/fab.winterhearth.fire.webp?v=925be35c",
+    "fab.winterhearth.spear": "/assets/skins/ice/v3/keys/fab.winterhearth.spear.webp?v=7cb64934"
+  },
+  "v3Keys": [
+    "fab.gardenmode",
+    "fab.reset",
+    "fab.skins",
+    "fab.walkers",
+    "fab.winterhearth.fire",
+    "fab.winterhearth.spear",
+    "rail.left.battle",
+    "rail.left.battle.dome",
+    "rail.left.clan",
+    "rail.left.king",
+    "rail.left.quests",
+    "rail.left.siege",
+    "rail.left.tasks",
+    "rail.left.tournament",
+    "rail.right.fair",
+    "rail.right.garden",
+    "rail.right.shop",
+    "rail.right.tavern"
+  ]
+}

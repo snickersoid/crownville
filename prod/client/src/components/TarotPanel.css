@@ -1,0 +1,224 @@
+/* ═══ Гадалка на Ярмарке — расклад Таро на 3 карты ═══ */
+
+.tarot {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 4px 2px 24px;
+}
+
+.tarot__video {
+  display: block;
+  width: 100%;
+  max-height: 200px;
+  object-fit: cover;
+  border-radius: 14px;
+  background: #0a0710;
+  border: 1px solid rgba(180, 120, 255, 0.35);
+  box-shadow: 0 0 22px rgba(150, 90, 240, 0.25);
+  pointer-events: none;
+}
+
+.tarot__title {
+  text-align: center;
+  font-size: 20px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  background: linear-gradient(135deg, #d8b4fe, #fbbf24 60%, #f0abfc);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.tarot__hint {
+  text-align: center;
+  font-size: 14px;
+  color: #e9d5ff;
+  min-height: 20px;
+  animation: tarot-pulse 2s ease-in-out infinite;
+}
+
+@keyframes tarot-pulse {
+  0%, 100% { opacity: 0.7; }
+  50% { opacity: 1; }
+}
+
+/* Выбор расклада */
+.tarot__spreads {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.tarot-spread-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 12px 8px;
+  border-radius: 14px;
+  border: 1px solid rgba(180, 120, 255, 0.4);
+  background: linear-gradient(160deg, #241633, #160d24);
+  color: #fff;
+  cursor: pointer;
+  transition: transform 0.12s, box-shadow 0.2s, border-color 0.2s;
+}
+.tarot-spread-btn:active { transform: scale(0.96); }
+.tarot-spread-btn.active {
+  border-color: #fbbf24;
+  box-shadow: 0 0 16px rgba(251, 191, 36, 0.35);
+}
+.tarot-spread-btn__emoji { font-size: 24px; }
+.tarot-spread-btn__name { font-size: 13px; font-weight: 700; }
+.tarot-spread-btn__cost {
+  font-size: 12px;
+  color: #ffd88a;
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+.tarot-spread-btn__cost.free { color: #86efac; }
+.tarot-spread-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* Колода, разлетевшаяся в линию */
+.tarot__deck {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 0;
+  perspective: 900px;
+}
+.tarot-card {
+  width: 52px;
+  height: 82px;
+  border-radius: 9px;
+  position: relative;
+  transform-style: preserve-3d;
+  cursor: pointer;
+  opacity: 0;
+  animation: tarot-deal 0.45s ease forwards;
+  transition: transform 0.18s;
+}
+.tarot-card:active { transform: translateY(-2px) scale(1.02); }
+.tarot-card.selected {
+  transform: translateY(-10px) scale(1.06);
+  filter: drop-shadow(0 0 10px rgba(251, 191, 36, 0.8));
+}
+.tarot-card.disabled { pointer-events: none; opacity: 0.4; }
+
+@keyframes tarot-deal {
+  0%   { opacity: 0; transform: translateY(28px) rotate(-14deg) scale(0.8); }
+  100% { opacity: 1; transform: translateY(0) rotate(0) scale(1); }
+}
+
+.tarot-card__back {
+  position: absolute;
+  inset: 0;
+  border-radius: 9px;
+  background:
+    radial-gradient(circle at 50% 32%, rgba(255, 215, 130, 0.5), transparent 55%),
+    linear-gradient(160deg, #3b2170, #1a0e33 70%);
+  border: 1px solid rgba(255, 210, 130, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 24px;
+  box-shadow: inset 0 0 0 2px rgba(120, 70, 200, 0.4);
+}
+
+/* Итог: 3 перевёрнутые к игроку карты */
+.tarot__result {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+.tarot__result-cards {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.tarot-face {
+  width: 96px;
+  min-height: 150px;
+  border-radius: 12px;
+  padding: 10px 8px;
+  background: linear-gradient(165deg, #2a1c47, #150c26);
+  border: 1px solid rgba(251, 191, 36, 0.55);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.45), inset 0 0 20px rgba(140, 90, 220, 0.2);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  opacity: 0;
+  transform: rotateY(90deg);
+  animation: tarot-flip 0.5s ease forwards;
+}
+@keyframes tarot-flip {
+  0%   { opacity: 0; transform: rotateY(90deg) translateY(-14px); }
+  60%  { opacity: 1; }
+  100% { opacity: 1; transform: rotateY(0) translateY(0); }
+}
+.tarot-face__emoji { font-size: 34px; line-height: 1; margin-top: 2px; }
+.tarot-face__name {
+  font-size: 13px;
+  font-weight: 800;
+  color: #fbbf24;
+  letter-spacing: 0.3px;
+}
+.tarot-face__meaning {
+  font-size: 11px;
+  line-height: 1.35;
+  color: #ede0ff;
+}
+
+.tarot__reading {
+  width: 100%;
+  border-radius: 14px;
+  padding: 14px 16px;
+  background: linear-gradient(160deg, rgba(80, 40, 140, 0.28), rgba(30, 16, 55, 0.5));
+  border: 1px solid rgba(180, 120, 255, 0.4);
+  text-align: center;
+}
+.tarot__reading-title {
+  font-size: 15px;
+  font-weight: 800;
+  color: #f0abfc;
+  margin-bottom: 6px;
+}
+.tarot__reading-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #f3e9ff;
+}
+
+.tarot__actions {
+  display: flex;
+  gap: 8px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.tarot-btn {
+  padding: 10px 20px;
+  border-radius: 11px;
+  border: 1px solid rgba(251, 191, 36, 0.5);
+  background: linear-gradient(160deg, #3a2a12, #241608);
+  color: #ffe4a3;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s;
+}
+.tarot-btn:active { transform: scale(0.96); }
+.tarot-btn--ghost {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+  color: #e9d5ff;
+}
+.tarot__err {
+  text-align: center;
+  color: #fca5a5;
+  font-size: 13px;
+  min-height: 18px;
+}

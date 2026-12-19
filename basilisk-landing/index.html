@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet" />
+<title>Василиски — полная структура и механика | Crownville (internal)</title>
+<style>
+  :root{
+    --bg:#0a0c14;--panel:rgba(22,27,45,.72);--bd:rgba(120,140,200,.16);
+    --gold:#e8b84b;--gold2:#ffd97a;--em:#3fd6a0;--vi:#9a7cff;
+    --text:#eaeefb;--muted:#9aa3bf;
+    --common:#b6bdc9;--silver:#d7dde8;--goldt:#f1c453;--plat:#9be7ff;
+  }
+  *{margin:0;padding:0;box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;
+    background:radial-gradient(1100px 640px at 82% -10%,#1a1f38 0,transparent 55%),
+    radial-gradient(820px 560px at 0% 8%,#14241f 0,transparent 50%),var(--bg);
+    color:var(--text);line-height:1.62}
+  .wrap{max-width:1080px;margin:0 auto;padding:0 22px}
+  a{color:var(--gold2);text-decoration:none}
+  code{background:rgba(154,124,255,.14);border:1px solid rgba(154,124,255,.25);
+    padding:1px 6px;border-radius:6px;font-size:.92em;color:#dcd2ff}
+  /* nav */
+  nav.top{position:sticky;top:0;z-index:20;backdrop-filter:blur(12px);
+    background:rgba(10,12,20,.82);border-bottom:1px solid var(--bd)}
+  nav.top .wrap{display:flex;gap:6px;flex-wrap:wrap;align-items:center;padding:10px 22px}
+  nav.top .brand{font-weight:800;margin-right:10px}
+  nav.top a{color:var(--muted);font-size:13px;padding:6px 9px;border-radius:8px}
+  nav.top a:hover{color:var(--text);background:var(--panel)}
+  /* hero */
+  header.hero{padding:64px 0 40px;border-bottom:1px solid var(--bd);text-align:center}
+  .pill{display:inline-flex;gap:8px;align-items:center;padding:6px 14px;border-radius:999px;
+    font-size:12px;letter-spacing:.06em;text-transform:uppercase;border:1px solid var(--bd);
+    background:var(--panel);color:var(--muted)}
+  .pill .dot{width:7px;height:7px;border-radius:50%;background:var(--em);box-shadow:0 0 12px var(--em)}
+  .hero h1{font-size:clamp(38px,7vw,68px);font-weight:800;letter-spacing:-.02em;margin:16px 0 8px;
+    background:linear-gradient(180deg,#fff 0,var(--gold2) 55%,var(--gold) 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{color:var(--muted);max-width:760px;margin:0 auto;font-size:17px}
+  /* sections */
+  section{padding:52px 0;border-bottom:1px solid var(--bd)}
+  .eyebrow{color:var(--gold);font-size:12px;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
+  h2{font-size:clamp(24px,4vw,36px);font-weight:800;letter-spacing:-.02em;margin:8px 0 14px}
+  h3{font-size:18px;margin:18px 0 8px}
+  p.lede{color:var(--muted);max-width:820px;font-size:16px;margin-bottom:8px}
+  ul,ol{margin:10px 0 10px 22px}
+  li{margin:5px 0;color:var(--muted)}
+  li b,p b{color:var(--text)}
+  .grid{display:grid;gap:16px;margin-top:24px}
+  .g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+  @media(max-width:880px){.g2,.g3,.g4{grid-template-columns:1fr}}
+  .card{background:var(--panel);border:1px solid var(--bd);border-radius:14px;padding:20px}
+  .card .ic{font-size:26px}
+  .card h3{margin-top:8px}
+  .card p,.card li{font-size:14px}
+  /* table */
+  table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px;
+    background:var(--panel);border:1px solid var(--bd);border-radius:12px;overflow:hidden}
+  th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--bd);vertical-align:top}
+  th{color:var(--gold2);font-weight:700;background:rgba(232,184,75,.06)}
+  tr:last-child td{border-bottom:none}
+  td b{color:var(--text)}
+  .tag{display:inline-block;padding:2px 8px;border-radius:6px;font-size:12px;font-weight:700}
+  .t-ok{background:rgba(63,214,160,.16);color:var(--em)}
+  .t-warn{background:rgba(232,184,75,.16);color:var(--gold2)}
+  .t-no{background:rgba(255,99,99,.16);color:#ff8585}
+  /* tiers */
+  .tiers{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:22px}
+  @media(max-width:880px){.tiers{grid-template-columns:repeat(2,1fr)}}
+  .tier{border-radius:14px;padding:18px;text-align:center;border:1px solid var(--bd);background:var(--panel)}
+  .tier .e{font-size:34px}.tier .n{font-weight:800;margin-top:6px}.tier .d{color:var(--muted);font-size:12px;margin-top:3px}
+  .tier.platinum{background:linear-gradient(180deg,rgba(155,231,255,.08),var(--panel))}
+  /* flow chain */
+  .chain{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin-top:10px;font-weight:700}
+  .node{padding:8px 12px;border-radius:10px;background:rgba(154,124,255,.12);border:1px solid rgba(154,124,255,.25);font-size:14px}
+  .arrow{color:var(--gold)}
+  .b100{color:var(--em)}
+  .note{margin-top:20px;background:rgba(232,184,75,.06);border:1px solid rgba(232,184,75,.25);
+    border-radius:12px;padding:16px 18px;color:#f2e2b8;font-size:14px}
+  .note.warn{background:rgba(255,99,99,.07);border-color:rgba(255,99,99,.28);color:#ffd0d0}
+  /* timeline */
+  .tl{margin-top:22px}
+  .tl-i{display:grid;grid-template-columns:160px 1fr;gap:16px;padding:14px 0;border-top:1px dashed var(--bd)}
+  .tl-i:first-child{border-top:none}
+  @media(max-width:640px){.tl-i{grid-template-columns:1fr;gap:3px}}
+  .tl-p{color:var(--gold);font-weight:800}
+  .mono{font-variant-numeric:tabular-nums}
+  footer{padding:42px 0 64px;text-align:center;color:var(--muted);font-size:13px}
+  .kv{color:var(--muted)}
+  .big{font-size:clamp(22px,4vw,30px);font-weight:800;color:var(--text)}
+</style>
+</head>
+<body>
+<nav class="top"><div class="wrap">
+  <span class="brand">🐉 Василиски</span>
+  <a href="#tldr">TL;DR</a>
+  <a href="#decisions">Решения</a>
+  <a href="#loop">Цикл</a>
+  <a href="#progression">Прогрессия</a>
+  <a href="#economy">Экономика</a>
+  <a href="#market">Рынок</a>
+  <a href="#integration">Интеграция</a>
+  <a href="#rewards">Награды</a>
+  <a href="#architecture">Архитектура</a>
+  <a href="#tasks">Таски</a>
+  <a href="#roadmap">Roadmap</a>
+  <a href="#risks">Риски</a>
+  <a href="#open">Вопросы</a>
+</div></nav>
+
+<header class="hero"><div class="wrap">
+  <span class="pill"><span class="dot"></span> Internal · для кофаундеров · на согласовании</span>
+  <h1>Василиски</h1>
+  <p>Полная структура и механика события. Отдельная апка-майнер экосистемы Crownville: фарм яиц → выращивание и слияние василисков → платина → 100%-артефакт и NFT в основной игре. Ниже — вся механика, экономика, интеграция, архитектура и план.</p>
+</div></header>
+
+<section id="tldr"><div class="wrap">
+  <span class="eyebrow">TL;DR</span>
+  <h2>Суть в двух абзацах</h2>
+  <p class="lede"><b>Что:</b> отдельный Telegram-бот + мини-апка, конечный ивент (~1–2 месяца). Игрок покупает/майнит яйца, крафтит из них василисков и поднимает их по 4 тирам (Common → Silver → Gold → Platinum). Крафт идёт по принципу <b>4 → 1</b>, но <b>цена крафта растёт</b> по мере общего числа скрафченных (как в «ДД») — поэтому платиновые очень редки. По итогам ивента топ-игроки получают <b>легендарный 100%-артефакт</b> в Crownville и крафтят из него <b>NFT</b>.</p>
+  <p class="lede"><b>Зачем:</b> привлечь новую аудиторию и развязать руки под партнёрства/таски, не захламляя основную игру; дать «двойную утилиту» (яйца/василиски ценны и в апке за TON, и в Crownville); создать срочный лимитированный винт с реальной самобалансирующейся экономикой. Инфраструктура полностью изолирована от основной игры (свои кошельки, БД, бот).</p>
+  <div class="grid g4">
+    <div class="card"><div class="big">~1–2 мес</div><div class="kv">длительность ивента</div></div>
+    <div class="card"><div class="big">4 тира</div><div class="kv">крафт 4→1, цена растёт</div></div>
+    <div class="card"><div class="big">~10 «мечей»</div><div class="kv">легендарок → NFT (топ)</div></div>
+    <div class="card"><div class="big">TON</div><div class="kv">единая валюта (он же «Gram»)</div></div>
+  </div>
+</div></section>
+
+<section id="decisions"><div class="wrap">
+  <span class="eyebrow">Зафиксировано</span>
+  <h2>Принятые решения</h2>
+  <p class="lede">Утверждено в обсуждении. Это рамки, внутри которых проектируется всё остальное.</p>
+  <table>
+    <tr><th>Тема</th><th>Решение</th></tr>
+    <tr><td>Прогрессия</td><td><b>4 тира × уровни.</b> Крафт <b>4 → 1</b>, но стоимость крафта <b>динамически растёт</b> с общим числом скрафченных (как в «ДД»)</td></tr>
+    <tr><td>Валюта</td><td>Только <b>TON</b> (он же «Gram»). Floor <b>0.001 TON/яйцо</b> — мин. цена листинга. Вывод <b>от 5 TON</b></td></tr>
+    <tr><td>Рынок</td><td><b>Чистый P2P + квоты</b> (чтобы вывести/продать N яиц — скрафтить ≈N в василисков, мин. лот 500). <b>Выкупа нами НЕТ</b> (как в «ДД»). «Последний лот скупают первым» (LIFO)</td></tr>
+    <tr><td>Минт</td><td>Вход — <b>ЛЕГЕНДАРНЫЙ</b> предмет (не эпик): Platinum + легендарка = 100%-артефакт. Минт — в основной игре</td></tr>
+    <tr><td>Редкость / награды</td><td><b>Без жёсткого кэпа</b> крафта; редкость топа — через растущую цену. <b>~10 «мечей»</b> (легендарки→NFT) — топ по активности; остальным — щиты / epic / здания / продажа</td></tr>
+    <tr><td>NFT</td><td>Крафтятся <b>ПОСЛЕ ивента</b>: проводим ивент → раздаём награды → даём крафтить в NFT</td></tr>
+    <tr><td>Кошельки</td><td><b>Отдельные кошельки + payout-система</b>, полная изоляция от Crownville. Один <b>Telegram ID</b> на апку и игру</td></tr>
+    <tr><td>Таски</td><td><b>Партнёрские таски</b> (подписки/действия) за яйца/бонусы — канал притока аудитории</td></tr>
+  </table>
+</div></section>
+
+<section id="loop"><div class="wrap">
+  <span class="eyebrow">Геймплей</span>
+  <h2>Основной цикл</h2>
+  <p class="lede">Идл/merge-петля: яйца → василиски → яйца, со слиянием вверх. Чем выше тир — тем выше добыча, но и стоимость растёт геометрически.</p>
+  <div class="grid g4">
+    <div class="card"><div class="ic">🛒</div><h3>1. Яйца</h3><p>Покупаешь стартовые яйца за TON или зарабатываешь через партнёрские таски.</p></div>
+    <div class="card"><div class="ic">🐣</div><h3>2. Вылупление</h3><p>Крафтишь из яиц василисков. Каждый производит яйца в час.</p></div>
+    <div class="card"><div class="ic">🔗</div><h3>3. Крафт вверх 4→1</h3><p>4 одинаковых → 1 следующего тира. <b>Цена крафта растёт</b> с общим числом скрафченных.</p></div>
+    <div class="card"><div class="ic">👑</div><h3>4. Платина → награда</h3><p>Топ-игроки после ивента: Platinum + <b>легендарка</b> = 100%-артефакт → NFT.</p></div>
+  </div>
+  <h3>Сущности экономики</h3>
+  <table>
+    <tr><th>Сущность</th><th>Что это</th><th>Роль</th></tr>
+    <tr><td><b>Яйцо</b></td><td>Базовый ресурс/предмет</td><td>Майнится василисками, покупается за TON, торгуется, выводится в TON (через квоту)</td></tr>
+    <tr><td><b>Василиск</b></td><td>Скрафченный юнит</td><td>Производит яйца; крафтится вверх по растущей цене</td></tr>
+    <tr><td><b>Счётчик C</b></td><td>Глобальный счётчик (вверху экрана)</td><td>Общее число скрафченных — двигает цену крафта и цену минта яиц у игры</td></tr>
+    <tr><td><b>TON</b></td><td>Валюта (Gram)</td><td>Покупка яиц, рынок, вывод</td></tr>
+  </table>
+</div></section>
+
+<section id="progression"><div class="wrap">
+  <span class="eyebrow">Прогрессия</span>
+  <h2>4 тира × 3 уровня = 12 ступеней крафта</h2>
+  <p class="lede">Функциональная цепочка крафта — 12 ступеней (<code>s = 1..12</code>), базово <b>4 → 1</b>. «45 уровней» из идеи — косметическая нумерация для UI (флавор), функциональных ступеней 12. <b>Важно:</b> стоимость крафта не фиксированная — растёт с глобальным счётчиком (см. ниже).</p>
+  <div class="tiers">
+    <div class="tier common"><div class="e" style="color:var(--common)">🥚</div><div class="n" style="color:var(--common)">Common</div><div class="d">I·II·III · ступени 1–3</div></div>
+    <div class="tier silver"><div class="e" style="color:var(--silver)">🥚</div><div class="n" style="color:var(--silver)">Silver</div><div class="d">I·II·III · ступени 4–6</div></div>
+    <div class="tier gold"><div class="e" style="color:var(--goldt)">🥚</div><div class="n" style="color:var(--goldt)">Gold</div><div class="d">I·II·III · ступени 7–9</div></div>
+    <div class="tier platinum"><div class="e" style="color:var(--plat)">💠</div><div class="n" style="color:var(--plat)">Platinum</div><div class="d">I·II·III · ступени 10–12</div></div>
+  </div>
+  <h3>Базовая стоимость (на старте): <code>cost(s) = 4^(s-1)</code> — затем растёт</h3>
+  <table>
+    <tr><th>Ступень</th><th>Что</th><th class="mono">Common-I экв. (старт)</th><th>Смысл</th></tr>
+    <tr><td>s=1</td><td>Common I</td><td class="mono">1</td><td>База, крафтится из яиц</td></tr>
+    <tr><td>s=4</td><td>Silver I</td><td class="mono">64</td><td>Первый тир-ап</td></tr>
+    <tr><td>s=7</td><td>Gold I</td><td class="mono">4 096</td><td>Серьёзный фарм</td></tr>
+    <tr><td>s=10</td><td><b>Platinum I</b></td><td class="mono">262 144 →</td><td><b>Топ-награда.</b> Реальная цена выше — растёт с supply</td></tr>
+    <tr><td>s=12</td><td>Platinum III</td><td class="mono">4.19M →</td><td>Апекс, единичные экземпляры</td></tr>
+  </table>
+  <div class="note"><b>Динамика цены крафта (как в «ДД»).</b> Глобальный счётчик <code>C</code> = всего скрафчено Common. Чем больше скрафчено, тем дороже следующий тир: старт <b>4 яйца → 1</b>, со временем <b>5 → 1</b>, <b>6 → 1</b> и т.д. (в «ДД» зелёный дракон стартовал с 1000 серых, потом 1100, 1200, 1300…). Поэтому без всякого жёсткого кэпа платиновых выходит <b>буквально десяток</b> — экономика сама ограничивает вершину.</div>
+  <div class="chain">
+    <span class="node">4× Common</span><span class="arrow">→</span><span class="node">Silver</span><span class="arrow">→</span><span class="node">Gold</span><span class="arrow">→</span><span class="node">Platinum</span><span class="arrow">↑цена</span>
+  </div>
+</div></section>
+
+<section id="economy"><div class="wrap">
+  <span class="eyebrow">Экономика (черновик)</span>
+  <h2>Самобалансирующаяся модель (как в «ДД»)</h2>
+  <p class="lede">Главный балансир — <b>не лимит гнёзд</b>, а две растущие цены, привязанные к глобальному счётчику <code>C</code> (всего скрафчено Common), плюс <b>квоты на крафт</b>. Это даёт «здоровый ажиотаж на старте» и естественный дефицит вершины.</p>
+  <h3>Три механизма баланса</h3>
+  <ul>
+    <li><b>Растущая цена крафта:</b> <code>craftCost(C)</code> — старт 4→1, далее 5→1, 6→1… Чем больше скрафчено, тем дороже следующий тир.</li>
+    <li><b>Растущая цена минта яиц у игры:</b> <code>mintPrice(C)</code> — на старте дёшево (ранние в плюсе), дальше дороже. Яйца можно брать у игры ИЛИ у игроков (P2P).</li>
+    <li><b>Квота на крафт:</b> чтобы <b>вывести/выставить</b> N яиц — нужно скрафтить ≈N яиц в василисков (мин. лот 500). Связывает заработок с крафтом и качает движок дефицита.</li>
+  </ul>
+  <div class="note">Эти три механизма заменяют и «жёсткий кэп», и «выкуп рынка»: вершина дорожает сама, слив тормозится квотой, выкуп нам не нужен. Поэтому платиновых выходит ~десяток без искусственного потолка.</div>
+  <h3>Предложенные стартовые параметры</h3>
+  <table>
+    <tr><th>Параметр</th><th>Значение</th><th>Комментарий</th></tr>
+    <tr><td>Производство Common</td><td><b>~3 яйца/час</b></td><td>Растёт с тиром (climbing выгоден)</td></tr>
+    <tr><td>Крафт Common из яиц</td><td><b>40 яиц (старт)</b></td><td>Растёт с <code>C</code></td></tr>
+    <tr><td>Ratio крафта тира</td><td><b>4 → 1 (старт)</b></td><td>Растёт: 5→1, 6→1…</td></tr>
+    <tr><td>Цена минта яйца у игры</td><td><b>низкая (старт) → растёт</b></td><td>Ранние покупают дёшево</td></tr>
+    <tr><td>Floor листинга</td><td><b>0.001 TON/яйцо</b></td><td>Мин. цена P2P (без нашего выкупа)</td></tr>
+    <tr><td>Квота крафта для вывода/листинга</td><td><b>≈ 1:1, мин. лот 500</b></td><td>Скрафтил N → можешь вывести/продать N</td></tr>
+    <tr><td>Стартовый набор</td><td><b>василиски + яйца</b></td><td>Бесплатный онбординг</td></tr>
+    <tr><td>Мин. вывод</td><td><b>5 TON</b></td><td></td></tr>
+    <tr><td>Комиссия рынка</td><td><b>5%</b></td><td>В казну события</td></tr>
+  </table>
+  <h3>Симуляция (порядок величин — финализируется скриптом)</h3>
+  <table>
+    <tr><th>Архетип</th><th>Поведение</th><th>До Platinum</th></tr>
+    <tr><td><b>Грайндер</b></td><td>Майнит и крафтит, минимум TON; упирается в растущую цену крафта</td><td><span class="tag t-ok">долгий путь, единицы дойдут</span></td></tr>
+    <tr><td><b>Платящий / кит</b></td><td>Докупает яйца у игры/игроков, крафтит вверх раньше всех (пока дёшево)</td><td><span class="tag t-warn">реалистичный шанс на «меч»</span></td></tr>
+  </table>
+  <p class="lede" style="margin-top:14px">Кривые <code>craftCost(C)</code>, <code>mintPrice(C)</code>, % квоты и производство по тирам подбираются симуляцией (Этап 1) так, чтобы платиновых на финал вышло <b>~10</b>, а сроки/доходность были честными. Это и есть «математика, которая должна биться».</p>
+</div></section>
+
+<section id="market"><div class="wrap">
+  <span class="eyebrow">Рынок</span>
+  <h2>TON-рынок яиц: чистый P2P + квоты</h2>
+  <ul>
+    <li><b>Без выкупа нами</b> (как в «ДД»): мы не скупаем яйца. Ликвидность держат сами игроки и квоты.</li>
+    <li><b>Квота на листинг:</b> чтобы выставить N яиц на продажу — нужно скрафтить ≈N яиц в василисков (мин. лот 500). Нельзя просто слить намайненное, не участвуя в крафте.</li>
+    <li><b>Floor:</b> мин. цена листинга <b>0.001 TON/яйцо</b> (ограничение цены, не выкуп).</li>
+    <li><b>«Последний лот скупают первым» (LIFO):</b> первыми уходят самые свежие лоты → мотивирует постоянно перевыставлять лоты (удержание DAU). Сортировка по <code>createdAt DESC</code>.</li>
+    <li><b>Покупка яиц у игры:</b> по растущей цене <code>mintPrice(C)</code> — альтернатива P2P, на старте дешевле.</li>
+    <li><b>Продажа василисков:</b> P2P за TON (эскроу), комиссия 5%. <b>Вывод</b> от 5 TON.</li>
+  </ul>
+  <h3>Контроль инфляции (sinks)</h3>
+  <table>
+    <tr><th>Sink</th><th>Эффект</th></tr>
+    <tr><td>Крафт 4→1 (растущая цена)</td><td>Сжигает 3 из 4 юнитов; чем дальше — тем больше сжигается на тир</td></tr>
+    <tr><td>Квота крафта (вывод/листинг)</td><td>Каждый вывод/листинг требует эквивалентного крафта → постоянное сжигание яиц</td></tr>
+    <tr><td>Растущая цена минта у игры</td><td>TON уходит в казну, эмиссия яиц дорожает со временем</td></tr>
+    <tr><td>Комиссия рынка 5%</td><td>Изымает TON из оборота</td></tr>
+    <tr><td>Награда (платина → артефакт)</td><td>Сжигает топ-юнит (вывод в основную игру / NFT)</td></tr>
+  </table>
+</div></section>
+
+<section id="integration"><div class="wrap">
+  <span class="eyebrow">Связь с Crownville</span>
+  <h2>Минт 100%-артефакта и NFT</h2>
+  <p class="lede">Сейчас артефакты в Crownville работают на <b>25% мощности</b> (<code>ARTIFACT_POWER_MULT=0.25</code>). Платиновый василиск открывает крафт <b>персонального артефакта на 100%</b>, не трогая остальные (они остаются 25% до общего NFT-релиза). <b>Вход — легендарный предмет</b> (решено кофаундерами, не эпик).</p>
+  <div class="chain">
+    <span class="node">💠 Platinum</span><span class="arrow">+</span><span class="node">🗡️ Легендарный предмет</span><span class="arrow">→</span><span class="node">🛡️ Артефакт <span class="b100">100%</span></span><span class="arrow">→</span><span class="node">🖼️ NFT</span>
+  </div>
+  <div class="note"><b>Тайминг:</b> крафт артефакта и NFT происходит <b>ПОСЛЕ ивента</b> («проводим ивент → раздаём награды → даём крафтить в NFT»). Во время ивента игрок копит/достигает платины и попадает в рейтинг.</div>
+  <h3>Поток (где что происходит)</h3>
+  <table>
+    <tr><th>Шаг</th><th>Где / когда</th></tr>
+    <tr><td>Фарм + крафт до Platinum, набор активности</td><td>Апка события (во время ивента)</td></tr>
+    <tr><td>Финал → рейтинг → раздача наград (мечи/щиты)</td><td>После ивента</td></tr>
+    <tr><td>Запрос на минт (signed, idempotent): Platinum + легендарка</td><td>Апка → исходящий вызов</td></tr>
+    <tr><td>Проверка владения легендаркой, consume Platinum, выдача 100%-артефакта</td><td><b>Crownville</b></td></tr>
+    <tr><td>Крафт NFT из 100%-артефакта</td><td>После ивента, по снапшоту</td></tr>
+  </table>
+  <div class="note"><b>Анти-дубль:</b> Platinum сжигается <b>только после</b> успешного ответа основной игры; <code>mintRequestId</code> гарантирует, что повтор не выдаст второй артефакт.</div>
+  <h3>Технически (минимальное касание основной игры)</h3>
+  <ul>
+    <li>Новый internal endpoint <code>POST /api/internal/basilisk/mint</code>, защита по shared-secret (<code>X-Event-Secret</code>) + allowlist.</li>
+    <li>Per-instance мощность: заминченный артефакт несёт <code>power=1.0</code>; в расчёте используется <code>inst.power ?? getArtifactPowerMult()</code>.</li>
+    <li>Всё под флагом <code>BASILISK_MINT_ENABLED</code>, катится на prod и stage.</li>
+  </ul>
+</div></section>
+
+<section id="rewards"><div class="wrap">
+  <span class="eyebrow">Награды</span>
+  <h2>Что получают игроки (раздача после ивента)</h2>
+  <p class="lede">Награды ранжированы по активности/достижениям. Топ получает легендарные «мечи» (→ NFT), остальные — менее ценные награды. Платину/высокий тир можно «потратить» по-разному, не только на артефакт.</p>
+  <table>
+    <tr><th>Уровень</th><th>Награда</th><th>Кол-во</th></tr>
+    <tr><td><b>Топ-активные</b></td><td>🗡️ <b>Меч</b> — легендарный 100%-артефакт → <b>NFT</b></td><td><span class="tag t-warn">~10</span></td></tr>
+    <tr><td>Активные</td><td>🛡️ <b>Щит</b> — артефакт послабее / эпик</td><td>больше</td></tr>
+    <tr><td>Альтернативы за платину/высокий тир</td><td>🏛️ уникальные <b>здания</b>, ⚔️ обмен на <b>epic</b>-предметы, 💰 продажа</td><td>по выбору</td></tr>
+  </table>
+  <div class="note">«Самые активные получают именно мечи, остальные — щиты». Помимо артефактов высокий тир можно валить на epic, продавать или получать уникальные здания/штуки в основной игре. Точная метрика «активности» для топ-10 и состав щитов — см. открытые вопросы.</div>
+</div></section>
+
+<section id="architecture"><div class="wrap">
+  <span class="eyebrow">Архитектура</span>
+  <h2>Изолированный сервис, зеркалит стек Crownville</h2>
+  <p class="lede">Свой бот, своя мини-апка, своя БД, свои кошельки, свой контейнер/порт. Единственная точка связи — защищённый internal API минта. Никаких прямых обращений к БД Crownville.</p>
+  <div class="grid g2">
+    <div class="card">
+      <h3>Стек (как в Crownville)</h3>
+      <ul>
+        <li>Client: React + Vite, TonConnect</li>
+        <li>Server: Node (ESM) + Express + Postgres</li>
+        <li>Bot: отдельный Telegram-бот (свой <code>BOT_TOKEN</code>)</li>
+        <li>Auth: initData HMAC; связь по тому же <b>Telegram ID</b></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h3>Кошельки и выплаты (изоляция)</h3>
+      <ul>
+        <li><code>EVENT_DEPOSIT_WALLET_MNEMONIC</code> — приём TON</li>
+        <li><code>EVENT_PAYOUT_WALLET_MNEMONIC</code> — выплаты (BIP-39 деривация)</li>
+        <li>Очередь выплат: <code>pending → queued → processing → completed</code>, анти-дубль</li>
+        <li>MM-резерв — отдельная казна, не splitter Crownville</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Модель данных (своя БД)</h3>
+  <table>
+    <tr><th>Таблица</th><th>Содержимое</th></tr>
+    <tr><td><code>players</code></td><td>id (telegramId), data JSONB: eggs, nests, basilisks[], walletAddress, tons, tasksDone[], stats</td></tr>
+    <tr><td><code>egg_orders</code></td><td>order-book: amount, pricePerUnit, createdAt, status (floor + LIFO)</td></tr>
+    <tr><td><code>pending_withdrawals</code></td><td>id, data JSONB; статусы выплат</td></tr>
+    <tr><td><code>mint_requests</code></td><td>telegramId, platinumInstanceId, epicItemRef, status, gameArtifactId</td></tr>
+    <tr><td><code>partner_tasks</code></td><td>каталог тасков + выполнения</td></tr>
+    <tr><td><code>settings</code></td><td>конфиг: эмиссия, floor, MM-резерв, даты старта/финала</td></tr>
+  </table>
+  <h3>Поллеры</h3>
+  <ul>
+    <li><b>Egg emission</b> — начисление яиц (offline-aware)</li>
+    <li><b>Market/MM</b> (~1 мин) — мэтчинг лотов, поддержка floor, выкуп</li>
+    <li><b>Withdrawal queue</b> — отправка TON по очереди</li>
+    <li><b>Order expiry</b> — истечение/возврат лотов</li>
+    <li><b>Event lifecycle</b> — фазы, заморозка на финале, снапшот для NFT</li>
+  </ul>
+  <h3>Деплой</h3>
+  <p class="lede">Тот же сервер, отдельные контейнеры (<code>basilisk-db</code>, <code>basilisk-server</code>, <code>basilisk-bot</code>), свой порт и домен. Не трогаем splitter/payout/артефакты основной игры из кода события.</p>
+</div></section>
+
+<section id="tasks"><div class="wrap">
+  <span class="eyebrow">Приток аудитории</span>
+  <h2>Партнёрские таски</h2>
+  <p class="lede">Та механика, которой мы не хотим захламлять основную игру — живёт здесь. Новичок получает бесплатный старт, часть аудитории перетекает в Crownville.</p>
+  <table>
+    <tr><th>Тип</th><th>Пример</th><th>Награда</th></tr>
+    <tr><td>Подписка</td><td>Канал/бот партнёра</td><td>яйца / стартовый василиск</td></tr>
+    <tr><td>Действие</td><td>Зайти в апку партнёра</td><td>яйца / гнездо</td></tr>
+    <tr><td>Кросс-промо</td><td>«Сыграй в Crownville»</td><td>бонус в обеих апках</td></tr>
+    <tr><td>Реферал (опц.)</td><td>Друг прошёл онбординг</td><td>яйца обоим</td></tr>
+  </table>
+  <ul>
+    <li><b>Верификация:</b> подписки — через Bot API (<code>getChatMember</code>); внешние действия — postback партнёра с подписью.</li>
+    <li><b>Анти-абуз:</b> один таск = один раз/daily-cap; реферал — только за реальный онбординг; награды <b>яйцами</b>, не TON (нет прямого вывода TON из тасков).</li>
+    <li><b>Рассылки</b> о событии — только по явному запросу, по выверенной аудитории (reachable), не авто.</li>
+  </ul>
+</div></section>
+
+<section id="roadmap"><div class="wrap">
+  <span class="eyebrow">План</span>
+  <h2>Roadmap</h2>
+  <h3>Фазы события</h3>
+  <div class="tl">
+    <div class="tl-i"><div class="tl-p">Подготовка</div><div class="kv">Деплой апки/бота/БД, кошельки, конфиг, партнёры, тест на узком круге</div></div>
+    <div class="tl-i"><div class="tl-p">Старт</div><div class="kv">Открытие, онбординг-награды, партнёрские таски, дешёвый минт яиц (ранние в плюсе)</div></div>
+    <div class="tl-i"><div class="tl-p">Активный фарм (~30 дней)</div><div class="kv">Майнинг, крафт вверх по растущей цене, P2P-рынок с квотами, рост счётчика C</div></div>
+    <div class="tl-i"><div class="tl-p">Заморозка / финал</div><div class="kv">Стоп крафта/покупок, фиксация рейтинга активности, расчёт выводов</div></div>
+    <div class="tl-i"><div class="tl-p">Раздача наград</div><div class="kv">Топ-10 → мечи (легендарки), остальным — щиты / epic / здания</div></div>
+    <div class="tl-i"><div class="tl-p">Крафт NFT и закрытие</div><div class="kv">Platinum + легендарка → 100%-артефакт → NFT; финальные выплаты, отчёт</div></div>
+  </div>
+  <h3>Этапы разработки (после утверждения)</h3>
+  <table>
+    <tr><th>Этап</th><th>Содержание</th></tr>
+    <tr><td>Э1</td><td>Калибровка экономики: sim-скрипт, кривые <code>craftCost(C)</code>/<code>mintPrice(C)</code>/квота, чтобы платины вышло ~10</td></tr>
+    <tr><td>Э2</td><td>Скелет апки (client+server+bot+compose), своя БД, TG-auth</td></tr>
+    <tr><td>Э3</td><td>Ядро: майнинг, крафт вверх с динамической ценой, глобальный счётчик C</td></tr>
+    <tr><td>Э4</td><td>Рынок (P2P, floor-листинг, LIFO, квоты) + кошельки/вывод (BIP-39, очередь)</td></tr>
+    <tr><td>Э5</td><td>Рейтинг активности + раздача наград (мечи/щиты/альтернативы)</td></tr>
+    <tr><td>Э6</td><td>Интеграция минта: internal API, per-instance power=1.0, флаг (на легендарку)</td></tr>
+    <tr><td>Э7</td><td>Таски/партнёры: каталог, верификация, анти-абуз; тест на узком круге</td></tr>
+    <tr><td>Э8</td><td>NFT-под-этап (после ивента): снапшот, маппинг, клейм (TON)</td></tr>
+  </table>
+</div></section>
+
+<section id="risks"><div class="wrap">
+  <span class="eyebrow">Риски</span>
+  <h2>Риски и реакция</h2>
+  <table>
+    <tr><th>Риск</th><th>Реакция</th></tr>
+    <tr><td>Рынок схлопывается («все хотят забрать»)</td><td>Квота крафта тормозит слив; растущая цена минта; дефицит топа удерживает спрос; лимит дневного вывода</td></tr>
+    <tr><td>Экспоненциальный реинвест разгоняет эмиссию</td><td>Растущая цена крафта/минта + квота вывода (каждый вывод требует крафта)</td></tr>
+    <tr><td>Абуз минта/выводов (дубли)</td><td>Идемпотентность по <code>mintRequestId</code> / withdrawal id</td></tr>
+    <tr><td>100%-артефакты ломают баланс PvP</td><td>Per-instance power, флаг, ~10 «мечей», мониторинг</td></tr>
+    <tr><td>Мультиаккаунты (фарм наград/тасков)</td><td>Daily-cap, рейтинг по реальной активности; твинков не баним автоматом</td></tr>
+  </table>
+</div></section>
+
+<section id="open"><div class="wrap">
+  <span class="eyebrow">Решить вместе</span>
+  <h2>Открытые вопросы к кофаундерам</h2>
+  <ol>
+    <li><b>Метрика «топ-10»:</b> по чему считаем активность для мечей (число платины? объём крафта? рейтинг?).</li>
+    <li><b>Состав наград:</b> что именно дают «щиты», какие epic/уникальные здания доступны за платину.</li>
+    <li><b>Кривые экономики:</b> формы <code>craftCost(C)</code>, <code>mintPrice(C)</code>, % квоты — после прогона sim-скрипта.</li>
+    <li><b>Стартовая цена минта яйца у игры</b> и шаг роста (в «ДД» стартовало ~0.1 за яйцо в их юните).</li>
+    <li><b>NFT:</b> блокчейн/стандарт (TON?), оператор минта, экономика клейма.</li>
+    <li><b>Партнёры:</b> список и форматы тасков на старт.</li>
+    <li><b>Сроки:</b> точная длительность (1 vs 2 месяца) и дата старта.</li>
+  </ol>
+  <div class="note">Это полный текущий дизайн. После решений по пунктам выше запускаем Этап 1 (калибровка экономики), затем разработку по этапам Э2–Э8.</div>
+</div></section>
+
+<footer><div class="wrap">
+  <div style="font-size:28px">👑</div>
+  <p style="margin-top:8px"><b>Crownville</b> · событие «Василиски» · внутренний дизайн-дек</p>
+  <p style="max-width:720px;margin:8px auto 0">Документ носит проектный характер. Все цифры (эмиссия, цены, пороги, сроки) — черновые, к утверждению. TON-операции и NFT — на этапе проектирования.</p>
+</div></footer>
+</body>
+</html>

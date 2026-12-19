@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <defs>
+    <radialGradient id="bg" cx="0.5" cy="0.38" r="0.7">
+      <stop offset="0" stop-color="#6b4320"/>
+      <stop offset="0.65" stop-color="#3d2410"/>
+      <stop offset="1" stop-color="#1f1208"/>
+    </radialGradient>
+    <linearGradient id="wood" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f3d9a4"/>
+      <stop offset="1" stop-color="#c99a52"/>
+    </linearGradient>
+  </defs>
+  <circle cx="32" cy="32" r="32" fill="url(#bg)"/>
+  <circle cx="32" cy="32" r="30.5" fill="none" stroke="#f0c040" stroke-opacity="0.45" stroke-width="1"/>
+  <path d="M32 13c-11.6 0-20 7.6-20 17.4 0 8.7 6.8 15.6 15 15.6 3.4 0 4.3-2.2 4.3-4.1 0-2.6-2-3.4-2-5.6 0-2.4 2-3.9 4.7-3.9h4.6c5.4 0 9.4-3.3 9.4-8.8C48 17.9 40.9 13 32 13z" fill="url(#wood)" stroke="#5a3a17" stroke-width="1.4"/>
+  <circle cx="23" cy="26" r="3.4" fill="#c0392b"/>
+  <circle cx="31" cy="20.5" r="3.4" fill="#2f74c0"/>
+  <circle cx="40" cy="23" r="3.4" fill="#3c9a4a"/>
+  <circle cx="22" cy="35" r="3.4" fill="#f0c040"/>
+  <circle cx="33.5" cy="40" r="2.6" fill="#3d2410"/>
+</svg>

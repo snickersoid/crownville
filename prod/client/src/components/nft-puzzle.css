@@ -1,0 +1,32 @@
+/* Головоломка перед минтом NFT (14.12.2026) */
+.npz { position: fixed; inset: 0; z-index: 100010; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+  padding: calc(env(safe-area-inset-top, 0px) + 56px) 16px calc(env(safe-area-inset-bottom, 0px) + 20px); box-sizing: border-box; color: #eaf6ff;
+  background: radial-gradient(circle at 50% 45%, #1d4f86 0%, #0b2347 55%, #050d20 100%);
+  touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.npz-x { position: absolute; top: calc(env(safe-area-inset-top, 0px) + 52px); inset-inline-end: 14px; width: 44px; height: 44px; border: 0; border-radius: 50%; background: rgba(255,255,255,.14); color: #fff; font-size: 18px; cursor: pointer; }
+.npz-h { font-size: 24px; text-align: center; min-height: 32px; text-shadow: 0 2px 10px rgba(0,0,0,.5); }
+.npz-ball { position: relative; width: min(84vw, 46vh, 380px); aspect-ratio: 500 / 610; cursor: pointer; touch-action: none; }
+.npz-ball img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; -webkit-user-drag: none; filter: drop-shadow(0 18px 26px rgba(0,0,0,.5)); }
+.npz-frost, .npz-heat { position: absolute; left: 2%; top: 20%; width: 96%; height: 78.6%; border-radius: 50%; pointer-events: none; }
+.npz-frost { background:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='260' height='260'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.035 .06' numOctaves='4'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 1.6 0 0 0 -.45'/%3E%3C/filter%3E%3Crect width='260' height='260' filter='url(%23n)'/%3E%3C/svg%3E") center / 100% 100%,
+    radial-gradient(circle at 38% 30%, #f7fdff 0%, #d3ebfb 45%, #9cc9ea 100%);
+  opacity: calc(.97 - var(--m) * .35);
+  -webkit-mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--m) * 120% - 30%), #000 calc(var(--m) * 120%));
+  mask-image: radial-gradient(circle at 50% 50%, transparent calc(var(--m) * 120% - 30%), #000 calc(var(--m) * 120%)); }
+.npz-heat { background: radial-gradient(circle at 50% 50%, rgba(255,170,70,.55), transparent 62%); opacity: calc(var(--m) * .9); mix-blend-mode: screen; transition: opacity .3s; }
+.npz:not(.npz--cold) .npz-frost { display: none; }
+.npz:not(.npz--cold):not(.npz--win) .npz-heat { opacity: .15; }
+.npz-rays { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.npz-rays line { stroke: #fff6c8; stroke-width: 12; stroke-linecap: round; opacity: 0; transition: opacity .14s; filter: drop-shadow(0 0 10px #ffd75e) drop-shadow(0 0 22px #ffb52e); }
+.npz-rays .npz-tip { fill: #fff; opacity: 0; transition: opacity .14s; filter: drop-shadow(0 0 14px #ffd75e); }
+.npz-rays .on line { opacity: .92; } .npz-rays .on .npz-tip { opacity: 1; }
+.npz-rays text { fill: #fff; font: 900 28px system-ui, sans-serif; paint-order: stroke; stroke: rgba(40,0,0,.65); stroke-width: 6px; }
+.npz-hit { fill: transparent; }
+.npz--tap .npz-hit { pointer-events: auto; cursor: pointer; }
+.npz--wrong .npz-ball { animation: npzShake .4s; } .npz--wrong .on line { stroke: #ff8d7a; filter: drop-shadow(0 0 12px #ff3b2e); }
+.npz--win .npz-ball { filter: drop-shadow(0 0 34px rgba(255,205,90,.75)); }
+.npz-foot { min-height: 112px; width: min(86vw, 340px); display: flex; flex-direction: column; align-items: stretch; gap: 10px; text-align: center; }
+.npz-msg { min-height: 22px; font-weight: 700; color: #cfe9ff; }
+.npz-vid { border: 1px solid rgba(255,255,255,.35); border-radius: 14px; padding: 11px; background: rgba(255,255,255,.1); color: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
+@keyframes npzShake { 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-5px); } }

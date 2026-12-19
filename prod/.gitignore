@@ -1,0 +1,10 @@
+.env
+.env.*
+data/
+data-prod/
+node_modules/
+backups/
+*.tar
+*.log
+*.sql
+pgdata/

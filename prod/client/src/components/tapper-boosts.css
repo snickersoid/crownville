@@ -1,0 +1,82 @@
+/* Платные бусты Royal Tap (12.12.2026, СТЕЙДЖ). Цвета темы приходят переменными --bd --glow --ac --cbg из TapperBoosts.jsx */
+.tpb-shop { width: 100%; box-sizing: border-box; min-width: 0; margin-bottom: 4px; }
+.tpb-shop * { box-sizing: border-box; min-width: 0; }
+.tpb-soon { font-size: 12px; opacity: .75; margin: 0 2px 6px; }
+.tpb-list { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.tpb-card {
+  position: relative; display: grid; grid-template-columns: 56px minmax(0, 1fr); grid-template-areas: 'img body' 'buy buy';
+  gap: 6px 10px; padding: 9px; border-radius: 14px; width: 100%; color: #fff; text-align: left;
+  background: var(--cbg, rgba(40,30,10,.6)); border: 1.5px solid var(--bd, #f2c14e);
+  box-shadow: 0 0 12px var(--glow, rgba(242,193,78,.4)), inset 0 0 18px rgba(0,0,0,.25);
+}
+.tpb-card--off { opacity: .78; filter: saturate(.5) brightness(.9); box-shadow: none; }
+.tpb-badges--dock.tpb-badges--lift { top: calc(100% - 46px); }
+.tpb-img, .tpb-emo { grid-area: img; width: 56px; height: 56px; object-fit: contain; align-self: start; filter: drop-shadow(0 2px 6px var(--glow, rgba(0,0,0,.5))); }
+.tpb-emo { display: grid; place-items: center; font-size: 34px; border-radius: 12px; background: rgba(255,255,255,.07); filter: none; }
+.tpb-body { grid-area: body; display: flex; flex-direction: column; gap: 2px; align-self: center; overflow-wrap: anywhere; }
+.tpb-body b { font-size: 14px; line-height: 1.2; color: var(--ac, #ffd76a); }
+.tpb-body small { font-size: 11.5px; line-height: 1.3; opacity: .85; }
+.tpb-term-tag { display: inline-block; margin-left: 6px; padding: 0 6px; border-radius: 8px; font-size: 10.5px; font-weight: 800; color: #fff; background: rgba(255,255,255,.14); vertical-align: 1px; }
+.tpb-reason { font-style: normal; font-size: 11px; font-weight: 700; color: #ffb4a8; }
+.tpb-buy, .tpb-term {
+  display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; padding: 8px 10px; cursor: pointer; border-radius: 11px; color: #fff;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--bd, #f2c14e) 70%, #000), color-mix(in srgb, var(--bd, #f2c14e) 30%, #000));
+  border: 1px solid var(--bd, #f2c14e); font-family: inherit;
+}
+.tpb-buy { grid-area: buy; min-height: 40px; }
+.tpb-buy:disabled, .tpb-term:disabled { cursor: default; opacity: .6; }
+.tpb-price { display: inline-flex; flex-wrap: wrap; align-items: baseline; justify-content: center; gap: 2px 6px; line-height: 1.15; }
+.tpb-price b { font-size: 14px; font-weight: 900; }
+.tpb-price small { font-size: 11px; opacity: .85; font-weight: 700; }
+.tpb-terms { grid-area: buy; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
+.tpb-term { position: relative; flex-direction: column; gap: 1px; padding: 6px 4px; }
+.tpb-term-n { font-size: 13px; font-weight: 900; color: #fff; }
+.tpb-term .tpb-price b { font-size: 11.5px; }
+.tpb-term .tpb-price small { font-size: 10px; }
+.tpb-warn { position: absolute; top: -6px; right: -4px; width: 16px; height: 16px; border-radius: 50%; background: #ffb300; color: #1b1400; font: 900 11px/16px sans-serif; text-align: center; }
+
+/* значки активных бустов (не влияют на раскладку: position:absolute) */
+.tpb-badges { position: absolute; left: 6px; top: 6px; z-index: 4; display: flex; flex-direction: column; gap: 4px; pointer-events: none; max-width: 42%; }
+.tpb-badges--dock { left: 50%; right: auto; top: calc(100% + 2px); transform: translateX(-50%); width: max-content; max-width: 76vw; flex-direction: row; flex-wrap: wrap; justify-content: center; gap: 4px 5px; }
+.tpb-badge {
+  display: inline-flex; align-items: center; gap: 4px; padding: 2px 7px 2px 4px; border-radius: 99px; font-size: 11px; font-weight: 900; white-space: nowrap; color: #fff;
+  background: var(--cbg, rgba(0,0,0,.6)); border: 1.5px solid var(--bd, #f2c14e); box-shadow: 0 0 10px var(--glow, rgba(242,193,78,.5));
+}
+.tpb-badge-ic { font-size: 14px; line-height: 1; }
+.tpb-badge--double { color: var(--ac, #ffd76a); }
+
+/* кольцо страховки вокруг шара */
+.tpb-ring {
+  position: absolute; inset: -5%; border-radius: 50%; pointer-events: none; z-index: 3;
+  border: 3px solid var(--bd, #f2c14e); box-shadow: 0 0 16px var(--glow, rgba(242,193,78,.6)), inset 0 0 18px var(--glow, rgba(242,193,78,.35));
+  opacity: .8; animation: tpbRing 2.4s ease-in-out infinite;
+}
+@keyframes tpbRing { 50% { opacity: .45; transform: scale(1.03); } }
+
+/* двойной удар: цифры у шара */
+.tp-plus--x2 { color: #ffe066; font-size: 34px; text-shadow: 0 0 12px #ff9a1f, 0 0 4px #fff; }
+.tp-plus--x2::after { content: ' ×2'; font-size: .6em; color: #ffb300; }
+
+/* предупреждение о сроке */
+.tpb-ask { position: fixed; inset: 0; z-index: 100010; background: rgba(4,8,16,.78); display: flex; align-items: center; justify-content: center; padding: 16px; }
+.tpb-ask-box { width: min(340px, 94vw); box-sizing: border-box; padding: 16px; border-radius: 16px; color: #fff; background: linear-gradient(180deg, #1c2238, #0f1424); border: 1.5px solid var(--bd, #f2c14e); box-shadow: 0 0 22px var(--glow, rgba(242,193,78,.45)); text-align: center; }
+.tpb-ask-box b { font-size: 16px; color: var(--ac, #ffd76a); }
+.tpb-ask-box p { font-size: 13px; line-height: 1.4; margin: 8px 0 14px; opacity: .9; }
+.tpb-ask-btns { display: flex; gap: 8px; }
+.tpb-ask-btns button { flex: 1; min-width: 0; padding: 11px 6px; border-radius: 11px; border: none; font-weight: 800; font-size: 14px; font-family: inherit; color: #fff; background: rgba(255,255,255,.1); cursor: pointer; }
+.tpb-ask-btns .tpb-ask-yes { background: var(--bd, #f2c14e); color: #111; }
+
+/* количество для штучных бустов (12.12): строка всегда на месте, высота карточки не меняется */
+.tpb-card--multi { grid-template-areas: 'img body' 'qty qty' 'buy buy'; }
+.tpb-qty { grid-area: qty; display: flex; align-items: center; gap: 6px; flex-wrap: nowrap; }
+.tpb-q-b, .tpb-q-chip {
+  height: 34px; min-width: 34px; padding: 0 8px; border-radius: 10px; border: 1.5px solid var(--bd, #f2c14e); background: rgba(0,0,0,.28);
+  color: var(--ac, #ffd76a); font: inherit; font-weight: 900; font-size: 15px; cursor: pointer;
+}
+.tpb-q-chip { font-size: 12.5px; min-width: 32px; padding: 0 6px; margin-left: 0; }
+.tpb-q-b:disabled, .tpb-q-chip:disabled, .tpb-q-in:disabled { cursor: default; opacity: .55; }
+.tpb-q-in {
+  width: 56px; height: 34px; text-align: center; border-radius: 10px; border: 1.5px solid var(--bd, #f2c14e); background: rgba(0,0,0,.4);
+  color: #fff; font: inherit; font-weight: 800; font-size: 15px; padding: 0 4px;
+}
+.tpb-got { color: var(--ac, #ffd76a); font-weight: 700; }

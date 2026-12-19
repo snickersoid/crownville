@@ -1,0 +1,2928 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crownville Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+:root {
+  --bg: #1a1a2e;
+  --bg2: #16213e;
+  --bg3: rgba(255,255,255,0.04);
+  --border: #333;
+  --gold: #f0c040;
+  --blue: #4a9fd4;
+  --green: #5aad4a;
+  --red: #cc5555;
+  --text: #e0e0e0;
+  --dim: #888;
+}
+body { font-family:'Rubik',sans-serif; background:var(--bg); color:var(--text); }
+.login { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:100vh; gap:16px; }
+.login h1 { font-size:32px; color:var(--gold); }
+.login form { display:flex; gap:8px; }
+input, select { padding:8px 12px; border-radius:8px; border:1px solid var(--border); background:var(--bg2); color:var(--text); font-size:14px; font-family:inherit; }
+input.sm { width:80px; }
+input.xs { width:62px; }
+.btn { padding:8px 16px; border-radius:8px; border:none; background:var(--blue); color:#fff; font-size:14px; font-weight:600; cursor:pointer; font-family:inherit; display:inline-flex; align-items:center; gap:6px; }
+.btn:hover { opacity:0.85; }
+.btn:disabled { opacity:0.5; cursor:not-allowed; }
+.btn-save { background:var(--green); }
+.btn-danger { background:var(--red); }
+.btn-add { background:transparent; border:1px dashed #555; color:#aaa; width:100%; margin-top:8px; justify-content:center; }
+.btn-xs { padding:4px 10px; font-size:12px; }
+.btn-upload { background:#7c3aed; }
+.error { color:var(--red); font-size:14px; }
+
+.app { max-width:900px; margin:0 auto; padding:16px; }
+.header { display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:12px; margin-bottom:16px; padding-bottom:12px; border-bottom:1px solid var(--border); }
+.header h1 { font-size:28px; color:var(--gold); }
+.actions { display:flex; align-items:center; gap:12px; }
+.save-msg { font-size:13px; color:var(--green); }
+
+.nav { display:flex; gap:4px; flex-wrap:wrap; margin-bottom:8px; }
+.nav button { padding:6px 12px; border-radius:8px; border:1px solid var(--border); background:transparent; color:#aaa; font-size:13px; cursor:pointer; font-family:inherit; }
+.nav button.active { background:rgba(74,159,212,0.2); border-color:var(--blue); color:#fff; }
+.nav button.media-tab { border-color:#7c3aed; }
+.nav button.media-tab.active { background:rgba(124,58,237,0.2); border-color:#7c3aed; }
+.nav-group-toggle { background:rgba(240,192,64,0.1) !important; border-color:var(--gold) !important; color:var(--gold) !important; font-weight:600; }
+.nav-group-toggle.active { background:rgba(240,192,64,0.2) !important; }
+.nav-sub { margin-top:0; margin-bottom:12px; padding:6px 0 2px 12px; border-left:2px solid var(--gold); gap:3px; }
+.nav-sub button { font-size:12px; padding:4px 10px; }
+
+.section-title { font-size:20px; color:var(--gold); margin-bottom:16px; }
+.field-row { display:flex; align-items:center; gap:8px; margin-bottom:8px; }
+.label { font-size:13px; color:#aaa; min-width:100px; }
+.hint { font-size:12px; color:#666; }
+
+.level { background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:14px; margin-bottom:12px; }
+.level-header { display:flex; align-items:center; justify-content:space-between; margin-bottom:12px; }
+.level-header h3 { font-size:16px; color:var(--gold); }
+.level-grid { display:flex; flex-direction:column; gap:10px; }
+.res-grid { display:flex; gap:10px; flex-wrap:wrap; }
+.res-field { display:flex; align-items:center; gap:4px; }
+.dep-row { display:flex; align-items:center; gap:6px; font-size:13px; margin-bottom:4px; }
+.field-group { display:flex; flex-direction:column; gap:6px; }
+.empty { background:var(--bg3); padding:20px; border-radius:12px; text-align:center; }
+
+/* Icon picker */
+.icon-picker { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.icon-preview { width:48px; height:48px; border-radius:8px; border:1px solid var(--border); background:var(--bg2); display:flex; align-items:center; justify-content:center; font-size:28px; overflow:hidden; flex-shrink:0; }
+.icon-preview img { width:100%; height:100%; object-fit:contain; }
+.icon-actions { display:flex; gap:4px; flex-wrap:wrap; }
+
+/* Media library */
+.media-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(140px,1fr)); gap:12px; margin-top:16px; }
+.media-card { background:var(--bg3); border:1px solid var(--border); border-radius:10px; overflow:hidden; position:relative; cursor:pointer; transition:border-color .2s; }
+.media-card:hover { border-color:var(--blue); }
+.media-card.selected { border-color:var(--gold); box-shadow:0 0 0 2px var(--gold); }
+.media-card img { width:100%; aspect-ratio:1; object-fit:contain; background:#0a0a18; display:block; }
+.media-card-info { padding:6px 8px; font-size:11px; color:var(--dim); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.media-card-actions { position:absolute; top:4px; right:4px; display:flex; gap:4px; }
+.media-card-actions button { padding:2px 6px; font-size:11px; border-radius:4px; border:none; cursor:pointer; }
+.media-card--used { border-color:var(--green); }
+.media-card--dupe { border-color:#e8a020; box-shadow:0 0 0 2px #e8a020; }
+.media-card--unused { opacity:0.6; }
+.media-card--unused:hover { opacity:1; }
+.media-card-usage { padding:2px 8px 4px; font-size:10px; color:var(--green); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.media-card--dupe .media-card-usage { color:#e8a020; }
+.modal-grid .thumb.used { border-color:var(--green); box-shadow:0 0 0 1px var(--green); }
+.modal-grid .thumb.dupe { border-color:#e8a020; box-shadow:0 0 0 1px #e8a020; }
+.modal-grid .thumb-wrap { position:relative; display:inline-block; }
+.modal-grid .thumb-badge { position:absolute; bottom:2px; left:2px; right:2px; background:rgba(90,173,74,0.85); color:#fff; font-size:9px; text-align:center; border-radius:0 0 6px 6px; padding:1px 0; font-weight:600; pointer-events:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:1px 4px; }
+.modal-grid .thumb-badge--dupe { background:rgba(232,160,32,0.9); }
+.media-upload-zone { border:2px dashed #444; border-radius:12px; padding:24px; text-align:center; color:var(--dim); cursor:pointer; transition:border-color .2s; }
+.media-upload-zone:hover { border-color:var(--blue); }
+.media-upload-zone.dragging { border-color:var(--gold); background:rgba(240,192,64,0.05); }
+.media-hints { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; margin-top:10px; }
+.media-hint-tag { background:rgba(255,255,255,0.06); border:1px solid #333; border-radius:6px; padding:3px 10px; font-size:11px; color:#999; }
+.url-display { font-size:11px; color:var(--dim); word-break:break-all; max-width:200px; }
+
+/* Modal overlay for icon picker */
+.modal-overlay { position:fixed; inset:0; background:rgba(0,0,0,0.7); display:flex; align-items:center; justify-content:center; z-index:100; }
+.modal { background:var(--bg); border:1px solid var(--border); border-radius:16px; padding:20px; width:90%; max-width:700px; max-height:80vh; overflow-y:auto; }
+.modal h2 { color:var(--gold); margin-bottom:12px; font-size:18px; }
+.modal-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(90px,1fr)); gap:8px; margin:12px 0; }
+.modal-grid .thumb { width:100%; aspect-ratio:1; object-fit:contain; border-radius:8px; border:2px solid transparent; cursor:pointer; background:#0a0a18; display:block; }
+.modal-grid .thumb:hover { border-color:var(--blue); }
+.modal-grid .thumb.active { border-color:var(--gold); }
+.modal-footer { display:flex; justify-content:flex-end; gap:8px; margin-top:12px; }
+
+/* Icons page */
+.icons-intro { background:var(--bg3); border:1px solid var(--border); border-radius:12px; padding:16px; margin-bottom:20px; font-size:13px; line-height:1.7; }
+.icons-intro h3 { color:var(--gold); margin-bottom:8px; }
+.icons-intro ol { padding-left:20px; margin:8px 0; }
+.icons-intro code { background:rgba(255,255,255,0.08); padding:2px 6px; border-radius:4px; font-size:12px; }
+.icon-category { margin-bottom:28px; }
+.icon-category h3 { color:var(--gold); font-size:17px; margin-bottom:12px; border-bottom:1px solid var(--border); padding-bottom:6px; }
+.icon-card { background:var(--bg3); border:1px solid var(--border); border-radius:10px; padding:14px; margin-bottom:10px; display:flex; gap:14px; align-items:flex-start; }
+.icon-card__preview { flex-shrink:0; width:64px; height:64px; border-radius:10px; background:var(--bg2); border:1px solid var(--border); display:flex; align-items:center; justify-content:center; font-size:36px; overflow:hidden; }
+.icon-card__preview img { width:100%; height:100%; object-fit:contain; }
+.icon-card__body { flex:1; min-width:0; }
+.icon-card__title { font-size:14px; font-weight:600; color:var(--text); margin-bottom:4px; }
+.icon-card__prompt { font-size:11px; color:#aaa; background:rgba(0,0,0,0.3); border:1px solid #333; border-radius:6px; padding:8px 10px; margin:6px 0; word-break:break-word; line-height:1.5; cursor:pointer; position:relative; }
+.icon-card__prompt:hover { border-color:var(--blue); }
+.icon-card__prompt::after { content:'📋'; position:absolute; top:4px; right:6px; font-size:12px; opacity:0.5; }
+.icon-card__hint { font-size:11px; color:#666; margin-top:4px; }
+.icon-card__actions { flex-shrink:0; display:flex; flex-direction:column; gap:6px; align-items:flex-end; }
+.copied-toast { color:var(--green); font-size:11px; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+const API = '/api/admin';
+let token = sessionStorage.getItem('admin_token') || '';
+let config = null;
+let buildingConfig = null;
+let buildingOrder = [];
+let selectedType = null;
+let saving = false;
+let saveMsg = '';
+let mediaFiles = [];
+let currentPage = 'buildings';
+let uiIcons = {};
+let uiIconsSaving = false;
+let uiIconsSaveMsg = '';
+let researchTree = {};
+let researchSaving = false;
+let researchSaveMsg = '';
+let researchFilter = 'all';
+let heroConfig = {};
+let heroSaving = false;
+let heroSaveMsg = '';
+
+let tonPrices = null;
+let tonPricesSaving = false;
+let tonPricesMsg = '';
+
+let dashStats = null;
+let playerList = [];
+let playerTotal = 0;
+let playerSearch = '';
+let playerSort = 'createdAt';
+let playerSortDir = 'desc';
+let playerOffset = 0;
+let playerDetailData = null;
+let playerDetailId = null;
+
+const RESOURCE_KEYS = ['gold','food','wood','ore'];
+const RESOURCE_ICONS = {gold:'🪙',food:'🍖',wood:'🪵',ore:'⛏️'};
+
+function $(sel, parent) { return (parent||document).querySelector(sel); }
+function h(tag, attrs, ...children) {
+  const el = document.createElement(tag);
+  if (attrs) for (const [k,v] of Object.entries(attrs)) {
+    if (k === 'style' && typeof v === 'object') Object.assign(el.style, v);
+    else if (k.startsWith('on')) el.addEventListener(k.slice(2).toLowerCase(), v);
+    else if (k === 'className') el.className = v;
+    else if (k === 'disabled') { if(v) el.setAttribute('disabled',''); }
+    else if (k === 'value') el.value = v;
+    else if (k === 'src' || k === 'alt' || k === 'type' || k === 'accept' || k === 'multiple' || k === 'placeholder' || k === 'step' || k === 'draggable') el.setAttribute(k, v);
+    else el.setAttribute(k, v);
+  }
+  for (const c of children) {
+    if (c == null) continue;
+    if (typeof c === 'string' || typeof c === 'number') el.appendChild(document.createTextNode(c));
+    else if (Array.isArray(c)) c.forEach(cc => cc && el.appendChild(cc));
+    else el.appendChild(c);
+  }
+  return el;
+}
+
+function isImgUrl(v) { return v && (v.startsWith('/uploads/') || v.startsWith('http')); }
+
+function getUsedUrls() {
+  const used = new Map();
+  function add(url, where) {
+    if (!isImgUrl(url)) return;
+    if (!used.has(url)) used.set(url, []);
+    used.get(url).push(where);
+  }
+  if (config) {
+    for (const [type, cfg] of Object.entries(config)) {
+      const levels = cfg?.levels;
+      if (levels) for (const [lv, lc] of Object.entries(levels)) {
+        add(lc.icon, (lc.iconLabel || type) + ' ур.' + lv);
+      }
+    }
+  }
+  if (uiIcons) {
+    for (const [k, v] of Object.entries(uiIcons)) {
+      add(v, 'UI: ' + k);
+    }
+  }
+  if (researchTree) {
+    for (const branch of Object.values(researchTree)) {
+      if (Array.isArray(branch)) branch.forEach(t => { add(t.icon, 'Иссл: ' + (t.name || t.id)); });
+    }
+  }
+  if (heroConfig) {
+    for (const [id, hero] of Object.entries(heroConfig)) {
+      add(hero.icon, 'Герой: ' + (hero.name || id));
+    }
+  }
+  return used;
+}
+
+function renderIcon(icon, size) {
+  size = size || 48;
+  if (isImgUrl(icon)) {
+    return h('img', {src: icon, alt:'icon', style:{width:size+'px',height:size+'px',objectFit:'contain',borderRadius:'4px'}});
+  }
+  return h('span', {style:{fontSize:(size*0.6)+'px'}}, icon || '❓');
+}
+
+async function apiCall(path, opts={}) {
+  const headers = {'Content-Type':'application/json'};
+  if (token) headers['Authorization'] = 'Bearer '+token;
+  const res = await fetch(API+path, {headers, ...opts});
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error||'Error '+res.status);
+  return data;
+}
+
+async function uploadFile(file) {
+  const fd = new FormData();
+  fd.append('file', file);
+  const res = await fetch(API+'/upload', {
+    method:'POST',
+    headers: token ? {'Authorization':'Bearer '+token} : {},
+    body: fd,
+  });
+  const data = await res.json();
+  if (!res.ok) throw new Error(data.error||'Upload error');
+  if (data.duplicate) {
+    alert('Дубликат! Такой файл уже загружен: ' + data.filename);
+  }
+  return data;
+}
+
+async function loadMedia() {
+  try {
+    const data = await apiCall('/uploads');
+    mediaFiles = data.files || [];
+  } catch { mediaFiles = []; }
+}
+
+async function deleteMedia(filename) {
+  await apiCall('/uploads/'+filename, {method:'DELETE'});
+  await loadMedia();
+  render();
+}
+
+function fmtTime(sec) {
+  if (sec>=86400) return (sec/86400).toFixed(1)+'д';
+  if (sec>=3600) return (sec/3600).toFixed(1)+'ч';
+  if (sec>=60) return Math.round(sec/60)+'м';
+  return sec+'с';
+}
+
+function fmtSize(bytes) {
+  if (bytes > 1024*1024) return (bytes/1024/1024).toFixed(1)+' MB';
+  if (bytes > 1024) return (bytes/1024).toFixed(0)+' KB';
+  return bytes+' B';
+}
+
+// ---- Render ----
+
+function render() {
+  const root = $('#root');
+  root.innerHTML = '';
+  if (!token) { root.appendChild(renderLogin()); return; }
+  if (!config) { root.appendChild(h('div',{className:'app'},h('p',null,'Загрузка...'))); loadConfig(); return; }
+  root.appendChild(renderApp());
+}
+
+function renderLogin() {
+  let passVal = '';
+  let errEl = h('p',{className:'error'});
+  const form = h('form',{onSubmit: async(e)=>{
+    e.preventDefault();
+    errEl.textContent = '';
+    try {
+      const data = await fetch(API+'/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({password:passVal})}).then(r=>r.json().then(d=>r.ok?d:Promise.reject(new Error(d.error))));
+      token = data.token;
+      sessionStorage.setItem('admin_token', token);
+      render();
+    } catch(err) { errEl.textContent = err.message; }
+  }},
+    h('input',{type:'password',placeholder:'Пароль',onInput:(e)=>{passVal=e.target.value;}}),
+    h('button',{className:'btn',type:'submit'},'Войти')
+  );
+  return h('div',{className:'login'}, h('h1',null,'Crownville Admin'), form, errEl);
+}
+
+async function loadConfig() {
+  try {
+    const data = await apiCall('/config');
+    config = data.upgradeConfig;
+    buildingConfig = data.buildingConfig;
+    buildingOrder = data.buildingOrder;
+    uiIcons = data.uiIcons || {};
+    researchTree = data.researchTree || {};
+    heroConfig = data.heroConfig || {};
+    if (!selectedType && buildingOrder.length) selectedType = buildingOrder[0];
+    await loadMedia();
+    render();
+  } catch(e) {
+    token=''; sessionStorage.removeItem('admin_token'); render();
+  }
+}
+
+let buildingsExpanded = false;
+
+function renderApp() {
+  const isBuildingPage = currentPage === 'buildings';
+  const isUpgradesPage = currentPage === 'upgrades_overview';
+  const showBuildingSave = isBuildingPage || isUpgradesPage;
+
+  const header = h('div',{className:'header'},
+    h('h1',null,'Crownville Admin'),
+    h('div',{className:'actions'},
+      showBuildingSave ? h('button',{className:'btn btn-save',disabled:saving,onClick:handleSave}, saving?'Сохранение...':'💾 Сохранить') : null,
+      (currentPage === 'icons') ? h('button',{className:'btn btn-save',disabled:uiIconsSaving,onClick:handleSaveUiIcons}, uiIconsSaving?'Сохранение...':'💾 Сохранить иконки') : null,
+      (currentPage === 'research') ? h('button',{className:'btn btn-save',disabled:researchSaving,onClick:handleSaveResearch}, researchSaving?'Сохранение...':'💾 Сохранить исследования') : null,
+      (currentPage === 'heroes') ? h('button',{className:'btn btn-save',disabled:heroSaving,onClick:handleSaveHeroes}, heroSaving?'Сохранение...':'💾 Сохранить героев') : null,
+      saveMsg ? h('span',{className:'save-msg'},saveMsg) : null,
+      uiIconsSaveMsg ? h('span',{className:'save-msg'},uiIconsSaveMsg) : null,
+      researchSaveMsg ? h('span',{className:'save-msg'},researchSaveMsg) : null,
+      heroSaveMsg ? h('span',{className:'save-msg'},heroSaveMsg) : null
+    )
+  );
+
+  const buildingsActive = isBuildingPage || isUpgradesPage;
+  const buildingsToggle = h('button',{
+    className:'nav-group-toggle'+(buildingsActive?' active':''),
+    onClick:()=>{ buildingsExpanded=!buildingsExpanded; render(); }
+  }, '🏘️ Здания ', h('span',{style:{fontSize:'10px'}}, buildingsExpanded ? '▲' : '▼'));
+
+  const buildingSubItems = [];
+  if (buildingsExpanded || buildingsActive) {
+    buildingSubItems.push(
+      h('button',{className:isUpgradesPage?'active':'',onClick:()=>{currentPage='upgrades_overview';render();}}, '📋 Все апгрейды')
+    );
+    buildingOrder.forEach(type => {
+      const bc = buildingConfig[type];
+      const isActive = isBuildingPage && selectedType===type;
+      buildingSubItems.push(
+        h('button',{className:isActive?'active':'',onClick:()=>{currentPage='buildings';selectedType=type;buildingsExpanded=true;render();}},
+          isImgUrl(bc.icon) ? '' : bc.icon, ' '+bc.name
+        )
+      );
+    });
+  }
+
+  const nav = h('div',{className:'nav'},
+    h('button',{className:'media-tab'+(currentPage==='dashboard'?' active':''),style:{background:currentPage==='dashboard'?'rgba(90,173,74,0.2)':'',borderColor:currentPage==='dashboard'?'var(--green)':'',color:currentPage==='dashboard'?'var(--green)':'',fontWeight:600},onClick:()=>{currentPage='dashboard';loadDashboard().then(render);}}, '📊 Статистика'),
+    h('button',{className:'media-tab'+(currentPage==='players'?' active':''),style:{background:currentPage==='players'?'rgba(90,173,74,0.2)':'',borderColor:currentPage==='players'?'var(--green)':'',color:currentPage==='players'?'var(--green)':'',fontWeight:600},onClick:()=>{currentPage='players';loadPlayers().then(render);}}, '👥 Игроки'),
+    buildingsToggle,
+    h('button',{className:'media-tab'+(currentPage==='research'?' active':''),onClick:()=>{currentPage='research';render();}}, '🔬 Исследования'),
+    h('button',{className:'media-tab'+(currentPage==='heroes'?' active':''),onClick:()=>{currentPage='heroes';render();}}, '🦸 Герои'),
+    h('button',{className:'media-tab'+(currentPage==='icons'?' active':''),onClick:()=>{currentPage='icons';loadMedia().then(render);}}, '🎨 Иконки'),
+    h('button',{className:'media-tab'+(currentPage==='media'?' active':''),onClick:()=>{currentPage='media';loadMedia().then(render);}}, '🖼 Медиа'),
+    h('button',{className:'media-tab'+(currentPage==='withdrawals'?' active':''),onClick:()=>{currentPage='withdrawals';loadWithdrawals().then(render);}}, '💸 Выводы'),
+    h('button',{className:'media-tab'+(currentPage==='splitter'?' active':''),onClick:()=>{currentPage='splitter';loadSplitData().then(render);}}, '💰 Распределение'),
+    h('button',{className:'media-tab'+(currentPage==='ton_prices'?' active':''),style:{background:currentPage==='ton_prices'?'rgba(240,192,64,0.2)':'',borderColor:currentPage==='ton_prices'?'var(--gold)':'',color:currentPage==='ton_prices'?'var(--gold)':''},onClick:()=>{currentPage='ton_prices';loadTonPrices().then(render);}}, '💎 TON Цены'),
+    h('button',{className:'media-tab'+(currentPage==='mm'?' active':''),style:{background:currentPage==='mm'?'rgba(204,85,85,0.2)':'',borderColor:currentPage==='mm'?'var(--red)':'',color:currentPage==='mm'?'var(--red)':'',fontWeight:600},onClick:()=>{currentPage='mm';loadMMData().then(render);}}, '🤖 Market Maker'),
+    h('button',{className:'media-tab'+(currentPage==='relikt_sales'?' active':''),style:{background:currentPage==='relikt_sales'?'rgba(240,192,64,0.2)':'',borderColor:currentPage==='relikt_sales'?'var(--gold)':'',color:currentPage==='relikt_sales'?'var(--gold)':'',fontWeight:600},onClick:()=>{currentPage='relikt_sales';loadReliktSales().then(render);}}, '🗡️ Продажа Relikt')
+  );
+
+  const subNav = buildingSubItems.length ? h('div',{className:'nav nav-sub'}, ...buildingSubItems) : null;
+
+  const content = currentPage === 'dashboard' ? renderDashboard() : currentPage === 'players' ? renderPlayersPage() : currentPage === 'player_detail' ? renderPlayerDetail() : currentPage === 'media' ? renderMedia() : currentPage === 'icons' ? renderIconsPage() : currentPage === 'research' ? renderResearchPage() : currentPage === 'heroes' ? renderHeroesPage() : currentPage === 'upgrades_overview' ? renderUpgradesOverview() : currentPage === 'withdrawals' ? renderWithdrawalsPage() : currentPage === 'splitter' ? renderSplitterPage() : currentPage === 'ton_prices' ? renderTonPricesPage() : currentPage === 'mm' ? renderMMPage() : currentPage === 'relikt_sales' ? renderReliktSalesPage() : renderContent();
+  return h('div',{className:'app'}, header, nav, subNav, content);
+}
+
+async function handleSave() {
+  saving=true; saveMsg=''; render();
+  try {
+    await apiCall('/config',{method:'POST',body:JSON.stringify(config)});
+    if (Object.keys(buildingOverrides).length) {
+      const data = await apiCall('/building-overrides', {method:'POST', body:JSON.stringify(buildingOverrides)});
+      if (data.buildingConfig) buildingConfig = data.buildingConfig;
+    }
+    saveMsg='Сохранено!'; saving=false; render();
+    setTimeout(()=>{saveMsg='';render();},3000);
+  } catch(e) { saveMsg='Ошибка: '+e.message; saving=false; render(); }
+}
+
+async function handleSaveUiIcons() {
+  uiIconsSaving=true; uiIconsSaveMsg=''; render();
+  try {
+    const data = await apiCall('/ui-icons',{method:'POST',body:JSON.stringify(uiIcons)});
+    uiIcons = data.uiIcons || uiIcons;
+    uiIconsSaveMsg='Иконки сохранены!'; uiIconsSaving=false; render();
+    setTimeout(()=>{uiIconsSaveMsg='';render();},3000);
+  } catch(e) { uiIconsSaveMsg='Ошибка: '+e.message; uiIconsSaving=false; render(); }
+}
+
+// ---- Media Library ----
+
+function renderMedia() {
+  const title = h('h2',{className:'section-title'}, '🖼 Медиа-библиотека');
+
+  const uploadZone = h('div',{className:'media-upload-zone'},
+    h('div',{style:{fontSize:'32px',marginBottom:'8px'}},'📁'),
+    h('div',{style:{fontSize:'14px',color:'var(--text)',marginBottom:'4px'}},'Перетащите файлы сюда или нажмите для загрузки'),
+    h('div',{className:'media-hints'},
+      h('span',{className:'media-hint-tag'},'PNG с прозрачным фоном'),
+      h('span',{className:'media-hint-tag'},'256×256 px для иконок'),
+      h('span',{className:'media-hint-tag'},'до 512×512 для крупных'),
+      h('span',{className:'media-hint-tag'},'до 5 MB'),
+    ),
+    h('div',{style:{fontSize:'11px',color:'#555',marginTop:'8px'}},'Форматы: PNG, JPG, WebP, GIF, SVG')
+  );
+  const fileInput = h('input',{type:'file',accept:'image/*',multiple:'true',style:{display:'none'}});
+
+  fileInput.addEventListener('change', async () => {
+    for (const file of fileInput.files) {
+      try { await uploadFile(file); } catch(e) { alert('Ошибка: '+e.message); }
+    }
+    await loadMedia();
+    render();
+  });
+
+  uploadZone.addEventListener('click', () => fileInput.click());
+  uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.classList.add('dragging'); });
+  uploadZone.addEventListener('dragleave', () => uploadZone.classList.remove('dragging'));
+  uploadZone.addEventListener('drop', async (e) => {
+    e.preventDefault();
+    uploadZone.classList.remove('dragging');
+    for (const file of e.dataTransfer.files) {
+      if (!file.type.startsWith('image/')) continue;
+      try { await uploadFile(file); } catch(err) { alert('Ошибка: '+err.message); }
+    }
+    await loadMedia();
+    render();
+  });
+
+  const usedUrls = getUsedUrls();
+  const grid = h('div',{className:'media-grid'},
+    mediaFiles.map(f => {
+      const usages = usedUrls.get(f.url);
+      const isUsed = !!usages;
+      const isDupe = usages && usages.length > 1;
+      const cls = 'media-card' + (isDupe ? ' media-card--dupe' : isUsed ? ' media-card--used' : ' media-card--unused');
+      const card = h('div',{className:cls},
+        h('img',{src:f.url,alt:f.filename}),
+        h('div',{className:'media-card-info'}, f.filename),
+        h('div',{className:'media-card-info'}, fmtSize(f.size)),
+        isUsed ? h('div',{className:'media-card-usage',title:usages.join('\n')}, usages.join(', ')) : null,
+        h('div',{className:'media-card-actions'},
+          h('button',{className:'btn-xs',style:{background:'var(--blue)',color:'#fff'},onClick:(e)=>{
+            e.stopPropagation();
+            navigator.clipboard.writeText(f.url);
+            e.target.textContent='✓';
+            setTimeout(()=>{e.target.textContent='URL';},1500);
+          }},'URL'),
+          h('button',{className:'btn-xs',style:{background:'var(--red)',color:'#fff'},onClick:(e)=>{
+            e.stopPropagation();
+            if(confirm('Удалить '+f.filename+'?')) deleteMedia(f.filename);
+          }},'✕')
+        )
+      );
+      const img = card.querySelector('img');
+      img.addEventListener('load', () => {
+        const dimEl = card.querySelectorAll('.media-card-info')[1];
+        if (dimEl) dimEl.textContent = img.naturalWidth+'×'+img.naturalHeight+' · '+fmtSize(f.size);
+      });
+      return card;
+    })
+  );
+
+  if (!mediaFiles.length) {
+    grid.appendChild(h('div',{style:{gridColumn:'1/-1',textAlign:'center',color:'var(--dim)',padding:'20px'}}, 'Нет загруженных файлов'));
+  }
+
+  return h('div',null, title, uploadZone, fileInput, grid);
+}
+
+// ---- Icon Picker Modal ----
+
+function openIconPicker(currentVal, onSelect) {
+  const overlay = h('div',{className:'modal-overlay'});
+  const modal = h('div',{className:'modal'});
+  let selected = currentVal || '';
+
+  function renderModal() {
+    modal.innerHTML = '';
+    modal.appendChild(h('h2',null,'Выберите иконку'));
+    modal.appendChild(h('p',{style:{color:'var(--dim)',fontSize:'12px',marginBottom:'12px'}},'Рекомендуется: PNG 256×256 с прозрачным фоном. Загрузить новые файлы можно во вкладке Медиа.'));
+
+    const emojiRow = h('div',{className:'field-row',style:{marginBottom:'16px'}},
+      h('span',{className:'label'},'Эмодзи:'),
+      h('input',{type:'text',value:isImgUrl(selected)?'':selected,className:'sm',placeholder:'🏠',onInput:(e)=>{
+        selected = e.target.value;
+        renderModal();
+      }})
+    );
+    modal.appendChild(emojiRow);
+
+    if (mediaFiles.length) {
+      modal.appendChild(h('p',{style:{color:'var(--dim)',fontSize:'13px',marginBottom:'8px'}},'Или выберите из медиа-библиотеки:'));
+      const pickerUsed = getUsedUrls();
+      const grid = h('div',{className:'modal-grid'},
+        mediaFiles.map(f => {
+          const usages = pickerUsed.get(f.url);
+          const fUsed = !!usages;
+          const fDupe = usages && usages.length > 1;
+          const img = h('img',{src:f.url,alt:f.filename,className:'thumb'+(selected===f.url?' active':'')+(fDupe?' dupe':fUsed?' used':''),title:usages?usages.join(', '):''});
+          const wrap = h('div',{className:'thumb-wrap'}, img);
+          if (fDupe) wrap.appendChild(h('span',{className:'thumb-badge thumb-badge--dupe'},'⚠ x'+usages.length));
+          else if (fUsed) wrap.appendChild(h('span',{className:'thumb-badge'},usages[0]));
+          wrap.addEventListener('click',()=>{ selected=f.url; renderModal(); });
+          return wrap;
+        })
+      );
+      modal.appendChild(grid);
+    } else {
+      modal.appendChild(h('p',{style:{color:'var(--dim)',fontSize:'13px'}},'Нет загруженных изображений. Загрузите файлы во вкладке Медиа.'));
+    }
+
+    const preview = h('div',{style:{display:'flex',alignItems:'center',gap:'12px',margin:'12px 0'}},
+      h('span',{className:'label'},'Превью:'),
+      h('div',{className:'icon-preview'}, renderIcon(selected, 48)),
+      selected ? h('span',{className:'url-display'}, selected) : null
+    );
+    modal.appendChild(preview);
+
+    const footer = h('div',{className:'modal-footer'},
+      h('button',{className:'btn',style:{background:'var(--dim)'},onClick:()=>overlay.remove()},'Отмена'),
+      h('button',{className:'btn btn-save',onClick:()=>{ onSelect(selected); overlay.remove(); render(); }},'Выбрать')
+    );
+    modal.appendChild(footer);
+  }
+
+  renderModal();
+  overlay.appendChild(modal);
+  overlay.addEventListener('click',(e)=>{ if(e.target===overlay) overlay.remove(); });
+  document.body.appendChild(overlay);
+}
+
+// ---- Building config content ----
+
+let buildingOverrides = {};
+let overridesSaving = false;
+let overridesSaveMsg = '';
+
+async function handleSaveBuildingOverrides() {
+  overridesSaving = true; overridesSaveMsg = ''; render();
+  try {
+    const data = await apiCall('/building-overrides', {method:'POST', body:JSON.stringify(buildingOverrides)});
+    buildingConfig = data.buildingConfig || buildingConfig;
+    overridesSaveMsg = 'HP/DEF сохранены!'; overridesSaving = false; render();
+    setTimeout(()=>{overridesSaveMsg='';render();},3000);
+  } catch(e) { overridesSaveMsg = 'Ошибка: '+e.message; overridesSaving = false; render(); }
+}
+
+function renderContent() {
+  const bc = buildingConfig[selectedType];
+  const tc = config[selectedType];
+  const title = h('h2',{className:'section-title'},
+    h('span',{style:{marginRight:'8px'}}, renderIcon(bc?.icon, 28)),
+    ' '+(bc?.name||selectedType)+' — Апгрейды'
+  );
+
+  const hpDefSection = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'10px'}},'❤️ Здоровье и Защита'),
+    h('div',{className:'level-grid'},
+      h('div',{className:'field-row'},
+        h('span',{className:'label'},'Base HP:'),
+        h('input',{type:'number',className:'sm',value:String(bc?.baseHP||0),onInput:(e)=>{
+          const v = parseInt(e.target.value)||0;
+          if(!buildingOverrides[selectedType]) buildingOverrides[selectedType]={};
+          buildingOverrides[selectedType].baseHP = v;
+          buildingConfig[selectedType].baseHP = v;
+        }}),
+        h('span',{className:'hint'},'HP ур.1 (масштаб: baseHP × level)')
+      ),
+      h('div',{className:'field-row'},
+        h('span',{className:'label'},'Base DEF:'),
+        h('input',{type:'number',className:'sm',value:String(bc?.baseDEF||0),onInput:(e)=>{
+          const v = parseInt(e.target.value)||0;
+          if(!buildingOverrides[selectedType]) buildingOverrides[selectedType]={};
+          buildingOverrides[selectedType].baseDEF = v;
+          buildingConfig[selectedType].baseDEF = v;
+        }}),
+        h('span',{className:'hint'},'DEF ур.1 (масштаб: baseDEF × level)')
+      ),
+      h('button',{className:'btn btn-save btn-xs',disabled:overridesSaving,onClick:handleSaveBuildingOverrides},
+        overridesSaving ? 'Сохранение...' : '💾 Сохранить HP/DEF'
+      ),
+      overridesSaveMsg ? h('span',{className:'save-msg',style:{fontSize:'12px'}},overridesSaveMsg) : null
+    )
+  );
+
+  if (!tc) {
+    return h('div',null, title, hpDefSection,
+      h('div',{className:'empty'},
+        h('p',null,'Нет конфигурации апгрейдов для этого типа.'),
+        h('button',{className:'btn',onClick:()=>{
+          config[selectedType] = {maxLevel:2, levels:{2:makeEmptyLevel()}};
+          render();
+        }},'Добавить апгрейды')
+      )
+    );
+  }
+
+  const maxLevelRow = h('div',{className:'field-row'},
+    h('span',{className:'label'},'Макс. уровень:'),
+    h('input',{type:'number',className:'sm',value:String(tc.maxLevel||1),onInput:(e)=>{
+      tc.maxLevel = parseInt(e.target.value)||1;
+    }})
+  );
+
+  const levels = Object.keys(tc.levels||{}).sort((a,b)=>Number(a)-Number(b)).map(ls => {
+    const lv = Number(ls);
+    return renderLevel(lv, tc.levels[lv]);
+  });
+
+  const addBtn = h('button',{className:'btn btn-add',onClick:()=>{
+    const existing = Object.keys(tc.levels||{}).map(Number);
+    const next = existing.length?Math.max(...existing)+1:2;
+    tc.maxLevel = Math.max(tc.maxLevel||1, next);
+    tc.levels[next] = makeEmptyLevel();
+    render();
+  }},'+ Добавить уровень');
+
+  return h('div',null, title, hpDefSection, maxLevelRow, ...levels, addBtn);
+}
+
+function makeEmptyLevel() {
+  return {resourceCostDays:{gold:1,food:1,wood:0,ore:0},tonCost:0,upgradeTimeSec:300,productionMultiplier:2,dependencies:[],icon:'🏠',iconLabel:''};
+}
+
+function renderLevel(level, lc) {
+  const iconPicker = h('div',{className:'icon-picker'},
+    h('span',{className:'label'},'Иконка:'),
+    h('div',{className:'icon-preview'}, renderIcon(lc.icon, 48)),
+    h('button',{className:'btn btn-xs',onClick:()=>openIconPicker(lc.icon, (v)=>{lc.icon=v;})},'Изменить'),
+    lc.icon ? h('span',{className:'url-display'}, lc.icon) : null
+  );
+
+  const div = h('div',{className:'level'},
+    h('div',{className:'level-header'},
+      h('h3',null,
+        h('span',{style:{marginRight:'6px'}}, renderIcon(lc.icon, 22)),
+        ' Уровень '+level
+      ),
+      h('button',{className:'btn btn-danger btn-xs',onClick:()=>{
+        delete config[selectedType].levels[level];
+        render();
+      }},'Удалить')
+    ),
+    h('div',{className:'level-grid'},
+      iconPicker,
+      mkField('Подпись:', 'text', lc.iconLabel||'', '', v=>{lc.iconLabel=v;}),
+      mkField('Множитель:', 'number', String(lc.productionMultiplier||1), 'sm', v=>{lc.productionMultiplier=parseFloat(v)||1;}, '0.5'),
+      mkField('TON:', 'number', String(lc.tonCost||0), 'sm', v=>{lc.tonCost=parseFloat(v)||0;}, '0.5'),
+      mkFieldWithHint('Время (сек):', 'number', String(lc.upgradeTimeSec||0), 'sm', v=>{lc.upgradeTimeSec=parseInt(v)||0; render();}, fmtTime(lc.upgradeTimeSec||0)),
+      renderResCosts(lc),
+      renderDeps(lc)
+    )
+  );
+  return div;
+}
+
+function mkField(label, type, val, cls, onChange, step) {
+  const inp = h('input',{type, value:val, className:cls||'', onInput:(e)=>onChange(e.target.value)});
+  if (step) inp.setAttribute('step',step);
+  return h('div',{className:'field-row'}, h('span',{className:'label'},label), inp);
+}
+
+function mkFieldWithHint(label, type, val, cls, onChange, hint) {
+  const inp = h('input',{type, value:val, className:cls||'', onInput:(e)=>{onChange(e.target.value);}});
+  return h('div',{className:'field-row'}, h('span',{className:'label'},label), inp, h('span',{className:'hint'},hint));
+}
+
+function renderResCosts(lc) {
+  const fields = RESOURCE_KEYS.map(r => {
+    return h('div',{className:'res-field'},
+      h('span',null,RESOURCE_ICONS[r]),
+      h('input',{type:'number',className:'sm',value:String(lc.resourceCostDays?.[r]||0),step:'0.5',onInput:(e)=>{
+        if(!lc.resourceCostDays) lc.resourceCostDays={gold:0,food:0,wood:0,ore:0};
+        lc.resourceCostDays[r]=parseFloat(e.target.value)||0;
+      }}),
+      h('span',{className:'hint'},'дн.')
+    );
+  });
+  return h('div',{className:'field-group'},
+    h('span',{className:'label'},'Стоимость (дни базового дохода):'),
+    h('div',{className:'res-grid'}, fields)
+  );
+}
+
+function renderDeps(lc) {
+  if(!lc.dependencies) lc.dependencies=[];
+  const rows = lc.dependencies.map((dep,idx) => {
+    const sel = h('select',{value:dep.type,onInput:(e)=>{dep.type=e.target.value;}});
+    buildingOrder.forEach(t=>{
+      const bc=buildingConfig[t];
+      const opt=h('option',{value:t},(isImgUrl(bc?.icon)?'':bc?.icon||'')+' '+(bc?.name||t));
+      if(t===dep.type) opt.selected=true;
+      sel.appendChild(opt);
+    });
+    return h('div',{className:'dep-row'},
+      sel,
+      h('span',null,'ур.'),
+      h('input',{type:'number',className:'xs',value:String(dep.minLevel),onInput:(e)=>{dep.minLevel=parseInt(e.target.value)||1;}}),
+      h('button',{className:'btn btn-danger btn-xs',onClick:()=>{lc.dependencies.splice(idx,1);render();}},'✕')
+    );
+  });
+  return h('div',{className:'field-group'},
+    h('span',{className:'label'},'Зависимости:'),
+    ...rows,
+    h('button',{className:'btn btn-xs',onClick:()=>{lc.dependencies.push({type:'sawmill',minLevel:1});render();}},'+ Зависимость')
+  );
+}
+
+// ---- Icons Page ----
+
+const STYLE_PROMPT = 'hand-painted digital art, semi-realistic style, thick smooth shapes, vibrant colors, slight cel shading, minimal details, clean smooth shape, bold outlines, transparent background, isolated object, floating with no base, clean edges for cutout --ar 1:1 --style raw --s 250 --no ground, grass, shadows, floor, dirt, rocks, stones, base, platform, soil, land, people, characters, text, letters';
+
+const S = STYLE_PROMPT;
+
+const ICON_CATEGORIES = [
+  {
+    title: '💰 Ресурсы',
+    description: 'Иконки ресурсов — верхняя панель, стоимость зданий, рынок, склад. Размер 128×128.',
+    icons: [
+      { id: 'res_gold', name: 'Золото', current: '🪙', size: '128×128',
+        prompt: 'single golden coin with royal crown emblem, shiny metallic surface, treasure, ' + S },
+      { id: 'res_food', name: 'Еда', current: '🍖', size: '128×128',
+        prompt: 'roasted meat leg on bone with visible brown crust top, pink meat inside and white bone, juicy medieval feast food, ' + S },
+      { id: 'res_ore', name: 'Руда', current: '⛏️', size: '128×128',
+        prompt: 'chunk of raw iron ore with metallic blue-silver veins and crystal inclusions, rough rock, mining resource, ' + S },
+      { id: 'res_wood', name: 'Дерево', current: '🪵', size: '128×128',
+        prompt: 'single cut wooden log with bark and small branch stumps, fresh lumber, ' + S },
+    ]
+  },
+  {
+    title: '💎 Валюта и статы',
+    description: 'TON — хедер и стоимость апгрейдов. Население/рабочие — хедер и панели зданий. Размер 128×128.',
+    icons: [
+      { id: 'currency_ton', name: 'TON (кристалл)', current: '💎', size: '128×128',
+        prompt: 'brilliant glowing blue diamond crystal gem, magical blue energy aura, premium currency, ' + S },
+      { id: 'stat_population', name: 'Население', current: '👤', size: '128×128',
+        prompt: 'friendly medieval villager portrait, peasant with simple cap, warm expression, head and shoulders, ' + S },
+      { id: 'stat_worker', name: 'Рабочий', current: '👷', size: '128×128',
+        prompt: 'medieval worker portrait with leather apron and hammer, strong builder, head and shoulders, ' + S },
+    ]
+  },
+  {
+    title: '📂 Нижнее меню',
+    description: 'Иконки нижней навигации. Если не назначена — берётся иконка здания 1-го уровня. Размер 128×128.',
+    icons: [
+      { id: 'nav_townhall', name: 'Ратуша', current: '🏛️', size: '128×128',
+        prompt: 'golden royal crown on red velvet cushion, symbol of authority, medieval governance, ' + S },
+      { id: 'nav_hut', name: 'Дома', current: '🏠', size: '128×128',
+        prompt: 'cozy small medieval cottage with chimney smoke, warm lit windows, village house symbol, ' + S },
+      { id: 'nav_market', name: 'Рынок', current: '🏪', size: '128×128',
+        prompt: 'golden balance scales with coins on one side, medieval trade symbol, merchant icon, ' + S },
+      { id: 'nav_resources', name: 'Ресурсы (группа)', current: '⚒️', size: '128×128',
+        prompt: 'open wooden crate overflowing with resources, visible wheat sheaf, wooden log and ore chunk inside, ' + S },
+      { id: 'nav_barracks', name: 'Бараки (группа)', current: '⚔️', size: '128×128',
+        prompt: 'two crossed medieval steel swords with ornate leather-wrapped handles, warfare symbol, ' + S },
+      { id: 'nav_upgrades', name: 'Улучшения (группа)', current: '🔧', size: '128×128',
+        prompt: 'glowing magical anvil with sparks and enchantment runes, upgrade crafting symbol, ' + S },
+      { id: 'nav_hero', name: 'Дом героев', current: '🦸', size: '128×128',
+        prompt: 'medieval hero helmet with red plume and golden visor, legendary warrior face guard, champion symbol, ' + S },
+      { id: 'nav_warehouse', name: 'Хранилище', current: '📦', size: '128×128',
+        prompt: 'sturdy wooden treasure chest with iron bands, lock and padlock, secure storage symbol, ' + S },
+    ]
+  },
+  {
+    title: '📂 Подменю',
+    description: 'Иконки вкладок в подменю Ресурсы, Бараки и Улучшения. Размер 128×128.',
+    icons: [
+      { id: 'nav_mill', name: 'Мельница', current: '🌾', size: '128×128',
+        prompt: 'bundle of golden wheat sheaves tied with rope, grain harvest, food production symbol, ' + S },
+      { id: 'nav_sawmill', name: 'Лесопилка', current: '🪵', size: '128×128',
+        prompt: 'medieval woodcutter axe embedded in a tree stump, lumber symbol, ' + S },
+      { id: 'nav_mine', name: 'Шахта', current: '⛏️', size: '128×128',
+        prompt: 'medieval iron pickaxe with wooden handle, simple mining tool, clean shape, ' + S },
+      { id: 'nav_infantry', name: 'Пехота', current: '🗡️', size: '128×128',
+        prompt: 'medieval steel longsword with cross guard and leather grip, infantry weapon, ' + S },
+      { id: 'nav_archers', name: 'Лучники', current: '🏹', size: '128×128',
+        prompt: 'medieval wooden longbow with arrow nocked and ready, archery weapon, ' + S },
+      { id: 'nav_cavalry', name: 'Всадники', current: '🐴', size: '128×128',
+        prompt: 'armored medieval warhorse head with metal barding and plume, cavalry symbol, ' + S },
+      { id: 'nav_catapults', name: 'Катапульты', current: '🪨', size: '128×128',
+        prompt: 'large rough stone boulder with cracks, catapult ammunition, siege weapon projectile, ' + S },
+      { id: 'nav_forge', name: 'Кузница', current: '🔨', size: '128×128',
+        prompt: 'heavy iron anvil with hammer resting on top, hot orange sparks, blacksmith symbol, ' + S },
+      { id: 'nav_lab', name: 'Лаборатория', current: '🔬', size: '128×128',
+        prompt: 'glowing magical potion flask with purple bubbling liquid and arcane smoke, alchemy symbol, ' + S },
+    ]
+  },
+  {
+    title: '🛡️ UI элементы',
+    description: 'Игровые иконки интерфейса. Размер 128×128.',
+    icons: [
+      { id: 'ui_shield', name: 'Защита (склад)', current: '🛡️', size: '128×128',
+        prompt: 'ornate medieval metal shield with golden trim and royal crest, defensive protection symbol, ' + S },
+      { id: 'ui_boost', name: 'Буст (молния)', current: '⚡', size: '128×128',
+        prompt: 'golden lightning bolt with electric energy sparks, speed boost power symbol, ' + S },
+      { id: 'ui_clock', name: 'Таймер', current: '⏱', size: '128×128',
+        prompt: 'ornate medieval hourglass with golden frame and flowing sand, time symbol, ' + S },
+      { id: 'ui_upgrade', name: 'Улучшение', current: '⬆️', size: '128×128',
+        prompt: 'golden arrow pointing up with magical green sparkle trail, upgrade enhancement symbol, ' + S },
+    ]
+  },
+];
+
+function renderIconsPage() {
+  const intro = h('div',{className:'icons-intro'},
+    h('h3',null,'🎨 Иконки меню и интерфейса'),
+    h('p',null,'Здесь только иконки, которые используются в меню, панелях и хедере. Иконки зданий по уровням меняются в разделе каждого здания.'),
+    h('ol',null,
+      h('li',null,'Сгенерируй иконку в Midjourney, скачай PNG'),
+      h('li',null,'Убери фон на ', h('a',{href:'https://www.remove.bg/',style:{color:'var(--blue)'},target:'_blank'},'remove.bg')),
+      h('li',null,'Загрузи во вкладку ', h('b',null,'Медиа')),
+      h('li',null,'Нажми «Назначить» → выбери файл → «Сохранить иконки» вверху'),
+    ),
+    h('div',{style:{marginTop:'10px',padding:'10px',background:'rgba(99,102,241,0.1)',borderRadius:'8px',fontSize:'12px'}},
+      h('b',null,'Промпт для Midjourney (единый стиль):'),
+      h('div',{className:'icon-card__prompt',style:{marginTop:'6px',cursor:'pointer'},onClick:()=>{
+        navigator.clipboard.writeText('[описание объекта], ' + STYLE_PROMPT);
+      }},
+        '[описание объекта], ' + STYLE_PROMPT
+      ),
+      h('p',{style:{marginTop:'4px',color:'#888'}},'Замени [описание объекта] на нужное, например: "single golden coin with crown emblem"')
+    )
+  );
+
+  const categories = ICON_CATEGORIES.map(cat => {
+    const cards = cat.icons.map(icon => renderIconCard(icon));
+    return h('div',{className:'icon-category'},
+      h('h3',null,cat.title),
+      h('p',{style:{fontSize:'12px',color:'#888',marginBottom:'12px'}},cat.description),
+      ...cards
+    );
+  });
+
+  return h('div',null,
+    h('h2',{className:'section-title'},'🎨 Все иконки игры'),
+    intro,
+    ...categories
+  );
+}
+
+function renderIconCard(icon) {
+  const customVal = uiIcons[icon.id];
+  const hasCustom = customVal && customVal !== icon.current;
+
+  const previewContent = hasCustom ? renderIcon(customVal, 56) : renderIcon(icon.current, 56);
+
+  const promptEl = icon.prompt ? h('div',{className:'icon-card__prompt',onClick:(e) => {
+    navigator.clipboard.writeText(icon.prompt);
+    const toast = e.currentTarget.nextSibling;
+    if (toast) { toast.textContent = '✓ Скопировано!'; setTimeout(()=>{toast.textContent='';},2000); }
+  }}, icon.prompt) : null;
+
+  const toastEl = icon.prompt ? h('span',{className:'copied-toast',style:{fontSize:'11px',color:'var(--green)',marginLeft:'6px'}}) : null;
+
+  const assignBtn = h('button',{className:'btn btn-xs btn-upload',onClick:()=>{
+    openIconPicker(customVal || icon.current, (v) => {
+      uiIcons[icon.id] = v;
+      render();
+    });
+  }}, hasCustom ? '✏️ Изменить' : '🖼 Назначить');
+
+  const resetBtn = hasCustom ? h('button',{className:'btn btn-xs btn-danger',onClick:()=>{
+    uiIcons[icon.id] = icon.current;
+    render();
+  }}, '↩ Сброс') : null;
+
+  return h('div',{className:'icon-card'},
+    h('div',{className:'icon-card__preview'}, previewContent),
+    h('div',{className:'icon-card__body'},
+      h('div',{className:'icon-card__title'}, icon.name + '  (' + icon.size + ')'),
+      hasCustom
+        ? h('div',{style:{fontSize:'11px',color:'var(--green)',marginBottom:'4px'}},'✓ Кастомная иконка назначена')
+        : h('div',{style:{fontSize:'11px',color:'var(--dim)',marginBottom:'4px'}},'По умолчанию: ' + icon.current),
+      promptEl,
+      toastEl,
+      h('div',{style:{fontSize:'11px',color:'var(--dim)',marginTop:'4px'}},'ID: ' + icon.id + (icon.prompt ? ' · Клик по промпту = копировать' : ''))
+    ),
+    h('div',{className:'icon-card__actions'}, assignBtn, resetBtn)
+  );
+}
+
+// ---- Upgrades Overview Page ----
+
+let upgradesFilter = 'all';
+
+function renderUpgradesOverview() {
+  const title = h('h2',{className:'section-title'}, '📋 Обзор всех апгрейдов зданий');
+  const desc = h('p',{style:{color:'var(--dim)',fontSize:'12px',marginBottom:'12px'}}, 'Сводная таблица стоимости улучшений. Все поля редактируемые — не забудьте нажать «Сохранить».');
+
+  const filterBtns = h('div',{className:'nav',style:{marginBottom:'12px'}},
+    h('button',{className:upgradesFilter==='all'?'active':'',onClick:()=>{upgradesFilter='all';render();}},'Все'),
+    ...buildingOrder.map(type => {
+      const bc = buildingConfig[type];
+      const tc = config[type];
+      if (!tc || !tc.levels || !Object.keys(tc.levels).length) return null;
+      return h('button',{className:upgradesFilter===type?'active':'',onClick:()=>{upgradesFilter=type;render();}},
+        isImgUrl(bc.icon)?'':bc.icon, ' '+(bc?.name||type)
+      );
+    }).filter(Boolean)
+  );
+
+  const typesToShow = upgradesFilter === 'all' ? buildingOrder : [upgradesFilter];
+
+  const sections = typesToShow.map(type => {
+    const bc = buildingConfig[type];
+    const tc = config[type];
+    if (!tc || !tc.levels || !Object.keys(tc.levels).length) return null;
+
+    const levels = Object.keys(tc.levels).sort((a,b)=>Number(a)-Number(b));
+
+    const thead = h('thead',null,
+      h('tr',null,
+        h('th',{style:thStyle},'Ур.'),
+        h('th',{style:thStyle},'Иконка'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'🪙 Золото'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'🍖 Еда'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'🪵 Дерево'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'⛏️ Руда'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'💎 TON'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'⏱ Время'),
+        h('th',{style:thStyle},'⏱'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'Множ.'),
+        h('th',{style:thStyle},'Завис.'),
+      )
+    );
+
+    const tbody = h('tbody',null,
+      ...levels.map(ls => {
+        const lv = Number(ls);
+        const lc = tc.levels[lv];
+        if(!lc.resourceCostDays) lc.resourceCostDays={gold:0,food:0,wood:0,ore:0};
+        const rc = lc.resourceCostDays;
+
+        const depsText = (lc.dependencies||[]).map(d => {
+          const dbc = buildingConfig[d.type];
+          return (dbc?.name||d.type)+' ур.'+d.minLevel;
+        }).join(', ') || '—';
+
+        return h('tr',null,
+          h('td',{style:{...tdStyle,color:'var(--gold)',fontWeight:'600'}}, ''+lv),
+          h('td',{style:tdStyle},
+            h('div',{style:{width:'28px',height:'28px',display:'flex',alignItems:'center',justifyContent:'center',cursor:'pointer'},onClick:()=>{
+              openIconPicker(lc.icon, (v)=>{lc.icon=v;render();});
+            }}, renderIcon(lc.icon, 24))
+          ),
+          h('td',{style:{...tdStyle,textAlign:'right'}}, h('input',{type:'number',className:'xs',value:String(rc.gold||0),step:'0.5',onInput:(e)=>{rc.gold=parseFloat(e.target.value)||0;}})),
+          h('td',{style:{...tdStyle,textAlign:'right'}}, h('input',{type:'number',className:'xs',value:String(rc.food||0),step:'0.5',onInput:(e)=>{rc.food=parseFloat(e.target.value)||0;}})),
+          h('td',{style:{...tdStyle,textAlign:'right'}}, h('input',{type:'number',className:'xs',value:String(rc.wood||0),step:'0.5',onInput:(e)=>{rc.wood=parseFloat(e.target.value)||0;}})),
+          h('td',{style:{...tdStyle,textAlign:'right'}}, h('input',{type:'number',className:'xs',value:String(rc.ore||0),step:'0.5',onInput:(e)=>{rc.ore=parseFloat(e.target.value)||0;}})),
+          h('td',{style:{...tdStyle,textAlign:'right'}}, h('input',{type:'number',className:'xs',value:String(lc.tonCost||0),step:'0.5',onInput:(e)=>{lc.tonCost=parseFloat(e.target.value)||0;}})),
+          h('td',{style:{...tdStyle,textAlign:'right'}}, h('input',{type:'number',className:'sm',value:String(lc.upgradeTimeSec||0),onInput:(e)=>{lc.upgradeTimeSec=parseInt(e.target.value)||0;render();}})),
+          h('td',{style:{...tdStyle,fontSize:'10px',color:'var(--dim)'}}, fmtTime(lc.upgradeTimeSec||0)),
+          h('td',{style:{...tdStyle,textAlign:'right'}}, h('input',{type:'number',className:'xs',value:String(lc.productionMultiplier||1),step:'0.5',onInput:(e)=>{lc.productionMultiplier=parseFloat(e.target.value)||1;}})),
+          h('td',{style:{...tdStyle,fontSize:'10px',color:'var(--dim)'}}, depsText),
+        );
+      })
+    );
+
+    const maxLvlInput = h('div',{style:{display:'inline-flex',alignItems:'center',gap:'4px',marginLeft:'12px'}},
+      h('span',{style:{fontSize:'11px',color:'var(--dim)'}},'макс:'),
+      h('input',{type:'number',className:'xs',value:String(tc.maxLevel||1),onInput:(e)=>{tc.maxLevel=parseInt(e.target.value)||1;}}),
+      h('span',{style:{fontSize:'11px',color:'var(--dim)',marginLeft:'8px'}},'HP:'),
+      h('input',{type:'number',className:'xs',value:String(bc?.baseHP||0),onInput:(e)=>{
+        const v=parseInt(e.target.value)||0;
+        if(!buildingOverrides[type]) buildingOverrides[type]={};
+        buildingOverrides[type].baseHP=v; buildingConfig[type].baseHP=v;
+      }}),
+      h('span',{style:{fontSize:'11px',color:'var(--dim)',marginLeft:'4px'}},'DEF:'),
+      h('input',{type:'number',className:'xs',value:String(bc?.baseDEF||0),onInput:(e)=>{
+        const v=parseInt(e.target.value)||0;
+        if(!buildingOverrides[type]) buildingOverrides[type]={};
+        buildingOverrides[type].baseDEF=v; buildingConfig[type].baseDEF=v;
+      }})
+    );
+
+    const addBtn = h('button',{className:'btn btn-xs',style:{marginLeft:'8px',fontSize:'11px'},onClick:()=>{
+      const existing = Object.keys(tc.levels||{}).map(Number);
+      const next = existing.length?Math.max(...existing)+1:2;
+      tc.maxLevel = Math.max(tc.maxLevel||1, next);
+      tc.levels[next] = makeEmptyLevel();
+      render();
+    }},'+ Уровень');
+
+    return h('div',{style:{marginBottom:'24px'}},
+      h('div',{style:{display:'flex',alignItems:'center',gap:'8px',marginBottom:'8px',flexWrap:'wrap'}},
+        h('h3',{style:{color:'var(--gold)',fontSize:'15px',display:'flex',alignItems:'center',gap:'6px',margin:0}},
+          renderIcon(bc?.icon, 22),
+          ' ' + (bc?.name || type)
+        ),
+        maxLvlInput,
+        addBtn
+      ),
+      h('div',{style:{overflowX:'auto'}},
+        h('table',{style:{borderCollapse:'collapse',width:'100%',fontSize:'12px'}}, thead, tbody)
+      )
+    );
+  }).filter(Boolean);
+
+  if (!sections.length) {
+    return h('div',null, title, filterBtns, h('div',{className:'empty'}, h('p',null,'Нет настроенных апгрейдов.')));
+  }
+
+  return h('div',null, title, desc, filterBtns, ...sections);
+}
+
+const thStyle = {padding:'4px 8px',borderBottom:'2px solid var(--border)',color:'var(--dim)',textAlign:'left',fontSize:'11px',whiteSpace:'nowrap'};
+const tdStyle = {padding:'4px 8px',borderBottom:'1px solid var(--border)',fontSize:'12px',whiteSpace:'nowrap'};
+
+// ---- Research Page ----
+
+async function handleSaveResearch() {
+  researchSaving=true; researchSaveMsg=''; render();
+  try {
+    const overrides = {};
+    for (const [id, tech] of Object.entries(researchTree)) {
+      overrides[id] = { costs: tech.costs, effect: tech.effect, icon: tech.icon || '' };
+    }
+    const data = await apiCall('/research-overrides', {method:'POST', body:JSON.stringify(overrides)});
+    if (data.researchTree) researchTree = data.researchTree;
+    researchSaveMsg='Исследования сохранены!'; researchSaving=false; render();
+    setTimeout(()=>{researchSaveMsg='';render();},3000);
+  } catch(e) { researchSaveMsg='Ошибка: '+e.message; researchSaving=false; render(); }
+}
+
+const BRANCH_LABELS = {
+  general:'Общее', food:'Еда', wood:'Дерево', ore:'Руда',
+  trade:'Торговля', construction:'Строительство', science:'Наука', population:'Население',
+  infantry:'Пехота', archers:'Лучники', cavalry:'Всадники', catapults:'Катапульты',
+  fortifications:'Укрепления', tactics:'Тактика',
+};
+
+function renderResearchPage() {
+  const techs = Object.values(researchTree);
+  const labTechs = techs.filter(t => t.building === 'laboratory');
+  const forgeTechs = techs.filter(t => t.building === 'forge');
+
+  const filterBtns = h('div',{className:'nav',style:{marginBottom:'12px'}},
+    h('button',{className:researchFilter==='all'?'active':'',onClick:()=>{researchFilter='all';render();}},'Все ('+techs.length+')'),
+    h('button',{className:researchFilter==='laboratory'?'active':'',onClick:()=>{researchFilter='laboratory';render();}},'🔬 Лаборатория ('+labTechs.length+')'),
+    h('button',{className:researchFilter==='forge'?'active':'',onClick:()=>{researchFilter='forge';render();}},'🔨 Кузница ('+forgeTechs.length+')')
+  );
+
+  const filtered = researchFilter === 'all' ? techs : researchFilter === 'laboratory' ? labTechs : forgeTechs;
+
+  const branches = [...new Set(filtered.map(t => t.branch))];
+  const sections = branches.map(br => {
+    const brTechs = filtered.filter(t => t.branch === br);
+    return h('div',{style:{marginBottom:'20px'}},
+      h('h3',{style:{color:'var(--gold)',fontSize:'15px',marginBottom:'8px',borderBottom:'1px solid var(--border)',paddingBottom:'4px'}},
+        (BRANCH_LABELS[br] || br)
+      ),
+      ...brTechs.map(t => renderResearchTech(t))
+    );
+  });
+
+  return h('div',null,
+    h('h2',{className:'section-title'},'🔬 Дерево исследований'),
+    h('p',{style:{color:'var(--dim)',fontSize:'12px',marginBottom:'12px'}},'Редактирование стоимости, времени и эффектов исследований. Каждое исследование имеет 10 уровней.'),
+    filterBtns,
+    ...sections
+  );
+}
+
+function renderResearchTech(tech) {
+  const reqText = tech.requires.length
+    ? tech.requires.map(r => (researchTree[r.id]?.name||r.id)+' ур.'+r.minLevel).join(', ')
+    : 'нет';
+
+  const effectRow = h('div',{className:'field-row'},
+    h('span',{className:'label'},'Эффект:'),
+    h('span',{style:{fontSize:'12px',color:'#aaa'}}, tech.effect.type),
+    h('span',{style:{fontSize:'11px',color:'var(--dim)',marginLeft:'6px'}},
+      '[' + tech.effect.values.join(', ') + ']'
+    )
+  );
+
+  const effectEdit = h('div',{className:'field-row',style:{flexWrap:'wrap',gap:'4px'}},
+    h('span',{className:'label',style:{minWidth:'100px'}},'Значения:'),
+    ...tech.effect.values.map((v, i) => {
+      return h('input',{type:'number',className:'xs',value:String(v),onInput:(e)=>{
+        tech.effect.values[i] = parseFloat(e.target.value)||0;
+      }});
+    })
+  );
+
+  const costsTable = h('div',{style:{fontSize:'11px',overflowX:'auto',marginTop:'6px'}},
+    h('table',{style:{borderCollapse:'collapse',width:'100%'}},
+      h('thead',null,
+        h('tr',null,
+          h('th',{style:{padding:'3px 6px',borderBottom:'1px solid var(--border)',color:'var(--dim)',textAlign:'left'}},'Ур.'),
+          h('th',{style:{padding:'3px 6px',borderBottom:'1px solid var(--border)',color:'var(--dim)',textAlign:'right'}},'🍖 Еда'),
+          h('th',{style:{padding:'3px 6px',borderBottom:'1px solid var(--border)',color:'var(--dim)',textAlign:'right'}},'🪵 Дерево'),
+          h('th',{style:{padding:'3px 6px',borderBottom:'1px solid var(--border)',color:'var(--dim)',textAlign:'right'}},'⛏️ Руда'),
+          h('th',{style:{padding:'3px 6px',borderBottom:'1px solid var(--border)',color:'var(--dim)',textAlign:'right'}},'💎 TON'),
+          h('th',{style:{padding:'3px 6px',borderBottom:'1px solid var(--border)',color:'var(--dim)',textAlign:'right'}},'⏱ Время'),
+        )
+      ),
+      h('tbody',null,
+        ...tech.costs.map((c, i) => {
+          return h('tr',null,
+            h('td',{style:{padding:'2px 6px',color:'var(--gold)'}},''+( i+1)),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'xs',value:String(c.food||0),onInput:(e)=>{c.food=parseInt(e.target.value)||0;}})),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'xs',value:String(c.wood||0),onInput:(e)=>{c.wood=parseInt(e.target.value)||0;}})),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'xs',value:String(c.ore||0),onInput:(e)=>{c.ore=parseInt(e.target.value)||0;}})),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'xs',value:String(c.ton||0),onInput:(e)=>{c.ton=parseInt(e.target.value)||0;}})),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'sm',value:String(c.time||0),onInput:(e)=>{c.time=parseInt(e.target.value)||0;}}), h('span',{className:'hint',style:{marginLeft:'3px'}},fmtTime(c.time||0))),
+          );
+        })
+      )
+    )
+  );
+
+  const techIcon = tech.icon || '';
+  const iconPreview = h('div',{className:'icon-preview',style:{width:'40px',height:'40px',marginRight:'8px',flexShrink:'0'}},
+    techIcon ? renderIcon(techIcon, 36) : h('span',{style:{fontSize:'20px',color:'var(--dim)'}},'📋')
+  );
+  const iconBtn = h('button',{className:'btn btn-xs btn-upload',onClick:()=>{
+    openIconPicker(techIcon, (v)=>{ tech.icon = v; render(); });
+  }}, techIcon ? '✏️ Иконка' : '🖼 Иконка');
+
+  return h('div',{className:'level',style:{marginBottom:'10px'}},
+    h('div',{className:'level-header'},
+      h('div',{style:{display:'flex',alignItems:'center',gap:'6px'}},
+        iconPreview,
+        h('h3',{style:{fontSize:'14px'}}, tech.name)
+      ),
+      h('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},
+        iconBtn,
+        h('span',{style:{fontSize:'11px',color:'var(--dim)'}},
+          (tech.building==='laboratory'?'🔬 Лаб':'🔨 Кузн') + ' ур.' + tech.requiredBuildingLevel + ' · Макс ур.' + tech.maxLevel
+        )
+      )
+    ),
+    h('p',{style:{fontSize:'11px',color:'#aaa',marginBottom:'6px'}}, tech.description),
+    h('div',{style:{fontSize:'11px',color:'var(--dim)',marginBottom:'6px'}}, '📋 Требуется: ' + reqText),
+    effectRow,
+    effectEdit,
+    costsTable
+  );
+}
+
+// ---- Heroes Page ----
+
+const HERO_EFFECT_LABELS = {
+  food_production_pct:'Производство еды %', food_per_worker_pct:'Еда за рабочего %',
+  wood_production_pct:'Производство дерева %', wood_per_worker_pct:'Дерево за рабочего %',
+  ore_production_pct:'Производство руды %', ore_per_worker_pct:'Руда за рабочего %',
+  gold_production_pct:'Производство золота %', market_commission_reduce:'Снижение комиссии %',
+  all_production_pct:'Все ресурсы %', construction_speed_pct:'Скорость стройки %',
+  infantry_atk_pct:'ATK пехоты %', infantry_def_pct:'DEF пехоты %',
+  archers_atk_pct:'ATK лучников %', archers_def_pct:'DEF лучников %',
+  cavalry_atk_pct:'ATK всадников %', cavalry_def_pct:'DEF всадников %',
+  catapults_atk_pct:'ATK катапульт %', catapults_def_pct:'DEF катапульт %',
+  all_troops_atk_pct:'ATK всех войск %', all_troops_def_pct:'DEF всех войск %',
+  building_hp_pct:'HP зданий %', building_def_pct:'DEF зданий %',
+};
+
+const HERO_TYPE_LABELS = {resource:'Ресурсный', combat:'Боевой'};
+
+async function handleSaveHeroes() {
+  heroSaving=true; heroSaveMsg=''; render();
+  try {
+    const overrides = {};
+    for (const [id, hero] of Object.entries(heroConfig)) {
+      overrides[id] = { costs: hero.costs, effects: hero.effects, icon: hero.icon || '' };
+    }
+    const data = await apiCall('/hero-overrides', {method:'POST', body:JSON.stringify(overrides)});
+    if (data.heroConfig) heroConfig = data.heroConfig;
+    heroSaveMsg='Герои сохранены!'; heroSaving=false; render();
+    setTimeout(()=>{heroSaveMsg='';render();},3000);
+  } catch(e) { heroSaveMsg='Ошибка: '+e.message; heroSaving=false; render(); }
+}
+
+function renderHeroesPage() {
+  const heroes = Object.values(heroConfig);
+  const title = h('h2',{className:'section-title'},'🦸 Управление героями');
+  const desc = h('p',{style:{color:'var(--dim)',fontSize:'12px',marginBottom:'16px'}},
+    'Редактирование стоимости прокачки, эффектов и иконок героев. 8 героев, каждый до 10 уровней. Не забудьте нажать «Сохранить героев».'
+  );
+
+  const sections = heroes.map(hero => renderHeroCard(hero));
+
+  return h('div',null, title, desc, ...sections);
+}
+
+function renderHeroCard(hero) {
+  const heroIcon = hero.icon || '';
+  const hasImg = isImgUrl(heroIcon);
+
+  const photoArea = h('div',{style:{
+    width:'120px', height:'120px', borderRadius:'14px', border:'2px dashed '+(hasImg?'var(--gold)':'#444'),
+    background: hasImg ? '#0a0a18' : 'var(--bg2)',
+    display:'flex', alignItems:'center', justifyContent:'center', flexShrink:'0',
+    overflow:'hidden', cursor:'pointer', position:'relative', transition:'border-color .2s'
+  }});
+
+  if (hasImg) {
+    photoArea.appendChild(h('img',{src:heroIcon,alt:hero.name,style:{width:'100%',height:'100%',objectFit:'contain'}}));
+  } else {
+    photoArea.appendChild(h('div',{style:{textAlign:'center',color:'var(--dim)'}},
+      h('div',{style:{fontSize:'36px',marginBottom:'4px'}},'🦸'),
+      h('div',{style:{fontSize:'10px'}},'Нажмите для загрузки')
+    ));
+  }
+
+  const fileInput = h('input',{type:'file',accept:'image/*',style:{display:'none'}});
+  fileInput.addEventListener('change', async () => {
+    if (!fileInput.files.length) return;
+    try {
+      const data = await uploadFile(fileInput.files[0]);
+      hero.icon = data.url;
+      await loadMedia();
+      render();
+    } catch(e) { alert('Ошибка загрузки: '+e.message); }
+  });
+
+  photoArea.addEventListener('click', () => fileInput.click());
+
+  const uploadBtn = h('button',{className:'btn btn-xs btn-upload',onClick:()=>fileInput.click()},
+    hasImg ? '📷 Заменить фото' : '📷 Загрузить фото'
+  );
+  const pickBtn = h('button',{className:'btn btn-xs',onClick:()=>{
+    openIconPicker(heroIcon, (v)=>{ hero.icon = v; render(); });
+  }}, '🖼 Из медиа');
+  const removeBtn = hasImg ? h('button',{className:'btn btn-xs btn-danger',onClick:()=>{
+    hero.icon = ''; render();
+  }}, '✕') : null;
+
+  const effectsSection = hero.effects.map((eff, ei) => {
+    return h('div',{style:{marginBottom:'8px'}},
+      h('div',{className:'field-row'},
+        h('span',{className:'label',style:{minWidth:'160px'}}, HERO_EFFECT_LABELS[eff.type] || eff.type)
+      ),
+      h('div',{className:'field-row',style:{flexWrap:'wrap',gap:'3px'}},
+        h('span',{style:{fontSize:'10px',color:'var(--dim)',width:'30px'}},'Ур:'),
+        ...eff.values.map((v, i) => {
+          return h('input',{type:'number',className:'xs',value:String(v),onInput:(e)=>{
+            eff.values[i] = parseFloat(e.target.value)||0;
+          }});
+        })
+      )
+    );
+  });
+
+  const cTh = {padding:'3px 6px',borderBottom:'1px solid var(--border)',color:'var(--dim)'};
+  const costsTable = h('div',{style:{fontSize:'11px',overflowX:'auto',marginTop:'8px'}},
+    h('table',{style:{borderCollapse:'collapse',width:'100%'}},
+      h('thead',null,
+        h('tr',null,
+          h('th',{style:{...cTh,textAlign:'left'}},'Ур.'),
+          h('th',{style:{...cTh,textAlign:'right'}},'🍖 Еда'),
+          h('th',{style:{...cTh,textAlign:'right'}},'🪵 Дерево'),
+          h('th',{style:{...cTh,textAlign:'right'}},'⛏️ Руда'),
+          h('th',{style:{...cTh,textAlign:'right'}},'💎 TON'),
+          h('th',{style:{...cTh,textAlign:'right'}},'⏱ Время'),
+        )
+      ),
+      h('tbody',null,
+        ...(hero.costs||[]).map((c, i) => {
+          return h('tr',null,
+            h('td',{style:{padding:'2px 6px',color:'var(--gold)'}},''+(i+1)),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'sm',value:String(c.food||0),onInput:(e)=>{c.food=parseInt(e.target.value)||0;}})),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'sm',value:String(c.wood||0),onInput:(e)=>{c.wood=parseInt(e.target.value)||0;}})),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'sm',value:String(c.ore||0),onInput:(e)=>{c.ore=parseInt(e.target.value)||0;}})),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'xs',value:String(c.ton||0),onInput:(e)=>{c.ton=parseInt(e.target.value)||0;}})),
+            h('td',{style:{padding:'2px 2px',textAlign:'right'}},h('input',{type:'number',className:'sm',value:String(c.time||0),onInput:(e)=>{c.time=parseInt(e.target.value)||0;}}), h('span',{className:'hint',style:{marginLeft:'3px'}},fmtTime(c.time||0))),
+          );
+        })
+      )
+    )
+  );
+
+  return h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('div',{style:{display:'flex',gap:'16px',marginBottom:'12px'}},
+      h('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',gap:'6px'}},
+        photoArea,
+        fileInput,
+        h('div',{style:{display:'flex',gap:'4px',flexWrap:'wrap',justifyContent:'center'}}, uploadBtn, pickBtn, removeBtn)
+      ),
+      h('div',{style:{flex:1,minWidth:0}},
+        h('h3',{style:{fontSize:'17px',margin:'0 0 4px',color:'var(--text)'}}, hero.name),
+        h('div',{style:{fontSize:'12px',color:'var(--dim)',marginBottom:'6px'}},
+          (HERO_TYPE_LABELS[hero.type]||hero.type) + ' герой · Дом героев ур.' + hero.requiredBuildingLevel + ' · Макс ур.' + hero.maxLevel
+        ),
+        h('p',{style:{fontSize:'12px',color:'#aaa',margin:'0 0 10px',lineHeight:'1.5'}}, hero.description),
+        h('div',{style:{display:'flex',gap:'8px',flexWrap:'wrap',fontSize:'11px'}},
+          ...hero.effects.map(eff => h('span',{style:{background:'rgba(240,192,64,0.1)',border:'1px solid rgba(240,192,64,0.3)',borderRadius:'6px',padding:'3px 8px',color:'var(--gold)'}},
+            (HERO_EFFECT_LABELS[eff.type]||eff.type)
+          ))
+        )
+      )
+    ),
+    h('h4',{style:{fontSize:'13px',color:'var(--gold)',marginBottom:'6px'}},'Эффекты по уровням'),
+    ...effectsSection,
+    h('h4',{style:{fontSize:'13px',color:'var(--gold)',marginTop:'10px',marginBottom:'4px'}},'Стоимость прокачки'),
+    costsTable
+  );
+}
+
+// ---- Withdrawals Management ----
+
+// ── Продажа NFT Relikt: подтверждение сделок владельцем ──────────────────────
+let reliktSales = { listings: [], requests: [] };
+
+async function loadReliktSales() {
+  try {
+    const data = await apiCall('/relikt-sales');
+    reliktSales = { listings: data.listings || [], requests: data.requests || [] };
+  } catch(e) { console.error(e); }
+}
+
+async function approveReliktSaleReq(id) {
+  if (!confirm('Подтвердить сделку? Реликт НАВСЕГДА перейдёт покупателю.')) return;
+  try {
+    await apiCall('/relikt-sale/approve', { method:'POST', body:JSON.stringify({ id }) });
+    await loadReliktSales();
+    render();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+async function rejectReliktSaleReq(id) {
+  if (!confirm('Отклонить заявку на покупку?')) return;
+  try {
+    await apiCall('/relikt-sale/reject', { method:'POST', body:JSON.stringify({ id }) });
+    await loadReliktSales();
+    render();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+function reliktUser(name, uname, uid) {
+  return h('span',null, h('b',null, name || ('#'+String(uid||'').slice(-4))), uname ? ' (@'+uname+')' : '');
+}
+
+function renderReliktSaleCard(q) {
+  const date = q.createdAt ? new Date(q.createdAt * 1000).toLocaleString('ru-RU') : '';
+  const kindLabel = q.kind === 'shield' ? '🛡️ Щит' : '🗡️ Меч';
+  const statusMap = { pending:{t:'⏳ Ждёт подтверждения',c:'var(--gold)'}, approved:{t:'✅ Подтверждено',c:'var(--green)'}, rejected:{t:'❌ Отклонено',c:'var(--red)'}, cancelled:{t:'🚫 Отменено',c:'#888'} };
+  const st = statusMap[q.status] || { t:q.status, c:'#888' };
+  const isPending = q.status === 'pending';
+  return h('div',{style:{marginBottom:'12px',padding:'16px',background:isPending?'rgba(240,192,64,0.06)':'rgba(255,255,255,0.02)',borderRadius:'12px',border:isPending?'2px solid var(--gold)':'1px solid var(--border)'}},
+    h('div',{style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'10px',flexWrap:'wrap'}},
+      h('span',{style:{fontWeight:700,fontSize:'15px',color:'#eee'}}, kindLabel + ' NFT Relikt'),
+      h('span',{style:{fontSize:'11px',padding:'3px 8px',borderRadius:'6px',background:'rgba(255,255,255,0.06)',color:st.c,fontWeight:600}}, st.t),
+      h('span',{style:{marginLeft:'auto',fontSize:'11px',color:'var(--dim)'}}, date)
+    ),
+    h('div',{style:{display:'flex',flexDirection:'column',gap:'4px',fontSize:'13px',color:'#ccc',marginBottom:'10px'}},
+      h('div',null, 'Продавец: ', reliktUser(q.sellerName, q.sellerUsername, q.sellerId)),
+      h('div',null, 'Покупатель: ', reliktUser(q.buyerName, q.buyerUsername, q.buyerId)),
+      h('div',null, 'Цена: ', h('b',{style:{color:'var(--gold)'}}, (q.priceTon||0)+' TON')),
+      h('div',{style:{fontSize:'11px',color:'var(--dim)'}}, 'Реликт: '+q.slug)
+    ),
+    isPending ? h('div',{style:{display:'flex',gap:'8px'}},
+      h('button',{style:{flex:1,padding:'10px',borderRadius:'8px',border:'none',background:'var(--green)',color:'#fff',fontWeight:600,cursor:'pointer'},onClick:()=>approveReliktSaleReq(q.id)}, '✅ Подтвердить'),
+      h('button',{style:{flex:1,padding:'10px',borderRadius:'8px',border:'1px solid var(--red)',background:'transparent',color:'var(--red)',fontWeight:600,cursor:'pointer'},onClick:()=>rejectReliktSaleReq(q.id)}, '❌ Отклонить')
+    ) : null
+  );
+}
+
+function renderReliktSalesPage() {
+  const reqs = reliktSales.requests || [];
+  const pending = reqs.filter(q => q.status === 'pending');
+  const history = reqs.filter(q => q.status !== 'pending');
+  const listings = reliktSales.listings || [];
+  return h('div',{style:{maxWidth:'760px',margin:'0 auto'}},
+    h('h2',{style:{color:'var(--gold)',marginBottom:'6px'}}, '🗡️ Продажа NFT Relikt'),
+    h('p',{style:{color:'var(--dim)',fontSize:'13px',marginBottom:'18px'}}, 'Подтверждай сделки, о которых знаешь лично. Подтверждение переносит владение реликтом навсегда. TON в игре не движется — расчёт между игроками на Fragment.'),
+    h('h3',{style:{color:'#eee',margin:'12px 0 8px'}}, 'Заявки на подтверждение ('+pending.length+')'),
+    pending.length ? h('div',null, ...pending.map(renderReliktSaleCard)) : h('div',{style:{color:'var(--dim)',padding:'12px 0'}}, 'Нет новых заявок.'),
+    h('h3',{style:{color:'#eee',margin:'22px 0 8px'}}, 'Активные лоты на продаже ('+listings.length+')'),
+    listings.length ? h('div',null, ...listings.map(l => h('div',{style:{padding:'10px 14px',marginBottom:'8px',background:'rgba(255,255,255,0.02)',borderRadius:'8px',border:'1px solid var(--border)',fontSize:'13px',color:'#ccc'}},
+      (l.kind==='shield'?'🛡️ Щит':'🗡️ Меч')+' · ', reliktUser(l.sellerName, l.sellerUsername, l.sellerId), ' · '+(l.priceTon||0)+' TON · '+l.slug
+    ))) : h('div',{style:{color:'var(--dim)',padding:'12px 0'}}, 'Нет активных лотов.'),
+    history.length ? h('h3',{style:{color:'#eee',margin:'22px 0 8px'}}, 'История') : null,
+    history.length ? h('div',null, ...history.map(renderReliktSaleCard)) : null
+  );
+}
+
+let withdrawals = [];
+let walletInfo = {};
+let withdrawalSettings = {};
+let refWithdrawalSettings = {};
+let wSettingsSaving = false;
+let wSettingsMsg = '';
+let rSettingsSaving = false;
+let rSettingsMsg = '';
+let wSubTab = 'player';
+
+async function loadWithdrawals() {
+  try {
+    const [wData, wInfo, wSettings, rSettings] = await Promise.all([
+      apiCall('/withdrawals'),
+      apiCall('/wallet-info'),
+      apiCall('/withdrawal-settings'),
+      apiCall('/referral-withdrawal-settings'),
+    ]);
+    withdrawals = wData.withdrawals || [];
+    walletInfo = wInfo;
+    withdrawalSettings = wSettings.settings || {};
+    refWithdrawalSettings = rSettings.settings || {};
+  } catch(e) { console.error(e); }
+}
+
+async function saveWithdrawalSettings() {
+  wSettingsSaving = true; wSettingsMsg = ''; render();
+  try {
+    const data = await apiCall('/withdrawal-settings', { method:'POST', body:JSON.stringify(withdrawalSettings) });
+    withdrawalSettings = data.settings || withdrawalSettings;
+    wSettingsMsg = 'Настройки сохранены!'; wSettingsSaving = false; render();
+    setTimeout(() => { wSettingsMsg = ''; render(); }, 3000);
+  } catch(e) { wSettingsMsg = 'Ошибка: ' + e.message; wSettingsSaving = false; render(); }
+}
+
+async function saveRefWithdrawalSettings() {
+  rSettingsSaving = true; rSettingsMsg = ''; render();
+  try {
+    const data = await apiCall('/referral-withdrawal-settings', { method:'POST', body:JSON.stringify(refWithdrawalSettings) });
+    refWithdrawalSettings = data.settings || refWithdrawalSettings;
+    rSettingsMsg = 'Настройки сохранены!'; rSettingsSaving = false; render();
+    setTimeout(() => { rSettingsMsg = ''; render(); }, 3000);
+  } catch(e) { rSettingsMsg = 'Ошибка: ' + e.message; rSettingsSaving = false; render(); }
+}
+
+let selectedWithdrawals = new Set();
+let batchProcessing = false;
+
+async function approveWithdrawal(id) {
+  try {
+    await apiCall('/withdraw/approve', { method:'POST', body:JSON.stringify({ id }) });
+    selectedWithdrawals.delete(id);
+    await loadWithdrawals();
+    render();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+async function batchApprove() {
+  const ids = [...selectedWithdrawals];
+  if (!ids.length) return;
+  if (!confirm(`Одобрить ${ids.length} выводов? Транзакции будут обработаны последовательно (~12 сек между каждой).`)) return;
+  batchProcessing = true; render();
+  let ok = 0, fail = 0;
+  for (let i = 0; i < ids.length; i++) {
+    batchProgress = `${i+1}/${ids.length}`;
+    render();
+    try {
+      await apiCall('/withdraw/approve', { method:'POST', body:JSON.stringify({ id: ids[i] }) });
+      selectedWithdrawals.delete(ids[i]);
+      ok++;
+    } catch(e) { fail++; }
+  }
+  batchProgress = null;
+  batchProcessing = false;
+  await loadWithdrawals();
+  render();
+  alert(`Отправлено в очередь: ${ok}` + (fail ? `, ${fail} ошибок` : '') + '\nТранзакции выполняются последовательно на сервере.');
+}
+let batchProgress = null;
+
+async function rejectWithdrawal(id) {
+  if (!confirm('Отклонить вывод? Средства вернутся игроку.')) return;
+  try {
+    await apiCall('/withdraw/reject', { method:'POST', body:JSON.stringify({ id }) });
+    await loadWithdrawals();
+    render();
+  } catch(e) { alert('Ошибка: ' + e.message); }
+}
+
+function getRisk(w) {
+  const pi = w.playerInfo;
+  if (!pi) return { level: 'unknown', text: '❓ Нет данных', color: '#888' };
+  const income = pi.totalIncome || 0;
+  const hasRealDeposit = pi.totalDeposited > 0 || (pi.packDeposited||0) > 0;
+  const hasActivity = pi.battlesTotal > 0 || (pi.buildingCount||0) > 4 || (pi.researchCount||0) > 0;
+  const onlyMarket = !hasRealDeposit && pi.referralTonEarned === 0 && (pi.marketEarnings||0) > 0;
+  
+  if (income <= 0 && !hasActivity && (pi.buildingCount||0) <= 4)
+    return { level: 'high', text: '🔴 Нет доходов, мин. активность', color: '#f66' };
+  if (onlyMarket && !hasActivity)
+    return { level: 'high', text: '🔴 Только маркет, нет геймплея', color: '#f66' };
+  if (income > 0 && w.amount > income * 3)
+    return { level: 'warn', text: '🟡 Вывод >> доходов (3x+)', color: '#fa0' };
+  if (income > 0 && w.amount > income * 1.5)
+    return { level: 'warn', text: '🟡 Вывод > доходов (1.5x+)', color: '#fa0' };
+  if (!hasRealDeposit && pi.referralTonEarned === 0 && (pi.ambassadorTotalPaid||0) === 0)
+    return { level: 'warn', text: '🟡 Нет реальных пополнений', color: '#fa0' };
+  return { level: 'ok', text: '✅ Норма', color: 'var(--green)' };
+}
+
+function renderWithdrawalCard(w, selectable) {
+  const date = new Date(w.createdAt * 1000).toLocaleString('ru-RU');
+  const pi = w.playerInfo;
+  const isChecked = selectedWithdrawals.has(w.id);
+  const isRef = w.withdrawType === 'referral';
+
+  const depositVsWithdraw = pi ? (pi.totalDeposited - pi.totalWithdrawn) : null;
+  const { level: riskLevel, text: riskText, color: riskColor } = getRisk(w);
+
+  const typeBg = isRef ? 'rgba(100,180,255,0.15)' : 'rgba(212,160,23,0.15)';
+  const typeColor = isRef ? '#6af' : 'var(--gold)';
+  const typeText = isRef ? '👥 Реферальный вывод' : '💰 Игровой вывод';
+
+  const shortAddr = w.toAddress ? w.toAddress.slice(0, 12) + '…' + w.toAddress.slice(-8) : '-';
+
+  const row = (label, value, color) => h('div',{style:{display:'flex',justifyContent:'space-between',padding:'3px 0'}},
+    h('span',{style:{color:'#888',fontSize:'12px'}}, label),
+    h('span',{style:{fontWeight:600,fontSize:'12px',color:color||'#ccc'}}, value)
+  );
+
+  return h('div',{style:{marginBottom:'12px',padding:'16px',background:isChecked?'rgba(212,160,23,0.06)':'rgba(255,255,255,0.02)',borderRadius:'12px',border:isChecked?'2px solid var(--gold)':'1px solid var(--border)',position:'relative',transition:'all 0.2s'}},
+    h('div',{style:{display:'flex',alignItems:'center',gap:'10px',marginBottom:'10px',flexWrap:'wrap'}},
+      selectable ? h('input',{type:'checkbox',checked:isChecked,style:{width:'20px',height:'20px',cursor:'pointer',flexShrink:0},onChange:()=>{
+        if (isChecked) selectedWithdrawals.delete(w.id); else selectedWithdrawals.add(w.id);
+        render();
+      }}) : null,
+      h('span',{style:{fontWeight:700,fontSize:'15px',color:'#eee'}}, (pi?.firstName ? pi.firstName + ' ' : '') + (w.username ? '@' + w.username : 'ID: ' + w.telegramId)),
+      h('span',{style:{fontSize:'11px',padding:'3px 8px',borderRadius:'6px',background:typeBg,color:typeColor,fontWeight:600}}, typeText),
+      pi && pi.ambassador ? h('span',{style:{fontSize:'11px',padding:'3px 8px',borderRadius:'6px',background:'rgba(212,160,23,0.2)',color:'var(--gold)',fontWeight:600}},'👑 Амбассадор') : null,
+      h('span',{style:{marginLeft:'auto',fontSize:'11px',color:'var(--dim)'}}, date)
+    ),
+
+    h('div',{style:{display:'flex',alignItems:'baseline',gap:'8px',marginBottom:'10px'}},
+      h('span',{style:{fontSize:'28px',fontWeight:800,color:'var(--gold)'}}, w.amount + ' TON'),
+      h('span',{style:{fontSize:'12px',color:'var(--dim)'}}, 'получит ' + w.sendAmount + ' TON · комиссия ' + w.gasFee + ' TON')
+    ),
+
+    h('div',{style:{fontSize:'12px',fontFamily:'monospace',color:'#999',marginBottom:'10px',wordBreak:'break-all'}},
+      '→ Кошелёк: ' + (w.toAddress || '-')
+    ),
+
+    h('div',{style:{padding:'2px 10px',borderRadius:'6px',fontSize:'12px',fontWeight:600,color:riskColor,background:riskLevel==='high'?'rgba(255,80,80,0.1)':riskLevel==='warn'?'rgba(255,170,0,0.1)':'rgba(80,200,80,0.1)',marginBottom:'10px',display:'inline-block'}}, riskText),
+
+    pi ? h('div',{style:{padding:'10px',background:'rgba(255,255,255,0.03)',borderRadius:'8px',marginBottom:'10px'}},
+      h('div',{style:{fontSize:'11px',color:'var(--dim)',marginBottom:'6px',fontWeight:600}},'📊 Финансовый профиль:'),
+      h('div',{style:{borderBottom:'1px solid rgba(255,255,255,0.05)',paddingBottom:'6px',marginBottom:'6px'}},
+        row('💵 Общий доход (все источники):', (pi.totalIncome||0).toFixed(2) + ' TON', 'var(--gold)')
+      ),
+      row('💳 Пополнения (депозиты):', pi.totalDeposited + ' TON (' + pi.depositCount + ' шт.)', pi.totalDeposited > 0 ? 'var(--green)' : '#666'),
+      (pi.packDeposited||0) > 0 ? row('📦 Покупки паков (TON):', pi.packDeposited + ' TON', 'var(--green)') : null,
+      row('🏪 Маркет (доход/расход):', (pi.marketEarnings||0) + ' / ' + (pi.marketSpend||0) + ' TON', (pi.marketEarnings||0) > 0 ? 'var(--green)' : '#666'),
+      row('👥 Реферальный доход:', pi.referralTonEarned + ' TON', pi.referralTonEarned > 0 ? '#6af' : '#666'),
+      pi.ambassador ? row('👑 Амбассадор (выплачено / к выплате):', (pi.ambassadorTotalPaid||0) + ' / ' + pi.ambassadorPendingPayout + ' TON', 'var(--gold)') : null,
+      h('div',{style:{borderTop:'1px solid rgba(255,255,255,0.05)',paddingTop:'6px',marginTop:'6px'}}),
+      row('📤 Уже выводил:', pi.totalWithdrawn + ' TON (' + pi.withdrawCount + ' раз)', pi.totalWithdrawn > 0 ? 'var(--red)' : '#666'),
+      row('💰 Остаток на балансе:', pi.currentTons + ' TON', 'var(--blue)')
+    ) : null,
+
+    pi ? h('div',{style:{padding:'10px',background:'rgba(255,255,255,0.03)',borderRadius:'8px',marginBottom:'10px'}},
+      h('div',{style:{fontSize:'11px',color:'var(--dim)',marginBottom:'6px',fontWeight:600}},'🎮 Игровой прогресс:'),
+      row('🏗️ Здания:', (pi.buildingCount||0) + ' шт.' + (pi.buildings?.length ? ' — ' + pi.buildings.join(', ') : ''), (pi.buildingCount||0) > 3 ? '#ccc' : '#666'),
+      row('🦸 Герои:', (pi.heroCount||0) + ' шт.' + (pi.heroes?.length ? ' — ' + pi.heroes.join(', ') : ''), (pi.heroCount||0) > 0 ? '#ccc' : '#666'),
+      row('🔬 Исследования:', (pi.researchCount||0) + ' шт.' + (pi.research?.length ? ' — ' + pi.research.join(', ') : ''), (pi.researchCount||0) > 0 ? '#ccc' : '#666'),
+      row('📦 Паки:', pi.packs?.length ? pi.packs.join(', ') : 'нет', pi.packs?.length > 0 ? '#ccc' : '#666'),
+      row('⚔️ Бои:', (pi.battlesTotal||0) + ' (побед: ' + (pi.wins||0) + ')', (pi.battlesTotal||0) > 0 ? '#ccc' : '#666'),
+      h('div',{style:{borderTop:'1px solid rgba(255,255,255,0.05)',paddingTop:'6px',marginTop:'6px'}}),
+      row('🪙 Gold:', String(pi.resources?.gold||0), '#FFD700'),
+      row('🍞 Food:', String(pi.resources?.food||0), '#8BC34A'),
+      row('🪵 Wood:', String(pi.resources?.wood||0), '#8D6E63'),
+      row('⛏️ Ore:', String(pi.resources?.ore||0), '#78909C'),
+      row('📊 Всего ресурсов:', String(pi.totalResources||0), '#ccc'),
+      h('div',{style:{borderTop:'1px solid rgba(255,255,255,0.05)',paddingTop:'6px',marginTop:'6px'}}),
+      row('📅 Регистрация:', pi.registeredAt ? new Date(pi.registeredAt * 1000).toLocaleDateString('ru-RU') : '—', '#888'),
+      row('🔗 Привёл:', pi.referredBy || '—', pi.referredBy ? '#6af' : '#666'),
+      row('👥 Своих рефералов:', String(pi.referralCount||0), (pi.referralCount||0) > 0 ? '#6af' : '#666')
+    ) : null,
+
+    h('div',{style:{display:'flex',gap:'10px',marginTop:'4px'}},
+      h('button',{style:{flex:1,padding:'10px',border:'none',borderRadius:'8px',cursor:'pointer',fontWeight:700,fontSize:'14px',background:'#2ecc40',color:'#fff'},onClick:() => approveWithdrawal(w.id)}, '✅ Одобрить и отправить'),
+      h('button',{style:{padding:'10px 16px',border:'none',borderRadius:'8px',cursor:'pointer',fontWeight:600,fontSize:'13px',background:'rgba(255,80,80,0.15)',color:'#f66'},onClick:() => rejectWithdrawal(w.id)}, '❌ Отклонить')
+    )
+  );
+}
+
+function renderHistoryRow(w) {
+  const createdDate = new Date(w.createdAt * 1000).toLocaleString('ru-RU');
+  const approvedDate = w.approvedAt ? new Date(w.approvedAt * 1000).toLocaleString('ru-RU') : null;
+  const statusColor = w.status === 'completed' ? 'var(--green)' : w.status === 'rejected' ? 'var(--red)' : 'var(--dim)';
+  const statusText = w.status === 'completed' ? (w.autoApproved ? '⚡ Авто' : '✅ Отправлено') : w.status === 'rejected' ? '❌ Отклонено' : w.status;
+  const pi = w.playerInfo;
+  const typeLabel = w.withdrawType === 'referral' ? '👥 Реферальный' : '💰 Игровой';
+  const shortAddr = (a) => a ? a.slice(0, 8) + '…' + a.slice(-6) : '-';
+  const explorerBase = 'https://tonviewer.com';
+
+  const txLinks = w.status === 'completed' ? h('div',{style:{display:'flex',gap:'8px',marginTop:'4px',flexWrap:'wrap'}},
+    w.fromAddress ? h('a',{href:explorerBase + '/' + w.fromAddress,target:'_blank',rel:'noopener',
+      style:{fontSize:'11px',color:'#6af',textDecoration:'none'}}, '📤 Кошелёк отправителя') : null,
+    w.toAddress ? h('a',{href:explorerBase + '/' + w.toAddress,target:'_blank',rel:'noopener',
+      style:{fontSize:'11px',color:'#6af',textDecoration:'none'}}, '📥 Кошелёк получателя') : null
+  ) : null;
+
+  return h('div',{style:{padding:'10px 12px',borderBottom:'1px solid var(--border)',fontSize:'13px'}},
+    h('div',{style:{display:'flex',alignItems:'center',gap:'10px',flexWrap:'wrap'}},
+      h('span',{style:{color:statusColor,fontWeight:600,minWidth:'110px'}}, statusText),
+      h('span',{style:{fontWeight:700,fontSize:'15px'}}, w.sendAmount + ' TON'),
+      h('span',{style:{fontSize:'11px',padding:'2px 6px',borderRadius:'4px',
+        background:w.withdrawType==='referral'?'rgba(100,170,255,0.15)':'rgba(212,160,23,0.15)',
+        color:w.withdrawType==='referral'?'#6af':'var(--gold)'}}, typeLabel),
+      h('span',{style:{color:'var(--dim)'}}, w.username ? '@' + w.username : '#' + w.telegramId),
+      h('span',{style:{marginLeft:'auto',color:'var(--dim)',fontSize:'11px'}}, createdDate)
+    ),
+    h('div',{style:{display:'flex',gap:'16px',marginTop:'4px',fontSize:'11px',color:'#888',flexWrap:'wrap'}},
+      h('span',null, 'Заявка: ' + w.amount + ' TON, газ: ' + (w.amount - w.sendAmount).toFixed(4) + ' TON'),
+      w.fromAddress ? h('span',null, 'Откуда: ' + shortAddr(w.fromAddress)) : null,
+      h('span',null, '→ ' + shortAddr(w.toAddress)),
+      approvedDate ? h('span',null, 'Одобрено: ' + approvedDate) : null,
+      pi ? h('span',null, 'Деп: ' + pi.totalDeposited + ', Выв: ' + pi.totalWithdrawn) : null
+    ),
+    txLinks
+  );
+}
+
+function renderWithdrawalsPage() {
+  const title = h('h2',{className:'section-title'},'💸 Управление выводами');
+
+  const pw = walletInfo.payoutWallet || {};
+  const rw = walletInfo.refPayoutWallet || {};
+  const shortA = (a) => a ? a.slice(0, 10) + '...' + a.slice(-6) : 'Не настроен';
+  const walletBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'💼 Кошельки'),
+    h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr 1fr',gap:'12px'}},
+      h('div',{style:{padding:'10px',background:'rgba(255,255,255,0.03)',borderRadius:'8px'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)',marginBottom:'4px'}},'🎮 Игровой (депозиты)'),
+        h('div',{style:{fontFamily:'monospace',fontSize:'11px',color:'#aaa',marginBottom:'4px'}}, shortA(walletInfo.address)),
+        h('div',{style:{fontWeight:700,color:'var(--blue)',fontSize:'16px'}}, (walletInfo.balance||0).toFixed(2) + ' TON')
+      ),
+      h('div',{style:{padding:'10px',background:'rgba(255,255,255,0.03)',borderRadius:'8px'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)',marginBottom:'4px'}},'💰 Выплаты (игровые)'),
+        h('div',{style:{fontFamily:'monospace',fontSize:'11px',color:'#aaa',marginBottom:'4px'}}, shortA(pw.address)),
+        h('div',{style:{fontWeight:700,color:'var(--green)',fontSize:'16px'}}, (pw.balance||0).toFixed(2) + ' TON')
+      ),
+      h('div',{style:{padding:'10px',background:'rgba(255,255,255,0.03)',borderRadius:'8px'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)',marginBottom:'4px'}},'👥 Выплаты (реферальные)'),
+        h('div',{style:{fontFamily:'monospace',fontSize:'11px',color:'#aaa',marginBottom:'4px'}}, shortA(rw.address)),
+        h('div',{style:{fontWeight:700,color:'#6af',fontSize:'16px'}}, (rw.balance||0).toFixed(2) + ' TON')
+      )
+    ),
+    h('div',{className:'field-row',style:{marginTop:'6px'}}, h('span',{className:'label'},'Сеть:'), h('span',null, walletInfo.network || 'testnet'))
+  );
+
+  const tabStyle = (active) => ({padding:'8px 16px',border:'none',borderRadius:'8px 8px 0 0',cursor:'pointer',fontWeight:600,fontSize:'13px',background:active?'rgba(212,160,23,0.2)':'transparent',color:active?'var(--gold)':'var(--dim)',borderBottom:active?'2px solid var(--gold)':'2px solid transparent'});
+
+  const subTabs = h('div',{style:{display:'flex',gap:'4px',marginBottom:'16px',borderBottom:'1px solid var(--border)',paddingBottom:'0'}},
+    h('button',{style:tabStyle(wSubTab==='player'),onClick:()=>{wSubTab='player';render();}},'💰 Игровые выплаты'),
+    h('button',{style:tabStyle(wSubTab==='referral'),onClick:()=>{wSubTab='referral';render();}},'👥 Реферальные выплаты')
+  );
+
+  const filterType = wSubTab === 'referral' ? 'referral' : 'player';
+  const allFiltered = withdrawals.filter(w => (w.withdrawType || 'player') === filterType);
+  const pending = allFiltered.filter(w => w.status === 'pending' || w.status === 'queued' || w.status === 'processing');
+  const completed = allFiltered.filter(w => w.status === 'completed' || w.status === 'rejected');
+
+  let settingsBlock;
+  if (wSubTab === 'player') {
+    const s = withdrawalSettings;
+    const mkField = (label, key, hint, step) => h('div',{className:'field-row'},
+      h('span',{className:'label',style:{minWidth:'180px'}}, label),
+      h('input',{type:'number',className:'sm',value:String(s[key]||0),step:step||'1',onInput:(e)=>{s[key]=parseFloat(e.target.value)||0;}}),
+      hint ? h('span',{className:'hint',style:{marginLeft:'6px'}}, hint) : null
+    );
+    settingsBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+      h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'12px'}},
+        h('h3',{style:{color:'var(--gold)',margin:0}},'⚙️ Настройки игровых выплат'),
+        h('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},
+          wSettingsMsg ? h('span',{className:'save-msg'},wSettingsMsg) : null,
+          h('button',{className:'btn btn-save btn-xs',disabled:wSettingsSaving,onClick:saveWithdrawalSettings}, wSettingsSaving ? 'Сохранение...' : '💾 Сохранить')
+        )
+      ),
+      h('div',{className:'field-row'},
+        h('span',{className:'label',style:{minWidth:'180px'}},'Выводы включены:'),
+        h('button',{className:'btn btn-xs',style:{background:s.enabled!==false?'var(--green)':'var(--red)'},onClick:()=>{s.enabled=!s.enabled;render();}}, s.enabled!==false?'✅ Включены':'❌ Выключены')
+      ),
+      h('div',{style:{padding:'8px 10px',background:'rgba(80,180,80,0.1)',borderRadius:'6px',fontSize:'12px',color:'#8d8',marginBottom:'8px'}},
+        '🔒 Все выводы проходят ручную модерацию. Авто-выплаты отключены.'
+      ),
+      mkField('Мин. вывод:', 'minWithdraw', 'TON', '0.1'),
+      mkField('Макс. вывод:', 'maxWithdraw', 'TON — макс. за 1 операцию', '1'),
+      mkField('Газ (комиссия):', 'gasFee', 'TON — вычитается из суммы', '0.01'),
+      mkField('Кулдаун:', 'cooldownSec', 'секунд между выводами', '1'),
+      mkField('Лимит в сутки:', 'dailyLimitPerUser', 'TON на игрока (0 = без лимита)', '1'),
+      mkField('Мин. депозит:', 'requireMinDeposit', 'TON — сначала нужно пополнить (0 = выкл)', '0.1')
+    );
+  } else {
+    const rs = refWithdrawalSettings;
+    const mkField = (label, key, hint, step) => h('div',{className:'field-row'},
+      h('span',{className:'label',style:{minWidth:'180px'}}, label),
+      h('input',{type:'number',className:'sm',value:String(rs[key]||0),step:step||'1',onInput:(e)=>{rs[key]=parseFloat(e.target.value)||0;}}),
+      hint ? h('span',{className:'hint',style:{marginLeft:'6px'}}, hint) : null
+    );
+    settingsBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+      h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'12px'}},
+        h('h3',{style:{color:'var(--gold)',margin:0}},'⚙️ Настройки реферальных выплат'),
+        h('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},
+          rSettingsMsg ? h('span',{className:'save-msg'},rSettingsMsg) : null,
+          h('button',{className:'btn btn-save btn-xs',disabled:rSettingsSaving,onClick:saveRefWithdrawalSettings}, rSettingsSaving ? 'Сохранение...' : '💾 Сохранить')
+        )
+      ),
+      h('div',{className:'field-row'},
+        h('span',{className:'label',style:{minWidth:'180px'}},'Реф. выводы включены:'),
+        h('button',{className:'btn btn-xs',style:{background:rs.enabled?'var(--green)':'var(--red)'},onClick:()=>{rs.enabled=!rs.enabled;render();}}, rs.enabled?'✅ Включены':'❌ Выключены')
+      ),
+      h('div',{style:{padding:'8px 10px',background:'rgba(100,180,255,0.1)',borderRadius:'6px',fontSize:'12px',color:'#6af',marginBottom:'8px'}},
+        '👥 Реферальные выплаты — вывод заработка от реферальной программы. Лимит = referralTonEarned минус уже выведенные реф. средства.'
+      ),
+      mkField('Мин. вывод:', 'minWithdraw', 'TON', '0.1'),
+      mkField('Макс. вывод:', 'maxWithdraw', 'TON — макс. за 1 операцию', '1'),
+      mkField('Газ (комиссия):', 'gasFee', 'TON — вычитается из суммы', '0.01'),
+      mkField('Кулдаун:', 'cooldownSec', 'секунд между выводами', '1')
+    );
+  }
+
+  const totalPendingTon = pending.reduce((s, w) => s + (w.sendAmount || 0), 0);
+  const totalPendingGas = pending.reduce((s, w) => s + (w.amount - w.sendAmount || 0), 0);
+  const walletBal = wSubTab === 'referral' ? (rw.balance || 0) : (pw.balance || 0);
+  const enough = walletBal >= totalPendingTon + 0.05 * pending.length;
+
+  const okList = pending.filter(w => getRisk(w).level === 'ok');
+  const warnList = pending.filter(w => getRisk(w).level === 'warn');
+  const highList = pending.filter(w => getRisk(w).level === 'high');
+  const okTon = okList.reduce((s, w) => s + (w.sendAmount||0), 0);
+  const warnTon = warnList.reduce((s, w) => s + (w.sendAmount||0), 0);
+  const highTon = highList.reduce((s, w) => s + (w.sendAmount||0), 0);
+
+  const allSelected = pending.length > 0 && pending.every(w => selectedWithdrawals.has(w.id));
+  const someSelected = selectedWithdrawals.size > 0;
+  const selectedCount = pending.filter(w => selectedWithdrawals.has(w.id)).length;
+  const selectedTotal = pending.filter(w => selectedWithdrawals.has(w.id)).reduce((s, w) => s + (w.sendAmount || 0), 0);
+
+  function selectByRisk(level) {
+    selectedWithdrawals.clear();
+    pending.filter(w => getRisk(w).level === level).forEach(w => selectedWithdrawals.add(w.id));
+    render();
+  }
+
+  const filterBtn = (label, color, bg, count, ton, level) => h('button',{style:{flex:1,padding:'12px 8px',border:'2px solid ' + color,borderRadius:'10px',cursor:'pointer',background:bg,textAlign:'center',minWidth:'140px',transition:'all 0.2s'},onClick:()=>selectByRisk(level)},
+    h('div',{style:{fontSize:'13px',fontWeight:700,color:color,marginBottom:'4px'}}, label),
+    h('div',{style:{fontSize:'22px',fontWeight:800,color:color}}, count),
+    h('div',{style:{fontSize:'12px',color:color,opacity:0.8,marginTop:'2px'}}, ton.toFixed(2) + ' TON')
+  );
+
+  const actionBlock = pending.length === 0 ? null : h('div',{style:{marginBottom:'20px',padding:'20px',background:'linear-gradient(135deg, rgba(46,204,64,0.05), rgba(212,160,23,0.05))',borderRadius:'14px',border:'2px solid rgba(212,160,23,0.3)'}},
+
+    h('div',{style:{fontSize:'13px',color:'var(--dim)',marginBottom:'10px',fontWeight:600}},'📋 Выбрать по категории риска:'),
+    h('div',{style:{display:'flex',gap:'10px',marginBottom:'16px',flexWrap:'wrap'}},
+      filterBtn('✅ Норма', '#2ecc40', 'rgba(46,204,64,0.08)', okList.length, okTon, 'ok'),
+      filterBtn('🟡 Подозрительные', '#fa0', 'rgba(255,170,0,0.08)', warnList.length, warnTon, 'warn'),
+      filterBtn('🔴 Без источников', '#f66', 'rgba(255,80,80,0.08)', highList.length, highTon, 'high')
+    ),
+
+    h('div',{style:{display:'grid',gridTemplateColumns:'repeat(4,1fr)',gap:'10px',marginBottom:'16px'}},
+      h('div',{style:{padding:'10px',background:'rgba(212,160,23,0.1)',borderRadius:'8px',textAlign:'center'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)'}},'Всего заявок'),
+        h('div',{style:{fontSize:'22px',fontWeight:700,color:'var(--gold)'}}, pending.length)
+      ),
+      h('div',{style:{padding:'10px',background:'rgba(80,180,80,0.1)',borderRadius:'8px',textAlign:'center'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)'}},'Сумма к выплате'),
+        h('div',{style:{fontSize:'22px',fontWeight:700,color:'var(--green)'}}, totalPendingTon.toFixed(2) + ' TON')
+      ),
+      h('div',{style:{padding:'10px',background:'rgba(255,255,255,0.03)',borderRadius:'8px',textAlign:'center'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)'}},'Комиссии сети'),
+        h('div',{style:{fontSize:'22px',fontWeight:700,color:'var(--dim)'}}, totalPendingGas.toFixed(4) + ' TON')
+      ),
+      h('div',{style:{padding:'10px',background:enough?'rgba(80,180,80,0.1)':'rgba(255,80,80,0.15)',borderRadius:'8px',textAlign:'center'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)'}},'Баланс кошелька'),
+        h('div',{style:{fontSize:'22px',fontWeight:700,color:enough?'var(--green)':'#f66'}}, walletBal.toFixed(2) + ' TON')
+      )
+    ),
+
+    h('div',{style:{display:'flex',alignItems:'center',gap:'12px',flexWrap:'wrap',marginBottom:'4px'}},
+      h('label',{style:{display:'flex',alignItems:'center',gap:'8px',cursor:'pointer',fontSize:'14px',color:'#ccc',fontWeight:600}},
+        h('input',{type:'checkbox',checked:allSelected,style:{width:'20px',height:'20px',cursor:'pointer'},onChange:()=>{
+          if (allSelected) selectedWithdrawals.clear();
+          else pending.forEach(w => selectedWithdrawals.add(w.id));
+          render();
+        }}),
+        allSelected ? 'Снять всё' : 'Выбрать все (' + pending.length + ')'
+      ),
+      someSelected ? h('span',{style:{fontSize:'14px',color:'var(--gold)',fontWeight:700}}, '✔ ' + selectedCount + ' выбрано → ' + selectedTotal.toFixed(2) + ' TON') : null,
+      someSelected ? h('button',{style:{padding:'6px 12px',border:'none',borderRadius:'6px',cursor:'pointer',fontWeight:600,fontSize:'12px',background:'rgba(255,255,255,0.1)',color:'#aaa'},onClick:()=>{selectedWithdrawals.clear();render();}}, '✕ Сбросить') : null
+    ),
+
+    someSelected ? h('button',{disabled:batchProcessing,style:{display:'block',width:'100%',marginTop:'12px',padding:'16px',border:'none',borderRadius:'12px',cursor:batchProcessing?'wait':'pointer',fontWeight:800,fontSize:'18px',background:batchProcessing?'#666':'linear-gradient(135deg, #2ecc40, #27ae60)',color:'#fff',boxShadow:'0 4px 16px rgba(46,204,64,0.4)',letterSpacing:'0.5px'},onClick:batchApprove},
+      batchProcessing ? '⏳ Отправка ' + (batchProgress||'') + '...' : '💸 ВЫПЛАТИТЬ ВЫБРАННЫЕ — ' + selectedTotal.toFixed(2) + ' TON (' + selectedCount + ' шт.)'
+    ) : null
+  );
+
+  const pendingTitle = h('h3',{style:{color:'var(--gold)',marginBottom:'8px',marginTop:'16px'}}, `Ожидают подтверждения (${pending.length})`);
+  const pendingList = pending.length === 0
+    ? h('p',{className:'hint'},'Нет ожидающих выводов')
+    : h('div',null, ...pending.map(w => renderWithdrawalCard(w, true)));
+
+  const historyTitle = h('h3',{style:{color:'var(--dim)',marginBottom:'8px',marginTop:'20px'}}, `История (${completed.length})`);
+  const historyList = completed.length === 0
+    ? h('p',{className:'hint'},'Нет завершённых выводов')
+    : h('div',null, ...completed.slice(0, 50).map(renderHistoryRow));
+
+  return h('div',null, title, walletBlock, subTabs, settingsBlock, pendingTitle, actionBlock, pendingList, historyTitle, historyList);
+}
+
+// ---- Revenue Splitter ----
+
+let splitConfig = null;
+let splitLogs = [];
+let splitWalletBalance = 0;
+let splitWalletAddress = '';
+let splitSaving = false;
+let splitMsg = '';
+let splitRunning = false;
+
+async function loadSplitData() {
+  try {
+    const data = await apiCall('/split-status');
+    splitConfig = data.config || { enabled: false, threshold: 10, minReserve: 0.5, recipients: [] };
+    splitLogs = data.logs || [];
+    splitWalletBalance = data.walletBalance || 0;
+    splitWalletAddress = data.walletAddress || '';
+  } catch(e) { console.error(e); }
+}
+
+async function saveSplitConfigAdmin() {
+  splitSaving = true; splitMsg = ''; render();
+  try {
+    const data = await apiCall('/split-config', { method: 'POST', body: JSON.stringify(splitConfig) });
+    splitConfig = data.config || splitConfig;
+    splitMsg = 'Настройки сохранены!';
+  } catch(e) {
+    splitMsg = 'Ошибка: ' + e.message;
+  }
+  splitSaving = false; render();
+  setTimeout(() => { splitMsg = ''; render(); }, 3000);
+}
+
+async function runSplitManual() {
+  if (!confirm('Распределить средства сейчас?')) return;
+  splitRunning = true; render();
+  try {
+    const result = await apiCall('/split-run', { method: 'POST', body: '{}' });
+    if (result.success) {
+      splitMsg = `Распределено ${(result.totalSent || 0).toFixed(4)} TON!`;
+    } else if (result.skipped) {
+      splitMsg = 'Пропущено: ' + (result.reason || 'неизвестно');
+    } else {
+      splitMsg = 'Ошибка: ' + (result.error || 'неизвестно');
+    }
+    await loadSplitData();
+  } catch(e) {
+    splitMsg = 'Ошибка: ' + e.message;
+  }
+  splitRunning = false; render();
+  setTimeout(() => { splitMsg = ''; render(); }, 5000);
+}
+
+function addRecipient() {
+  if (!splitConfig.recipients) splitConfig.recipients = [];
+  splitConfig.recipients.push({ label: '', address: '', percent: 0, commentEn: '' });
+  render();
+}
+
+function removeRecipient(idx) {
+  splitConfig.recipients.splice(idx, 1);
+  render();
+}
+
+function renderSplitterPage() {
+  const title = h('h2',{className:'section-title'},'💰 Распределение средств');
+
+  const balBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'Основной кошелёк (приём оплат)'),
+    h('div',{className:'field-row'},
+      h('span',{className:'label'},'Адрес:'),
+      splitWalletAddress
+        ? h('span',{style:{fontFamily:'monospace',fontSize:'12px',wordBreak:'break-all'}}, splitWalletAddress)
+        : h('span',{style:{color:'var(--red)'}},'Не настроен (TON_WALLET_MNEMONIC)')
+    ),
+    h('div',{className:'field-row'},
+      h('span',{className:'label'},'Баланс:'),
+      h('span',{style:{color:'var(--blue)',fontWeight:700,fontSize:'18px'}}, splitWalletBalance.toFixed(4) + ' TON')
+    ),
+    h('div',{className:'field-row'},
+      h('span',{className:'label'},'Порог:'),
+      h('span',null, (splitConfig?.threshold || 0) + ' TON')
+    ),
+    h('div',{className:'field-row'},
+      h('span',{className:'label'},'Статус:'),
+      splitConfig?.enabled
+        ? h('span',{style:{color:'var(--green)',fontWeight:600}},'✅ Авто-распределение включено')
+        : h('span',{style:{color:'var(--dim)'}},'⏸ Выключено (только ручной запуск)')
+    ),
+    h('div',{style:{marginTop:'8px',padding:'8px 10px',background:'rgba(74,159,212,0.1)',borderRadius:'8px',fontSize:'12px',color:'#aaa',lineHeight:'1.6'}},
+      'Все оплаты от игроков поступают на этот кошелёк. При достижении порога средства автоматически распределяются по получателям ниже. Адрес задаётся через переменную TON_WALLET_MNEMONIC на сервере.'
+    )
+  );
+
+  const sc = splitConfig || {};
+
+  const enabledToggle = h('div',{className:'field-row'},
+    h('span',{className:'label',style:{minWidth:'160px'}},'Авто-распределение:'),
+    h('button',{className:'btn btn-xs',style:{background:sc.enabled?'var(--green)':'var(--red)'},onClick:()=>{
+      sc.enabled = !sc.enabled; render();
+    }}, sc.enabled ? '✅ Включено' : '❌ Выключено')
+  );
+
+  const thresholdField = h('div',{className:'field-row'},
+    h('span',{className:'label',style:{minWidth:'160px'}},'Порог (TON):'),
+    h('input',{type:'number',className:'sm',value:String(sc.threshold||10),step:'1',onInput:(e)=>{
+      sc.threshold = parseFloat(e.target.value) || 10;
+    }}),
+    h('span',{className:'hint',style:{marginLeft:'6px'}},'при достижении — автосплит')
+  );
+
+  const reserveField = h('div',{className:'field-row'},
+    h('span',{className:'label',style:{minWidth:'160px'}},'Мин. резерв (TON):'),
+    h('input',{type:'number',className:'sm',value:String(sc.minReserve||0.5),step:'0.1',onInput:(e)=>{
+      sc.minReserve = parseFloat(e.target.value) || 0.5;
+    }}),
+    h('span',{className:'hint',style:{marginLeft:'6px'}},'всегда остаётся на кошельке')
+  );
+
+  const recipientRows = (sc.recipients || []).map((r, i) => {
+    return h('div',{className:'level',style:{marginBottom:'8px',display:'flex',flexDirection:'column',gap:'6px'}},
+      h('div',{style:{display:'flex',flexWrap:'wrap',gap:'8px',alignItems:'center'}},
+        h('input',{placeholder:'Label',value:r.label,style:{width:'160px'},onInput:(e)=>{r.label = e.target.value;}}),
+        h('input',{type:'number',className:'xs',value:String(r.percent),step:'1',min:'0',max:'100',onInput:(e)=>{r.percent = parseFloat(e.target.value) || 0;}}),
+        h('span',{style:{fontSize:'13px',color:'var(--dim)'}},'%'),
+        h('button',{className:'btn btn-danger btn-xs',onClick:()=>removeRecipient(i)},'✕')
+      ),
+      h('input',{placeholder:'Wallet address',value:r.address,style:{width:'100%',fontFamily:'monospace',fontSize:'12px'},onInput:(e)=>{r.address = e.target.value;}}),
+      h('input',{placeholder:'Comment (EN) — e.g. Crownville Revenue — Team',value:r.commentEn||'',style:{width:'100%',fontSize:'12px',color:'#aaa'},onInput:(e)=>{r.commentEn = e.target.value;}})
+    );
+  });
+
+  const totalPct = (sc.recipients || []).reduce((s, r) => s + (r.percent || 0), 0);
+  const pctWarning = Math.abs(totalPct - 100) > 0.01
+    ? h('div',{style:{color:'var(--red)',fontSize:'13px',marginTop:'4px',fontWeight:600}}, `⚠ Сумма долей: ${totalPct}% (должно быть 100%)`)
+    : h('div',{style:{color:'var(--green)',fontSize:'13px',marginTop:'4px'}}, `✅ Сумма долей: ${totalPct}%`);
+
+  const configBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('div',{style:{display:'flex',alignItems:'center',justifyContent:'space-between',marginBottom:'12px'}},
+      h('h3',{style:{color:'var(--gold)',margin:0}},'⚙️ Настройки распределения'),
+      h('div',{style:{display:'flex',alignItems:'center',gap:'8px'}},
+        splitMsg ? h('span',{className:'save-msg'},splitMsg) : null,
+        h('button',{className:'btn btn-save btn-xs',disabled:splitSaving,onClick:saveSplitConfigAdmin},
+          splitSaving ? 'Сохранение...' : '💾 Сохранить'
+        )
+      )
+    ),
+    enabledToggle,
+    thresholdField,
+    reserveField,
+    h('h4',{style:{color:'var(--gold)',margin:'16px 0 8px',fontSize:'14px'}},'Получатели:'),
+    ...recipientRows,
+    pctWarning,
+    h('button',{className:'btn btn-add',onClick:addRecipient},'+ Добавить получателя')
+  );
+
+  const manualBlock = h('div',{className:'level',style:{marginBottom:'16px',display:'flex',alignItems:'center',gap:'12px'}},
+    h('button',{className:'btn',style:{background:'#7c3aed'},disabled:splitRunning,onClick:runSplitManual},
+      splitRunning ? '⏳ Распределяем...' : '🚀 Распределить сейчас'
+    ),
+    h('span',{className:'hint'},'Ручной запуск — игнорирует порог и enabled')
+  );
+
+  const logTitle = h('h3',{style:{color:'var(--dim)',marginBottom:'8px',marginTop:'20px'}}, `История распределений (${splitLogs.length})`);
+  const logList = splitLogs.length === 0
+    ? h('p',{className:'hint'},'Нет распределений')
+    : h('div',null, ...splitLogs.map(log => {
+        const date = new Date(log.createdAt * 1000).toLocaleString('ru-RU');
+        const statusColor = log.status === 'completed' ? 'var(--green)' : 'var(--red)';
+        const statusIcon = log.status === 'completed' ? '✅' : '❌';
+        const recipientDetails = (log.recipients || []).map(r =>
+          h('div',{style:{fontSize:'12px',color:'var(--dim)',paddingLeft:'12px'}},
+            `${r.comment || r.to}: ${(r.amount || 0).toFixed(4)} TON`
+          )
+        );
+        return h('div',{style:{padding:'10px',borderBottom:'1px solid var(--border)',marginBottom:'4px'}},
+          h('div',{style:{display:'flex',alignItems:'center',gap:'10px',fontSize:'13px'}},
+            h('span',{style:{color:statusColor,fontWeight:600}}, statusIcon + ' ' + (log.status || '')),
+            log.totalSent ? h('span',{style:{fontWeight:600,color:'var(--gold)'}}, (log.totalSent || 0).toFixed(4) + ' TON') : null,
+            log.manual ? h('span',{style:{fontSize:'10px',background:'rgba(124,58,237,0.2)',color:'#b388ff',padding:'2px 6px',borderRadius:'4px'}},'ручной') : null,
+            log.error ? h('span',{style:{fontSize:'12px',color:'var(--red)'}}, log.error) : null,
+            h('span',{style:{marginLeft:'auto',color:'var(--dim)',fontSize:'11px'}}, date)
+          ),
+          ...recipientDetails
+        );
+      }));
+
+  return h('div',null, title, balBlock, configBlock, manualBlock, logTitle, logList);
+}
+
+// --- TON Prices ---
+
+async function loadTonPrices() {
+  try {
+    tonPrices = await apiCall('/ton-prices');
+  } catch(e) { console.error(e); }
+}
+
+let _rowSaveStates = {};
+async function saveRowTonPrice(section, key) {
+  const id = section + '_' + key;
+  _rowSaveStates[id] = 'saving'; render();
+  try {
+    const payload = {};
+    if (section === 'slots') payload.slots = { [key]: tonPrices.slots[key] };
+    else if (section === 'upgrades') payload.upgrades = { [key]: tonPrices.upgrades[key] };
+    else if (section === 'research') payload.research = { [key]: tonPrices.research[key] };
+    else if (section === 'researchSlots') payload.researchSlots = { [key]: tonPrices.researchSlots[key] };
+    else if (section === 'heroes') payload.heroes = { [key]: tonPrices.heroes[key] };
+    await apiCall('/ton-prices', { method: 'POST', body: JSON.stringify(payload) });
+    _rowSaveStates[id] = 'ok';
+  } catch(e) { _rowSaveStates[id] = 'err'; }
+  render();
+  setTimeout(() => { delete _rowSaveStates[id]; render(); }, 2000);
+}
+
+function rowSaveBtn(section, key) {
+  const id = section + '_' + key;
+  const st = _rowSaveStates[id];
+  if (st === 'saving') return h('span',{style:{fontSize:'11px',color:'var(--dim)'}},'⏳');
+  if (st === 'ok') return h('span',{style:{fontSize:'11px',color:'var(--green)'}},'✅');
+  if (st === 'err') return h('span',{style:{fontSize:'11px',color:'var(--red)'}},'❌');
+  return h('button',{className:'btn btn-save btn-xs',style:{padding:'2px 8px',fontSize:'11px',whiteSpace:'nowrap'},onClick:()=>saveRowTonPrice(section,key)},'💾');
+}
+
+function renderTonPricesPage() {
+  if (!tonPrices) return h('div',null, h('p',{style:{color:'var(--dim)'}},'Загрузка...'));
+
+  const title = h('h2',{className:'section-title'},'💎 Стоимости в TON');
+
+  // --- Section 1: Slot costs ---
+  const slotTitle = h('h3',{style:{color:'var(--gold)',margin:'16px 0 8px'}},'🏗️ Покупка зданий (слоты)');
+  const slotRows = Object.entries(tonPrices.slots || {}).map(([type, data]) => {
+    const inputs = (data.costs || []).map((cost, i) =>
+      h('div',{style:{display:'inline-flex',alignItems:'center',gap:'4px',marginRight:'8px'}},
+        h('span',{style:{fontSize:'11px',color:'var(--dim)'}}, 'С'+(i+1)+':'),
+        h('input',{type:'number',className:'xs',value:String(cost),step:'0.5',min:'0',
+          onInput:(e)=>{ data.costs[i] = parseFloat(e.target.value) || 0; }
+        })
+      )
+    );
+    return h('div',{className:'level',style:{display:'flex',gap:'8px',alignItems:'center',flexWrap:'wrap'}},
+      h('div',{style:{minWidth:'130px',fontWeight:600,fontSize:'13px'}}, data.name || type),
+      ...inputs,
+      h('div',{style:{marginLeft:'auto'}}, rowSaveBtn('slots', type))
+    );
+  });
+
+  // --- Section 2: Building upgrades ---
+  const upgTitle = h('h3',{style:{color:'var(--gold)',margin:'20px 0 8px'}},'⬆️ Апгрейды зданий');
+  const upgRows = Object.entries(tonPrices.upgrades || {}).map(([type, data]) => {
+    const cells = Object.entries(data.levels || {}).map(([lvl, ton]) =>
+      h('div',{style:{display:'inline-flex',alignItems:'center',gap:'3px',marginRight:'8px'}},
+        h('span',{style:{fontSize:'11px',color:'var(--dim)'}},'Ур.'+lvl+':'),
+        h('input',{type:'number',className:'xs',value:String(ton),step:'1',min:'0',
+          onInput:(e)=>{ data.levels[lvl] = parseFloat(e.target.value) || 0; }
+        })
+      )
+    );
+    return h('div',{className:'level',style:{display:'flex',gap:'8px',alignItems:'center',flexWrap:'wrap'}},
+      h('div',{style:{minWidth:'130px',fontWeight:600,fontSize:'13px'}}, data.name || type),
+      ...cells,
+      h('div',{style:{marginLeft:'auto'}}, rowSaveBtn('upgrades', type))
+    );
+  });
+
+  // --- Section 3: Research ---
+  const resTitle = h('h3',{style:{color:'var(--gold)',margin:'20px 0 8px'}},'🔬 Исследования (уровни с TON)');
+  const resRows = Object.entries(tonPrices.research || {}).map(([key, data]) => {
+    const cells = Object.entries(data.levels || {}).map(([lvl, ton]) =>
+      h('div',{style:{display:'inline-flex',alignItems:'center',gap:'3px',marginRight:'8px'}},
+        h('span',{style:{fontSize:'11px',color:'var(--dim)'}},'Ур.'+lvl+':'),
+        h('input',{type:'number',className:'xs',value:String(ton),step:'1',min:'0',
+          onInput:(e)=>{ data.levels[lvl] = parseFloat(e.target.value) || 0; }
+        })
+      )
+    );
+    return h('div',{className:'level',style:{display:'flex',gap:'8px',alignItems:'center',flexWrap:'wrap'}},
+      h('div',{style:{minWidth:'180px',fontWeight:600,fontSize:'13px'}}, data.name || key),
+      ...cells,
+      h('div',{style:{marginLeft:'auto'}}, rowSaveBtn('research', key))
+    );
+  });
+
+  // --- Section 4: Research slots ---
+  const slotResTitle = h('h3',{style:{color:'var(--gold)',margin:'20px 0 8px'}},'🔓 Слоты исследований');
+  const slotResRows = Object.entries(tonPrices.researchSlots || {}).map(([slot, ton]) =>
+    h('div',{className:'level',style:{display:'flex',gap:'8px',alignItems:'center'}},
+      h('span',{style:{fontWeight:600,fontSize:'13px',minWidth:'130px'}},'Слот ' + slot),
+      h('input',{type:'number',className:'xs',value:String(ton),step:'1',min:'0',
+        onInput:(e)=>{ tonPrices.researchSlots[slot] = parseFloat(e.target.value) || 0; }
+      }),
+      h('span',{style:{fontSize:'11px',color:'var(--dim)'}},'TON'),
+      h('div',{style:{marginLeft:'auto'}}, rowSaveBtn('researchSlots', slot))
+    )
+  );
+
+  // --- Section 5: Heroes ---
+  const heroTitle = h('h3',{style:{color:'var(--gold)',margin:'20px 0 8px'}},'🦸 Герои (уровни с TON)');
+  const heroRows = Object.entries(tonPrices.heroes || {}).map(([key, data]) => {
+    const cells = Object.entries(data.levels || {}).map(([lvl, ton]) =>
+      h('div',{style:{display:'inline-flex',alignItems:'center',gap:'3px',marginRight:'8px'}},
+        h('span',{style:{fontSize:'11px',color:'var(--dim)'}},'Ур.'+lvl+':'),
+        h('input',{type:'number',className:'xs',value:String(ton),step:'1',min:'0',
+          onInput:(e)=>{ data.levels[lvl] = parseFloat(e.target.value) || 0; }
+        })
+      )
+    );
+    return h('div',{className:'level',style:{display:'flex',gap:'8px',alignItems:'center',flexWrap:'wrap'}},
+      h('div',{style:{minWidth:'180px',fontWeight:600,fontSize:'13px'}}, data.name || key),
+      ...cells,
+      h('div',{style:{marginLeft:'auto'}}, rowSaveBtn('heroes', key))
+    );
+  });
+
+  // --- Summary ---
+  let totalTon = 0;
+  for (const data of Object.values(tonPrices.slots || {})) (data.costs || []).forEach(c => totalTon += c);
+  for (const data of Object.values(tonPrices.upgrades || {})) Object.values(data.levels || {}).forEach(c => totalTon += c);
+  for (const data of Object.values(tonPrices.research || {})) Object.values(data.levels || {}).forEach(c => totalTon += c);
+  for (const ton of Object.values(tonPrices.researchSlots || {})) totalTon += ton;
+  for (const data of Object.values(tonPrices.heroes || {})) Object.values(data.levels || {}).forEach(c => totalTon += c);
+
+  const summary = h('div',{className:'level',style:{background:'rgba(240,192,64,0.08)',border:'1px solid var(--gold)',marginBottom:'16px'}},
+    h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center'}},
+      h('span',{style:{fontSize:'16px',fontWeight:700,color:'var(--gold)'}},'💎 Итого TON на полную прокачку:'),
+      h('span',{style:{fontSize:'20px',fontWeight:700,color:'var(--gold)'}}, totalTon.toFixed(1) + ' TON')
+    )
+  );
+
+  return h('div',null,
+    title, summary,
+    slotTitle, ...slotRows,
+    upgTitle, ...upgRows,
+    resTitle, ...resRows,
+    slotResTitle, ...slotResRows,
+    heroTitle, ...heroRows
+  );
+}
+
+// ---- Dashboard ----
+
+async function loadDashboard() {
+  try { dashStats = await apiCall('/stats'); } catch(e) { console.error(e); }
+}
+
+function renderDashboard() {
+  if (!dashStats) return h('div',null, h('p',{style:{color:'var(--dim)'}},'Загрузка...'));
+  const s = dashStats;
+
+  const statCard = (label, value, color, icon) =>
+    h('div',{style:{background:'var(--bg3)',border:'1px solid var(--border)',borderRadius:'12px',padding:'16px',flex:'1',minWidth:'150px'}},
+      h('div',{style:{fontSize:'12px',color:'var(--dim)',marginBottom:'4px'}}, icon+' '+label),
+      h('div',{style:{fontSize:'24px',fontWeight:700,color:color||'var(--text)'}}, String(value))
+    );
+
+  const cards = h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap',marginBottom:'20px'}},
+    statCard('Игроков', s.totalPlayers, 'var(--gold)', '👥'),
+    statCard('С кошельком', s.withWallet, 'var(--blue)', '💎'),
+    statCard('По реферралам', s.totalReferrals, 'var(--green)', '🔗'),
+    statCard('TON в игре', s.totalTonInGame, '#e8a020', '💰'),
+    statCard('Ожид. вывод', s.pendingWithdrawals, 'var(--red)', '💸')
+  );
+
+  const regCards = h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap',marginBottom:'20px'}},
+    statCard('Сегодня', s.registrations.today, 'var(--green)', '📅'),
+    statCard('За 7 дней', s.registrations.last7d, 'var(--blue)', '📆'),
+    statCard('За 30 дней', s.registrations.last30d, 'var(--gold)', '🗓')
+  );
+
+  // Daily registrations chart (simple bar chart)
+  const maxReg = Math.max(1, ...s.dailyRegs.map(d => d.count));
+  const chartBars = s.dailyRegs.map(d => {
+    const pct = Math.max(2, (d.count / maxReg) * 100);
+    return h('div',{style:{display:'flex',flexDirection:'column',alignItems:'center',flex:1,minWidth:'30px'}},
+      h('div',{style:{fontSize:'10px',color:'var(--gold)',marginBottom:'2px'}}, d.count > 0 ? String(d.count) : ''),
+      h('div',{style:{width:'100%',maxWidth:'30px',background:'var(--green)',borderRadius:'4px 4px 0 0',height:pct+'px',minHeight:'2px'}}),
+      h('div',{style:{fontSize:'9px',color:'var(--dim)',marginTop:'2px',transform:'rotate(-45deg)',whiteSpace:'nowrap'}}, d.date.slice(5))
+    );
+  });
+  const chart = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'📈 Регистрации за 14 дней'),
+    h('div',{style:{display:'flex',alignItems:'flex-end',gap:'4px',height:'120px',paddingBottom:'24px'}}, ...chartBars)
+  );
+
+  // --- Resource Economy Block ---
+  const eco = s.economy || {};
+  const res = eco.resources || {};
+  const fmt = (n) => n >= 1000000 ? (n/1000000).toFixed(1)+'M' : n >= 1000 ? (n/1000).toFixed(1)+'k' : String(Math.floor(n));
+
+  const resIcons = {gold:'🪙',food:'🍖',wood:'🪵',ore:'⛏️'};
+  const resColors = {gold:'#f0c040',food:'#e07040',wood:'#8bc34a',ore:'#78909c'};
+
+  const resTable = h('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:'13px'}},
+    h('thead',null, h('tr',null,
+      h('th',{style:{...thStyle,textAlign:'left'}},'Ресурс'),
+      h('th',{style:{...thStyle,textAlign:'right'}},'Всего в игре'),
+      h('th',{style:{...thStyle,textAlign:'right'}},'Среднее'),
+      h('th',{style:{...thStyle,textAlign:'right'}},'Мин.'),
+      h('th',{style:{...thStyle,textAlign:'right'}},'Макс.'),
+    )),
+    h('tbody',null,
+      ...['gold','food','wood','ore'].map(r => h('tr',null,
+        h('td',{style:{...tdStyle,fontWeight:600,color:resColors[r]}}, resIcons[r]+' '+(r==='gold'?'Золото':r==='food'?'Еда':r==='wood'?'Дерево':'Руда')),
+        h('td',{style:{...tdStyle,textAlign:'right',fontWeight:700}}, fmt(res.totals?.[r]||0)),
+        h('td',{style:{...tdStyle,textAlign:'right'}}, fmt(res.avg?.[r]||0)),
+        h('td',{style:{...tdStyle,textAlign:'right',color:'var(--dim)'}}, fmt(res.min?.[r]||0)),
+        h('td',{style:{...tdStyle,textAlign:'right',color:'var(--dim)'}}, fmt(res.max?.[r]||0)),
+      ))
+    )
+  );
+
+  const resourceBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'💰 Экономика ресурсов'),
+    resTable
+  );
+
+  // TON Flow
+  const tonFlowBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'💎 TON экономика'),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+      statCard('TON в игре', s.totalTonInGame, '#e8a020', '💰'),
+      statCard('Депозиты', (eco.deposits?.total||0)+' TON', 'var(--green)', '📥'),
+      statCard('Кол-во деп.', eco.deposits?.count||0, 'var(--green)', '#️⃣'),
+      statCard('Выводы', (eco.withdrawals?.total||0)+' TON', 'var(--red)', '📤'),
+      statCard('Кол-во выв.', eco.withdrawals?.count||0, 'var(--red)', '#️⃣'),
+    )
+  );
+
+  // Реальные TON-обязательства перед игроками (Olegka 2026-08-16): свободный
+  // баланс + TON во вкладах банка + невыплаченные амбассадорские + очередь выводов.
+  const ob = s.tonObligations || {};
+  const obligationBlock = ob.total != null ? h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'🧾 TON-обязательства перед игроками'),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+      statCard('Свободный баланс', (ob.freeBalance||0)+' TON', '#e8a020', '💰'),
+      statCard('В банке (вклады)', (ob.bankDeposits||0)+' TON', 'var(--blue)', '🏦'),
+      statCard('В очереди на вывод', (ob.pendingWithdrawals||0)+' TON', 'var(--red)', '⏳'),
+      statCard('ИТОГО обязательств', (ob.total||0)+' TON', '#ff5252', '🧾'),
+    )
+  ) : null;
+
+  // Troops
+  const troops = eco.troops || {};
+  const troopIcons = {infantry:'🗡️',archers:'🏹',cavalry:'🐴',catapults:'🪨'};
+  const troopNames = {infantry:'Пехота',archers:'Лучники',cavalry:'Всадники',catapults:'Катапульты'};
+  const troopBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'⚔️ Армии (всего: '+fmt(eco.totalTroopsCount||0)+')'),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+      ...['infantry','archers','cavalry','catapults'].map(t =>
+        statCard(troopNames[t], fmt(troops[t]||0), 'var(--text)', troopIcons[t])
+      )
+    )
+  );
+
+  // Buildings
+  const bld = eco.buildings || {};
+  const bldTypes = Object.entries(bld.byType || {}).sort((a,b)=>b[1]-a[1]);
+  const bldBar = bldTypes.map(([type, count]) => {
+    const bc = buildingConfig?.[type];
+    const name = bc?.name || type;
+    return h('div',{style:{display:'flex',alignItems:'center',gap:'8px',padding:'3px 0'}},
+      h('span',{style:{minWidth:'100px',fontSize:'12px',color:'var(--dim)'}}, name),
+      h('div',{style:{flex:1,background:'var(--bg2)',borderRadius:'4px',height:'16px',position:'relative',overflow:'hidden'}},
+        h('div',{style:{width: Math.max(2, count/(bldTypes[0]?.[1]||1)*100)+'%',height:'100%',background:'var(--blue)',borderRadius:'4px'}}),
+      ),
+      h('span',{style:{fontSize:'12px',fontWeight:600,minWidth:'30px',textAlign:'right'}}, String(count))
+    );
+  });
+
+  const thLvls = Object.entries(bld.thLevels || {}).sort((a,b)=>Number(a[0])-Number(b[0]));
+  const thLvlRow = thLvls.length ? h('div',{style:{display:'flex',gap:'8px',marginTop:'8px',flexWrap:'wrap'}},
+    ...thLvls.map(([lv,cnt]) => h('span',{style:{background:'rgba(240,192,64,0.15)',border:'1px solid rgba(240,192,64,0.3)',borderRadius:'6px',padding:'4px 10px',fontSize:'12px',color:'var(--gold)'}}, 'Ур.'+lv+': '+cnt))
+  ) : null;
+
+  const buildingBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'🏘️ Здания (всего: '+bld.total+')'),
+    ...bldBar,
+    thLvlRow ? h('div',{style:{marginTop:'10px'}}, h('div',{style:{fontSize:'12px',color:'var(--dim)',marginBottom:'4px'}},'Распределение Ратуш:'), thLvlRow) : null
+  );
+
+  // Battles
+  const bat = eco.battles || {};
+  const battleBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'⚔️ Бои'),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+      statCard('Всего боёв', bat.total || 0, 'var(--text)', '⚔️'),
+      statCard('Побед', bat.won || 0, 'var(--green)', '🏆'),
+      statCard('Поражений', (bat.total||0)-(bat.won||0), 'var(--red)', '💀'),
+      statCard('Винрейт', bat.total ? Math.round(bat.won/bat.total*100)+'%' : '—', 'var(--blue)', '📊'),
+    )
+  );
+
+  // Market stats
+  const marketBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'📦 Рынок'),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap',marginBottom:'8px'}},
+      statCard('Ордера игроков', s.market.activeOrders, 'var(--blue)', '📋'),
+      statCard('NPC ордера', s.market.npcOrders, 'var(--dim)', '🤖'),
+      statCard('Сделок', s.market.trades || 0, 'var(--green)', '🤝'),
+      statCard('Оборот (gold)', fmt(s.market.goldVolume || 0), '#f0c040', '🪙'),
+      statCard('Оборот (TON)', (s.market.tonVolume || 0).toFixed(2), 'var(--blue)', '💎'),
+    )
+  );
+
+  // Fair demand (спрос на развлечения + вход на ярмарку)
+  const fd = s.fairDemand || { entertainments:{}, pass:{} };
+  const entMeta = {
+    roulette: {name:'Колесо Фортуны', icon:'🎡', color:'#f0c040'},
+    casino: {name:'Игры (казино)', icon:'🎰', color:'var(--green)'},
+    tarot: {name:'Гадалка (Таро)', icon:'🔮', color:'#b57edc'},
+  };
+  const entRows = Object.keys(entMeta).map(id => {
+    const st = fd.entertainments?.[id] || {};
+    const m = entMeta[id];
+    return h('tr',null,
+      h('td',{style:{...tdStyle,fontWeight:600,color:m.color}}, m.icon+' '+m.name),
+      h('td',{style:{...tdStyle,textAlign:'right',fontWeight:700}}, String(st.uniquePlayers||0)),
+      h('td',{style:{...tdStyle,textAlign:'right'}}, String(st.totalUnlocks||0)),
+      h('td',{style:{...tdStyle,textAlign:'right',color:'var(--dim)'}}, fmt(st.totalEggs||0)+' 🥚'),
+    );
+  });
+  const passSt = fd.pass || {};
+  const fairBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'🎪 Спрос на ярмарке'),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap',marginBottom:'12px'}},
+      statCard('Купили вход (уник.)', passSt.uniquePlayers||0, 'var(--gold)', '🎫'),
+      statCard('Всего покупок входа', passSt.totalPasses||0, 'var(--blue)', '#️⃣'),
+      statCard('Яиц на вход', fmt(passSt.totalEggs||0)+' 🥚', '#b57edc', '🥚'),
+    ),
+    h('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:'13px'}},
+      h('thead',null, h('tr',null,
+        h('th',{style:{...thStyle,textAlign:'left'}},'Развлечение'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'Уник. игроков'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'Всего открытий'),
+        h('th',{style:{...thStyle,textAlign:'right'}},'Яиц потрачено'),
+      )),
+      h('tbody',null, ...entRows)
+    )
+  );
+
+  // Бинарка ОТС — ввод/вывод средств (золото). Виден только владельцу.
+  const bf = s.binaryFlow || { totalBetGold:0, totalPayoutGold:0, betCount:0, winCount:0, updatedAt:0, startedAt:0 };
+  const bfIn = Math.round(bf.totalBetGold||0);
+  const bfOut = Math.round(bf.totalPayoutGold||0);
+  const bfNet = bfIn - bfOut; // >0 = Бинарка забрала золото у игроков (сжигание), <0 = отдала
+  const bfUpd = bf.updatedAt ? new Date(bf.updatedAt).toLocaleString('ru-RU') : '—';
+  const bfStart = bf.startedAt ? new Date(bf.startedAt).toLocaleDateString('ru-RU') : '—';
+  const binaryBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'4px'}},'📈 Бинарка ОТС — ввод/вывод средств'),
+    h('div',{style:{fontSize:'12px',color:'var(--dim)',marginBottom:'12px'}},
+      'За всю историю с открытия ('+bfStart+') · дневной лимит выигрыша: 100 000 голд / игрок · обновлено: '+bfUpd),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+      statCard('Ввод (ставки)', fmt(bfIn)+' 🪙', 'var(--green)', '⬇️'),
+      statCard('Вывод (выплаты)', fmt(bfOut)+' 🪙', '#e0574a', '⬆️'),
+      statCard('Итог (в казну)', (bfNet>=0?'+':'')+fmt(bfNet)+' 🪙', bfNet>=0?'var(--gold)':'#e0574a', '⚖️'),
+      statCard('Ставок / выигрышей', fmt(bf.betCount||0)+' / '+fmt(bf.winCount||0), 'var(--blue)', '🎯'),
+    )
+  );
+
+  // Сожжённые яйца Basilisk — внутренний счётчик (зима/ярмарка/удержания). Только для нас.
+  const eb = s.eggsBurned || { total:0, byReason:{}, updatedAt:0 };
+  const ebR = eb.byReason || {};
+  const ebLabels = { winter:'❄️ Зима / очаг', fairPass:'🎪 Вход на ярмарку', fairUnlock:'🎡 Открытие развлечений', sendGameCut:'🔁 10%-удержание (отправка)', other:'❓ Прочее' };
+  const ebUpd = eb.updatedAt ? new Date(eb.updatedAt*1000).toLocaleString('ru-RU') : '—';
+  const ebCards = Object.keys(ebLabels).filter(k => (ebR[k]||0) > 0).map(k =>
+    statCard(ebLabels[k], fmt(Math.round(ebR[k]||0))+' 🥚', 'var(--dim)', ''));
+  const eggsBurnedBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'4px'}},'🔥 Сожжённые яйца Basilisk'),
+    h('div',{style:{fontSize:'12px',color:'var(--dim)',marginBottom:'12px'}},
+      'Яйца, сгоревшие внутри игры (не выведены в Basilisk) · обновлено: '+ebUpd),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+      statCard('Всего сожжено', fmt(Math.round(eb.total||0))+' 🥚', '#e0574a', '🔥'),
+      ...ebCards
+    )
+  );
+
+  // PvP TON-дроп — сколько TON выпало игрокам за победы в PvP-атаках. Только для нас.
+  const pt = s.pvpTonDrops || { totalTon:0, dropCount:0, swordTon:0, swordCount:0, byDay:{}, updatedAt:0 };
+  const ptUpd = pt.updatedAt ? new Date(pt.updatedAt).toLocaleString('ru-RU') : '—';
+  const ptDays = Object.keys(pt.byDay||{}).sort().reverse();
+  const ptRecent = ptDays.slice(0, 7);
+  const ptSum2 = ptDays.slice(0, 2).reduce((a,d)=>a+(Number(pt.byDay[d]?.ton)||0),0);
+  const dayCards = ptRecent.map(d => statCard(d, (Number(pt.byDay[d]?.ton)||0).toFixed(3)+' 💎', 'var(--dim)',
+    '('+(pt.byDay[d]?.count||0)+')'));
+  const pvpTonBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'4px'}},'💎 PvP TON-дроп игрокам'),
+    h('div',{style:{fontSize:'12px',color:'var(--dim)',marginBottom:'12px'}},
+      'TON, выпавший за победы в PvP-атаках (1% шанс, ×3 держателям меча) · обновлено: '+ptUpd),
+    h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}},
+      statCard('Всего выпало', (Number(pt.totalTon)||0).toFixed(3)+' 💎', 'var(--blue)', '💎'),
+      statCard('За 2 дня', ptSum2.toFixed(3)+' 💎', 'var(--gold)', '📅'),
+      statCard('Число выпадений', fmt(pt.dropCount||0), 'var(--green)', '🎯'),
+      statCard('Из них — держателям меча', (Number(pt.swordTon)||0).toFixed(3)+' 💎 / '+fmt(pt.swordCount||0), '#e0574a', '⚔️'),
+    ),
+    ptRecent.length ? h('div',{style:{fontSize:'12px',color:'var(--dim)',margin:'12px 0 6px'}},'По дням (TON / число выпадений):') : null,
+    ptRecent.length ? h('div',{style:{display:'flex',gap:'12px',flexWrap:'wrap'}}, ...dayCards) : null
+  );
+
+  // Top holders
+  const topBlock = h('div',{style:{display:'flex',gap:'16px',flexWrap:'wrap',marginBottom:'20px'}},
+    h('div',{className:'level',style:{flex:1,minWidth:'250px'}},
+      h('h3',{style:{color:'#f0c040',marginBottom:'8px',fontSize:'14px'}},'🪙 Топ по золоту'),
+      ...(s.topGold||[]).map((p,i) => h('div',{style:{display:'flex',gap:'6px',padding:'3px 0',borderBottom:'1px solid var(--border)',fontSize:'12px',cursor:'pointer'},onClick:()=>{playerDetailId=p.id;currentPage='player_detail';loadPlayerDetail(p.id).then(render);}},
+        h('span',{style:{color:'var(--dim)',minWidth:'18px'}}, '#'+(i+1)),
+        h('span',{style:{flex:1}}, p.username || p.id),
+        h('span',{style:{fontWeight:600,color:'#f0c040'}}, fmt(p.value))
+      ))
+    ),
+    h('div',{className:'level',style:{flex:1,minWidth:'250px'}},
+      h('h3',{style:{color:'var(--blue)',marginBottom:'8px',fontSize:'14px'}},'💎 Топ по TON'),
+      ...(s.topTon||[]).map((p,i) => h('div',{style:{display:'flex',gap:'6px',padding:'3px 0',borderBottom:'1px solid var(--border)',fontSize:'12px',cursor:'pointer'},onClick:()=>{playerDetailId=p.id;currentPage='player_detail';loadPlayerDetail(p.id).then(render);}},
+        h('span',{style:{color:'var(--dim)',minWidth:'18px'}}, '#'+(i+1)),
+        h('span',{style:{flex:1}}, p.username || p.id),
+        h('span',{style:{fontWeight:600,color:'var(--blue)'}}, String(p.value))
+      ))
+    )
+  );
+
+  // Referral leaders
+  const refBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}},'🏆 Топ рефереров'),
+    s.refLeaders.length === 0
+      ? h('p',{style:{color:'var(--dim)'}},'Нет рефералов')
+      : h('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:'13px'}},
+          h('thead',null, h('tr',null,
+            h('th',{style:{...thStyle,textAlign:'left'}},'Игрок'),
+            h('th',{style:{...thStyle,textAlign:'right'}},'Рефералов'),
+            h('th',{style:{...thStyle,textAlign:'right'}},'Заработано TON')
+          )),
+          h('tbody',null, ...s.refLeaders.map(r =>
+            h('tr',{style:{cursor:'pointer'},onClick:()=>{playerDetailId=r.id;currentPage='player_detail';loadPlayerDetail(r.id).then(render);}},
+              h('td',{style:tdStyle}, r.username || r.id),
+              h('td',{style:{...tdStyle,textAlign:'right',color:'var(--green)'}}, String(r.referralCount)),
+              h('td',{style:{...tdStyle,textAlign:'right',color:'var(--gold)'}}, (r.referralTonEarned||0).toFixed(2))
+            )
+          ))
+        )
+  );
+
+  // Research
+  const researchBlock = h('div',{className:'level',style:{marginBottom:'20px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'🔬 Исследования'),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Изученных (всего):'), h('span',{style:{fontWeight:600}}, String(eco.researchStarted || 0)))
+  );
+
+  return h('div',null,
+    h('h2',{className:'section-title'},'📊 Панель статистики'),
+    cards,
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'📋 Регистрации'),
+    regCards,
+    chart,
+    resourceBlock,
+    tonFlowBlock,
+    obligationBlock,
+    troopBlock,
+    buildingBlock,
+    battleBlock,
+    marketBlock,
+    fairBlock,
+    binaryBlock,
+    eggsBurnedBlock,
+    pvpTonBlock,
+    topBlock,
+    refBlock,
+    researchBlock,
+    h('button',{className:'btn',style:{marginTop:'8px'},onClick:()=>{loadDashboard().then(render);}},'🔄 Обновить')
+  );
+}
+
+// ---- Players Page ----
+
+async function loadPlayers() {
+  try {
+    const params = new URLSearchParams({
+      search: playerSearch,
+      sort: playerSort,
+      dir: playerSortDir,
+      limit: '50',
+      offset: String(playerOffset),
+    });
+    const data = await apiCall('/players?' + params.toString());
+    playerList = data.players || [];
+    playerTotal = data.total || 0;
+  } catch(e) { console.error(e); }
+}
+
+function renderPlayersPage() {
+  const title = h('h2',{className:'section-title'},'👥 Игроки ('+playerTotal+')');
+
+  const searchRow = h('div',{style:{display:'flex',gap:'8px',marginBottom:'16px',alignItems:'center'}},
+    h('input',{type:'text',placeholder:'Поиск (username, ID, кошелёк)...',value:playerSearch,style:{flex:1},onInput:(e)=>{playerSearch=e.target.value;}}),
+    h('button',{className:'btn',onClick:()=>{playerOffset=0;loadPlayers().then(render);}},'🔍 Найти'),
+    h('button',{className:'btn',style:{background:'var(--dim)'},onClick:()=>{playerSearch='';playerOffset=0;loadPlayers().then(render);}},'✕')
+  );
+
+  const sortBtn = (label, field) => {
+    const isActive = playerSort === field;
+    const arrow = isActive ? (playerSortDir === 'desc' ? ' ▼' : ' ▲') : '';
+    return h('th',{style:{...thStyle,cursor:'pointer',userSelect:'none'},onClick:()=>{
+      if (playerSort === field) { playerSortDir = playerSortDir === 'desc' ? 'asc' : 'desc'; }
+      else { playerSort = field; playerSortDir = 'desc'; }
+      playerOffset = 0;
+      loadPlayers().then(render);
+    }}, label + arrow);
+  };
+
+  const thead = h('thead',null, h('tr',null,
+    sortBtn('Username', 'username'),
+    h('th',{style:thStyle},'ID'),
+    sortBtn('TON', 'tons'),
+    h('th',{style:thStyle},'🪙 Gold'),
+    h('th',{style:thStyle},'Кошелёк'),
+    sortBtn('Рефералы', 'referralCount'),
+    h('th',{style:thStyle},'Реферер'),
+    sortBtn('Ратуша', 'townhallLevel'),
+    sortBtn('Дата рег.', 'createdAt'),
+  ));
+
+  const tbody = h('tbody',null, ...playerList.map(p => {
+    const date = p.createdAt ? new Date(p.createdAt * 1000).toLocaleDateString('ru-RU') : '-';
+    const walletShort = p.walletAddress ? p.walletAddress.slice(0, 8) + '...' + p.walletAddress.slice(-6) : '—';
+    return h('tr',{style:{cursor:'pointer'},onClick:()=>{playerDetailId=p.id;currentPage='player_detail';loadPlayerDetail(p.id).then(render);}},
+      h('td',{style:{...tdStyle,fontWeight:600,color:'var(--gold)'}}, p.username || '—'),
+      h('td',{style:{...tdStyle,fontSize:'11px',color:'var(--dim)'}}, String(p.id).slice(0, 12)),
+      h('td',{style:{...tdStyle,textAlign:'right'}}, (p.tons||0).toFixed(1)),
+      h('td',{style:{...tdStyle,textAlign:'right'}}, Math.floor(p.resources?.gold || 0).toLocaleString()),
+      h('td',{style:{...tdStyle,fontSize:'11px',fontFamily:'monospace'}}, walletShort),
+      h('td',{style:{...tdStyle,textAlign:'center',color:p.referralCount?'var(--green)':'var(--dim)'}}, String(p.referralCount || 0)),
+      h('td',{style:{...tdStyle,fontSize:'11px'}}, p.referredBy ? '✓' : '—'),
+      h('td',{style:{...tdStyle,textAlign:'center'}}, String(p.townhallLevel || 0)),
+      h('td',{style:{...tdStyle,fontSize:'11px',color:'var(--dim)'}}, date),
+    );
+  }));
+
+  const table = h('div',{style:{overflowX:'auto'}},
+    h('table',{style:{width:'100%',borderCollapse:'collapse',fontSize:'12px'}}, thead, tbody)
+  );
+
+  const pagination = h('div',{style:{display:'flex',gap:'8px',marginTop:'12px',alignItems:'center'}},
+    h('button',{className:'btn btn-xs',disabled:playerOffset===0,onClick:()=>{playerOffset=Math.max(0,playerOffset-50);loadPlayers().then(render);}},'← Назад'),
+    h('span',{style:{fontSize:'12px',color:'var(--dim)'}}, `${playerOffset+1}–${Math.min(playerOffset+50,playerTotal)} из ${playerTotal}`),
+    h('button',{className:'btn btn-xs',disabled:playerOffset+50>=playerTotal,onClick:()=>{playerOffset+=50;loadPlayers().then(render);}},'Вперёд →')
+  );
+
+  return h('div',null, title, searchRow, table, pagination);
+}
+
+// ---- Player Detail ----
+
+async function loadPlayerDetail(id) {
+  try {
+    playerDetailData = await apiCall('/player/' + encodeURIComponent(id));
+  } catch(e) { console.error(e); playerDetailData = null; }
+}
+
+function renderPlayerDetail() {
+  if (!playerDetailData) return h('div',null, h('p',{style:{color:'var(--dim)'}},'Загрузка...'));
+  const { player: p, buildings, orders, referrals, referrer, walletHistory, battleHistory } = playerDetailData;
+
+  const backBtn = h('button',{className:'btn btn-xs',style:{marginBottom:'12px'},onClick:()=>{currentPage='players';render();}},'← Назад к списку');
+
+  const date = p.createdAt ? new Date(p.createdAt * 1000).toLocaleString('ru-RU') : '-';
+
+  const info = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'12px'}}, '👤 ' + (p.username || 'Без имени') + ' (' + p.id + ')'),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Дата регистрации:'), h('span',null, date)),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'TON баланс:'), h('span',{style:{color:'var(--blue)',fontWeight:600}}, (p.tons||0).toFixed(2))),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Ресурсы:'),
+      h('span',null, '🪙 '+ Math.floor(p.resources?.gold||0) + ' | 🍖 '+ Math.floor(p.resources?.food||0) + ' | 🪵 '+ Math.floor(p.resources?.wood||0) + ' | ⛏️ '+ Math.floor(p.resources?.ore||0))
+    ),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Кошелёк:'), h('span',{style:{fontFamily:'monospace',fontSize:'12px'}}, p.walletAddress || '—')),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Реферер:'),
+      referrer ? h('span',{style:{cursor:'pointer',color:'var(--blue)',textDecoration:'underline'},onClick:()=>{playerDetailId=referrer.id;loadPlayerDetail(referrer.id).then(render);}}, referrer.username+' ('+referrer.id+')') : h('span',null,'—')
+    ),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Рефералов:'), h('span',{style:{color:'var(--green)'}}, String(p.referralCount || 0))),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'TON от рефералов:'), h('span',{style:{color:'var(--gold)'}}, (p.referralTonEarned||0).toFixed(2))),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Здания:'), h('span',null, String(buildings.length))),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Бои:'), h('span',null, (p.battlesWon||0) + ' побед / ' + (p.battlesTotal||0) + ' всего')),
+    h('div',{className:'field-row'}, h('span',{className:'label'},'Войска:'),
+      h('span',null, '🗡️ '+(p.troops?.infantry||0)+' | 🏹 '+(p.troops?.archers||0)+' | 🐴 '+(p.troops?.cavalry||0)+' | 🪨 '+(p.troops?.catapults||0))
+    )
+  );
+
+  // Referrals list
+  const refBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'🔗 Рефералы ('+referrals.length+')'),
+    referrals.length === 0
+      ? h('p',{style:{color:'var(--dim)'}},'Нет рефералов')
+      : h('div',null, ...referrals.map(r => {
+          const rd = r.createdAt ? new Date(r.createdAt*1000).toLocaleDateString('ru-RU') : '';
+          return h('div',{style:{display:'flex',gap:'8px',padding:'4px 0',borderBottom:'1px solid var(--border)',fontSize:'13px',cursor:'pointer'},onClick:()=>{playerDetailId=r.id;loadPlayerDetail(r.id).then(render);}},
+            h('span',{style:{color:'var(--blue)',fontWeight:600}}, r.username || r.id),
+            h('span',{style:{color:'var(--dim)',marginLeft:'auto'}}, rd)
+          );
+        }))
+  );
+
+  // Wallet history
+  const walletBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'💎 Кошелёк ('+walletHistory.length+' операций)'),
+    walletHistory.length === 0
+      ? h('p',{style:{color:'var(--dim)'}},'Нет операций')
+      : h('div',null, ...walletHistory.slice().reverse().slice(0, 20).map(w => {
+          const wd = new Date(w.timestamp*1000).toLocaleString('ru-RU');
+          const isDeposit = w.type === 'deposit';
+          return h('div',{style:{display:'flex',gap:'8px',padding:'4px 0',borderBottom:'1px solid var(--border)',fontSize:'12px'}},
+            h('span',{style:{color:isDeposit?'var(--green)':'var(--red)',fontWeight:600,minWidth:'80px'}}, isDeposit ? '➕ Deposit' : '➖ Withdraw'),
+            h('span',{style:{fontWeight:600}}, (w.amount||0).toFixed(2) + ' TON'),
+            h('span',{style:{color: w.status==='completed'?'var(--green)':w.status==='pending'?'var(--gold)':'var(--red)',fontSize:'11px'}}, w.status),
+            h('span',{style:{color:'var(--dim)',marginLeft:'auto',fontSize:'11px'}}, wd)
+          );
+        }))
+  );
+
+  // Buildings
+  const buildBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'🏘️ Здания ('+buildings.length+')'),
+    h('div',{style:{display:'flex',gap:'6px',flexWrap:'wrap'}},
+      ...buildings.map(b => h('span',{style:{background:'var(--bg3)',border:'1px solid var(--border)',borderRadius:'6px',padding:'4px 8px',fontSize:'12px'}}, b.type + ' ур.' + b.level))
+    )
+  );
+
+  return h('div',null, backBtn, info, refBlock, walletBlock, buildBlock);
+}
+
+// ─── Market Maker ───
+
+let mmStatus = null, mmOrderbook = null, mmStats = null, mmLoading = false;
+let mmSelectedPair = 'food_gold';
+let mmImpactMult = 2;
+let mmImpactResult = null;
+let mmSellPair = 'food_gold', mmSellAmount = 1000, mmSellPrice = '';
+
+async function loadMMData() {
+  mmLoading = true;
+  try {
+    const [s, ob, st] = await Promise.all([
+      apiCall('/mm/status'),
+      apiCall('/mm/orderbook'),
+      apiCall('/mm/stats'),
+    ]);
+    mmStatus = s;
+    mmOrderbook = ob;
+    mmStats = st;
+  } catch(e) { console.error('MM load error:', e); }
+  mmLoading = false;
+}
+
+async function mmDoBuy(orderId) {
+  try {
+    await apiCall('/mm/buy', {method:'POST', body:JSON.stringify({order_id: orderId})});
+    await loadMMData(); render();
+  } catch(e) { alert('Buy error: '+e.message); }
+}
+
+async function mmDoCancel(orderId) {
+  try {
+    await apiCall('/mm/cancel', {method:'POST', body:JSON.stringify({order_id: orderId})});
+    await loadMMData(); render();
+  } catch(e) { alert('Cancel error: '+e.message); }
+}
+
+async function mmDoSell() {
+  try {
+    await apiCall('/mm/sell', {method:'POST', body:JSON.stringify({pair: mmSellPair, amount: mmSellAmount, pricePerUnit: parseFloat(mmSellPrice)})});
+    await loadMMData(); render();
+  } catch(e) { alert('Sell error: '+e.message); }
+}
+
+async function mmCalcImpact() {
+  try {
+    mmImpactResult = await apiCall('/mm/price-impact?pair='+mmSelectedPair+'&targetMultiplier='+mmImpactMult);
+    render();
+  } catch(e) { alert('Calc error: '+e.message); }
+}
+
+async function mmBuyAllBelow(pair, maxPrice) {
+  const ob = mmOrderbook?.[pair];
+  if (!ob) return;
+  const targets = ob.orders.filter(o => !o.isMM && !o.isSystem && o.pricePerUnit < maxPrice);
+  for (const o of targets) {
+    try { await apiCall('/mm/buy', {method:'POST', body:JSON.stringify({order_id: o.id})}); }
+    catch(e) { alert('Buy #'+o.id+' failed: '+e.message); break; }
+  }
+  await loadMMData(); render();
+}
+
+async function mmSaveAuto(overrides) {
+  try {
+    const cfg = { ...(mmStatus?.autoStrategy || {}), ...overrides };
+    await apiCall('/mm/auto-run', {method:'POST', body:JSON.stringify(cfg)});
+    await loadMMData(); render();
+  } catch(e) { alert('Auto config error: '+e.message); }
+}
+
+async function mmRunOnce() {
+  try {
+    const r = await apiCall('/mm/run-once', {method:'POST', body:'{}'});
+    const res = r.results || [];
+    const buys = res.filter(x => x.action === 'buy_and_relist');
+    const skips = res.filter(x => x.action === 'skip');
+    const fails = res.filter(x => x.action === 'buy_failed');
+    let msg = `Done: ${buys.length} bought & relisted`;
+    if (skips.length) msg += `\n${skips.map(s => s.pair + ': ' + s.reason).join('\n')}`;
+    if (fails.length) msg += `\n❌ ${fails.length} failed`;
+    if (buys.length) {
+      const totalProfit = buys.reduce((s,b)=>s+(b.profitIfFilled||0),0).toFixed(2);
+      msg += `\nExpected profit if all filled: ${totalProfit} gold`;
+    }
+    alert(msg);
+    await loadMMData(); render();
+  } catch(e) { alert('Run error: '+e.message); }
+}
+
+const PAIR_NAMES = {food_gold:'🍖 Food/Gold', wood_gold:'🪵 Wood/Gold', ore_gold:'⛏️ Ore/Gold', gold_ton:'🪙 Gold/TON'};
+
+function renderMMPage() {
+  if (mmLoading) return h('div',{className:'empty'},'Loading...');
+  if (!mmStatus) return h('div',{className:'empty'},'No MM data. Click tab again.');
+
+  const title = h('h2',{className:'section-title'},'🤖 Market Maker');
+
+  // ─── Balances ───
+  const bal = mmStatus.balances || {};
+  const balBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'💼 MM Account: '+mmStatus.username+' ('+mmStatus.playerId+')'),
+    h('div',{style:{display:'flex',gap:'16px',flexWrap:'wrap',marginBottom:'8px'}},
+      h('span',null,'💎 TON: '),h('b',{style:{color:'var(--blue)'}},String(bal.tons)),
+      h('span',null,' 🪙 Gold: '),h('b',{style:{color:'var(--gold)'}},String(bal.gold)),
+      h('span',null,' 🍖 Food: '),h('b',null,String(bal.food)),
+      h('span',null,' 🪵 Wood: '),h('b',null,String(bal.wood)),
+      h('span',null,' ⛏️ Ore: '),h('b',null,String(bal.ore))
+    ),
+    h('div',{style:{fontSize:'13px',color:'var(--dim)'}},
+      'MM Commission: 0% (exempt) | Game comm: '+(mmStatus.gameCommission||'?')+'% | Market lvl: '+mmStatus.marketLevel+' | Active orders: '+mmStatus.activeOrders
+    )
+  );
+
+  // ─── Auto strategy ───
+  const auto = mmStatus.autoStrategy || {};
+  let _autoMarkup = auto.markupPercent || 10;
+  let _autoInterval = auto.intervalSec || 300;
+  const autoBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'⚡ Auto Strategy'),
+    h('div',{style:{padding:'8px 10px',background:'rgba(74,159,212,0.1)',borderRadius:'8px',fontSize:'12px',color:'#aaa',lineHeight:'1.6',marginBottom:'10px'}},
+      'Скупает чужие ордера ≤ floor price, переставляет на markup% выше. ',
+      'MM освобождён от комиссии (комиссия = доход игры). ',
+      'Любой маркап > 0% = чистая прибыль. ',
+      'Текущий маркап ',h('b',{style:{color:'var(--green)'}},_autoMarkup+'%'),
+      ' → ',h('b',{style:{color:'var(--green)'}},'+'+_autoMarkup+'%'),' прибыль с каждой сделки.',
+      mmStatus.gameCommission ? ' (игровая комиссия аккаунта: '+mmStatus.gameCommission+'%)' : ''
+    ),
+    h('div',{className:'field-row'},
+      h('span',{className:'label'},'Status:'),
+      h('button',{className:'btn btn-xs',style:{background:auto.enabled?'var(--green)':'var(--red)'},onClick:()=>mmSaveAuto({enabled:!auto.enabled})}, auto.enabled?'✅ ON':'❌ OFF'),
+      h('button',{className:'btn btn-xs',style:{marginLeft:'8px'},onClick:mmRunOnce},'▶ Run once')
+    ),
+    h('div',{className:'field-row'},
+      h('span',{className:'label'},'Markup %:'),
+      h('input',{type:'number',className:'sm',value:String(_autoMarkup),step:'1',onInput:e=>{_autoMarkup=parseFloat(e.target.value)||10;}}),
+      h('span',{className:'label',style:{marginLeft:'12px'}},'Interval (s):'),
+      h('input',{type:'number',className:'sm',value:String(_autoInterval),step:'30',onInput:e=>{_autoInterval=parseInt(e.target.value)||300;}}),
+      h('button',{className:'btn btn-xs btn-save',style:{marginLeft:'8px'},onClick:()=>mmSaveAuto({markupPercent:_autoMarkup,intervalSec:_autoInterval})},'💾 Save')
+    )
+  );
+
+  // ─── Create sell order ───
+  const sellBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'📤 Create Sell Order'),
+    h('div',{className:'field-row'},
+      h('span',{className:'label'},'Pair:'),
+      h('select',{value:mmSellPair,onChange:e=>{mmSellPair=e.target.value;render();}},
+        ...Object.entries(PAIR_NAMES).map(([k,v])=>h('option',{value:k,selected:k===mmSellPair?'':undefined},v))
+      ),
+      h('span',{className:'label',style:{marginLeft:'12px'}},'Amount:'),
+      h('input',{type:'number',className:'sm',value:String(mmSellAmount),onInput:e=>{mmSellAmount=parseInt(e.target.value)||100;}}),
+      h('span',{className:'label',style:{marginLeft:'12px'}},'Price:'),
+      h('input',{type:'number',className:'sm',value:mmSellPrice,step:'0.01',placeholder:'per unit',onInput:e=>{mmSellPrice=e.target.value;}}),
+      h('button',{className:'btn btn-xs btn-save',style:{marginLeft:'8px'},onClick:mmDoSell},'Create')
+    )
+  );
+
+  // ─── Price Impact Calculator ───
+  const impactBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'📊 Price Impact Calculator'),
+    h('div',{className:'field-row'},
+      h('span',{className:'label'},'Pair:'),
+      h('select',{value:mmSelectedPair,onChange:e=>{mmSelectedPair=e.target.value;mmImpactResult=null;render();}},
+        ...Object.entries(PAIR_NAMES).map(([k,v])=>h('option',{value:k,selected:k===mmSelectedPair?'':undefined},v))
+      ),
+      h('span',{className:'label',style:{marginLeft:'12px'}},'Target x:'),
+      ...([1.5,2,3,5,10].map(m=>
+        h('button',{className:'btn btn-xs'+(mmImpactMult===m?' btn-save':''),style:{marginLeft:'4px'},onClick:()=>{mmImpactMult=m;mmCalcImpact();}}, m+'x')
+      )),
+      h('input',{type:'number',className:'xs',value:String(mmImpactMult),step:'0.5',style:{marginLeft:'8px'},onInput:e=>{mmImpactMult=parseFloat(e.target.value)||2;}}),
+      h('button',{className:'btn btn-xs',style:{marginLeft:'4px'},onClick:mmCalcImpact},'Calc')
+    ),
+    mmImpactResult ? h('div',{style:{marginTop:'12px',padding:'10px',background:'var(--bg3)',borderRadius:'8px',fontSize:'13px',lineHeight:'1.8'}},
+      h('div',null,'Floor price: ',h('b',{style:{color:'var(--gold)'}},String(mmImpactResult.floorPrice))),
+      h('div',null,'Target price (',mmImpactResult.targetMultiplier+'x): ',h('b',{style:{color:'var(--red)'}},String(mmImpactResult.targetPrice))),
+      h('div',null,'Orders to buy: ',h('b',null,String(mmImpactResult.ordersToConsume))),
+      h('div',null,'Total cost: ',h('b',{style:{color:'var(--blue)'}},mmImpactResult.totalCost+' gold')),
+      h('div',null,'Resources acquired: ',h('b',null,String(mmImpactResult.totalResourcesAcquired))),
+      h('div',null,'New floor after: ',h('b',{style:{color:'var(--green)'}},String(mmImpactResult.effectiveNewFloor))),
+      h('div',null,'Buyer commission: '+mmImpactResult.buyerCommission),
+      mmImpactResult.ordersToConsume > 0 ? h('button',{className:'btn btn-xs btn-danger',style:{marginTop:'8px'},onClick:()=>mmBuyAllBelow(mmSelectedPair,mmImpactResult.targetPrice)},'🔥 Execute: buy all '+mmImpactResult.ordersToConsume+' orders') : null
+    ) : null
+  );
+
+  // ─── Order Book ───
+  const obPairs = Object.entries(mmOrderbook || {});
+  const obBlocks = obPairs.map(([pair, data]) => {
+    const orders = (data.orders || []).slice(0, 30);
+    const rows = orders.map(o => {
+      const style = o.isMM ? {background:'rgba(204,85,85,0.15)'} : o.isNPC ? {background:'rgba(255,255,255,0.02)'} : {};
+      return h('tr',{style},
+        h('td',{style:{padding:'3px 8px',fontSize:'12px'}}, String(o.id)),
+        h('td',{style:{padding:'3px 8px',fontSize:'12px',color:o.isMM?'var(--red)':''}}, o.sellerName?.slice(0,15) + (o.isMM?' (MM)':'')),
+        h('td',{style:{padding:'3px 8px',fontSize:'12px',textAlign:'right'}}, String(o.amount)),
+        h('td',{style:{padding:'3px 8px',fontSize:'12px',textAlign:'right',color:'var(--gold)'}}, String(o.pricePerUnit)),
+        h('td',{style:{padding:'3px 8px',fontSize:'12px',textAlign:'right'}}, String(o.totalCost)),
+        h('td',{style:{padding:'3px 8px',fontSize:'12px'}},
+          o.isMM
+            ? h('button',{className:'btn btn-xs btn-danger',onClick:()=>mmDoCancel(o.id)},'Cancel')
+            : h('button',{className:'btn btn-xs',onClick:()=>mmDoBuy(o.id)},'Buy')
+        )
+      );
+    });
+
+    return h('div',{className:'level',style:{marginBottom:'12px'}},
+      h('div',{style:{display:'flex',justifyContent:'space-between',alignItems:'center',marginBottom:'8px'}},
+        h('h3',{style:{color:'var(--gold)'}}, (PAIR_NAMES[pair]||pair)),
+        h('span',{style:{fontSize:'12px',color:'var(--dim)'}},
+          'Floor: '+data.floorPrice+' | Orders: '+data.orderCount+' | Vol: '+data.totalVolume
+        )
+      ),
+      h('table',{style:{width:'100%',borderCollapse:'collapse'}},
+        h('thead',null,h('tr',null,
+          ...['ID','Seller','Amount','Price','Total',''].map(hdr=>
+            h('th',{style:{padding:'4px 8px',fontSize:'11px',color:'var(--dim)',textAlign:hdr==='Amount'||hdr==='Price'||hdr==='Total'?'right':'left',borderBottom:'1px solid var(--border)'}},hdr)
+          )
+        )),
+        h('tbody',null,...rows)
+      )
+    );
+  });
+
+  // ─── Stats ───
+  const st = mmStats?.stats || {};
+  const profit = st.totalProfit || 0;
+  const statsBlock = h('div',{className:'level',style:{marginBottom:'16px'}},
+    h('h3',{style:{color:'var(--gold)',marginBottom:'8px'}},'📈 MM Statistics'),
+    h('div',{style:{display:'flex',gap:'16px',flexWrap:'wrap',fontSize:'13px',marginBottom:'12px'}},
+      h('div',{style:{padding:'8px 14px',background:'rgba(59,130,246,0.1)',borderRadius:'8px'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)'}},'Bought'),
+        h('div',null,h('b',null,String(st.totalBuys||0)),' orders · ',h('b',{style:{color:'var(--red)'}},String(st.totalSpent||0)),' gold')
+      ),
+      h('div',{style:{padding:'8px 14px',background:'rgba(251,191,36,0.1)',borderRadius:'8px'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)'}},'Listed'),
+        h('div',null,h('b',null,String(st.totalSells||0)),' orders · ',h('b',{style:{color:'var(--gold)'}},String(st.totalListedValue||0)),' gold')
+      ),
+      h('div',{style:{padding:'8px 14px',background:'rgba(34,197,94,0.1)',borderRadius:'8px'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)'}},'Filled (sold)'),
+        h('div',null,h('b',null,String(st.totalFilled||0)),' orders · ',h('b',{style:{color:'var(--green)'}},String(st.totalRevenue||0)),' gold')
+      ),
+      h('div',{style:{padding:'8px 14px',background:profit>=0?'rgba(34,197,94,0.15)':'rgba(239,68,68,0.15)',borderRadius:'8px',border:profit>=0?'1px solid rgba(34,197,94,0.3)':'1px solid rgba(239,68,68,0.3)'}},
+        h('div',{style:{fontSize:'11px',color:'var(--dim)'}},'Net P&L'),
+        h('div',null,h('b',{style:{color:profit>=0?'var(--green)':'var(--red)',fontSize:'16px'}}, (profit>=0?'+':'')+String(profit)+' gold'))
+      )
+    ),
+    (mmStats?.recentLog || []).length > 0 ? h('table',{style:{width:'100%',borderCollapse:'collapse'}},
+      h('thead',null,h('tr',null,
+        ...['Time','Action','Pair','Amount','Price','Cost/Revenue'].map(hdr=>
+          h('th',{style:{padding:'3px 8px',fontSize:'11px',color:'var(--dim)',textAlign:'left',borderBottom:'1px solid var(--border)'}},hdr)
+        )
+      )),
+      h('tbody',null,...(mmStats.recentLog || []).slice(0,50).map(e=>{
+        const actionColor = e.action==='buy'?'var(--blue)':e.action==='filled'?'#22c55e':'var(--gold)';
+        const actionLabel = e.action==='buy'?'BUY':e.action==='filled'?'FILLED':'LISTED';
+        return h('tr',null,
+          h('td',{style:{padding:'2px 8px',fontSize:'11px'}}, new Date(e.timestamp*1000).toLocaleString('ru-RU',{hour:'2-digit',minute:'2-digit',day:'2-digit',month:'2-digit'})),
+          h('td',{style:{padding:'2px 8px',fontSize:'11px',color:actionColor,fontWeight:'bold'}}, actionLabel),
+          h('td',{style:{padding:'2px 8px',fontSize:'11px'}}, e.pair),
+          h('td',{style:{padding:'2px 8px',fontSize:'11px',textAlign:'right'}}, String(e.amount)),
+          h('td',{style:{padding:'2px 8px',fontSize:'11px',textAlign:'right'}}, String(e.price)),
+          h('td',{style:{padding:'2px 8px',fontSize:'11px',textAlign:'right',color:e.action==='filled'?'var(--green)':''}}, e.action==='filled'? '+'+String(e.revenue||e.totalCost) : String(e.totalCost))
+        );
+      }))
+    ) : h('div',{style:{fontSize:'13px',color:'var(--dim)'}},'No trades yet')
+  );
+
+  return h('div',null, title, balBlock, autoBlock, sellBlock, impactBlock, ...obBlocks, statsBlock);
+}
+
+render();
+</script>
+</body>
+</html>
