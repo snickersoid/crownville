@@ -3,12 +3,18 @@ import * as api from '../api';
 import { UiIcon, ResIcon } from '../contexts/UiIconsContext';
 import { useT } from '../i18n/index.jsx';
 import TonDisclaimer from './TonDisclaimer';
+import { playSound } from '../utils/sound';
 import './GamesPanel.css';
 
 // Emoji fallbacks — used only inside toast strings (notify) where JSX can't go.
 const CUR_ICON = { gold: '🪙', tons: '💎' };
 
 // Visible currency icon — same custom art as the top resource bar.
+// Картинки игр в стиле ярмарки (Flow, Олег 2026-12-19)
+function FI({ n, size = 26 }) {
+  return <img className="fx-gi" src={`/assets/fair/games/${n}.webp`} alt="" draggable="false" style={{ width: size, height: size, objectFit: 'contain' }} />;
+}
+
 function CurIcon({ cur, size = 14 }) {
   return cur === 'tons'
     ? <UiIcon id="currency_ton" size={size} />
@@ -24,7 +30,7 @@ function capInfo(cur, n, cfg) {
 }
 function limitVars(cfg) {
   const lim = cfg?.betLimits?.tons || {};
-  return { min: lim.min ?? 0.1, max: lim.max ?? 2, maxWin: cfg?.maxWin?.tons ?? 20, maxWinTon: cfg?.maxWin?.tons ?? 20,
+  return { min: lim.min ?? 0.01, max: lim.max ?? 2, maxWin: cfg?.maxWin?.tons ?? 20, maxWinTon: cfg?.maxWin?.tons ?? 20,
     maxWinGold: (cfg?.maxWin?.gold ?? 5000000).toLocaleString('ru-RU'), daily: cfg?.dailyTonWagerCap ?? 100 };
 }
 function curName(cur, t) { return cur === 'tons' ? 'GRAM' : t('games.gold'); }
@@ -107,10 +113,12 @@ export default function CasinoSection({ onReload }) {
 
   useEffect(() => { load(); }, [load]);
 
+  // Олег 20.12: ставка по умолчанию 0,1 GRAM, голдой — то же по курсу (min голды = 0,01 GRAM по курсу).
+  const limMin = overview?.config?.betLimits?.[currency]?.min;
   useEffect(() => {
-    const lim = overview?.config?.betLimits?.[currency];
-    if (lim) setBet(currency === 'tons' ? 0.5 : 500);
-  }, [currency]); // eslint-disable-line
+    if (limMin == null) return;
+    setBet(currency === 'tons' ? 0.1 : Math.round(limMin * 10));
+  }, [currency, limMin]); // eslint-disable-line
 
   // Stable: only updates local balances. It must NOT trigger a host reload —
   // doing so on every poll caused a render→re-poll feedback loop (rate-limit).
@@ -132,9 +140,9 @@ export default function CasinoSection({ onReload }) {
   return (
     <div className="cg-section" style={{ position: 'relative' }}>
       <div className="cg-tabs">
-        {[['crash', 'game_crash'], ['mines', 'game_mines'], ['plinko', 'game_plinko'], ['ladder', 'game_ladder']].map(([id, icon]) => (
+        {[['crash', 'crash'], ['slots', 'slots/crown'], ['mines', 'keg'], ['plinko', 'plinko'], ['ladder', 'ladder']].map(([id, icon]) => (
           <button key={id} className={`cg-tab ${tab === id ? 'active' : ''}`} onClick={() => setTab(id)}>
-            <UiIcon id={icon} size={26} />
+            <FI n={icon} size={34} />
             <span className="cg-tab__lbl">{t(`games.tabs.${id}`)}</span>
           </button>
         ))}
@@ -154,6 +162,7 @@ export default function CasinoSection({ onReload }) {
       <div className="cg-body">
         {tab === 'crash' && <Crash currency={currency} bet={bet} guardTon={guardTon} notify={notify} syncBalances={syncBalances} celebrate={celebrate} overview={overview} />}
         {tab === 'mines' && <Mines currency={currency} bet={bet} guardTon={guardTon} notify={notify} syncBalances={syncBalances} celebrate={celebrate} overview={overview} reload={load} />}
+        {tab === 'slots' && <Slots currency={currency} bet={bet} guardTon={guardTon} notify={notify} syncBalances={syncBalances} celebrate={celebrate} overview={overview} />}
         {tab === 'plinko' && <Plinko currency={currency} bet={bet} guardTon={guardTon} notify={notify} syncBalances={syncBalances} celebrate={celebrate} overview={overview} />}
         {tab === 'ladder' && <Ladder currency={currency} bet={bet} guardTon={guardTon} notify={notify} syncBalances={syncBalances} celebrate={celebrate} overview={overview} reload={load} />}
       </div>
@@ -178,7 +187,7 @@ export default function CasinoSection({ onReload }) {
       {win && (
         <div className="cg-win-overlay">
           <div className="cg-win-pop">
-            <div className="cg-win-coins"><CurIcon cur={win.currency} size={44} /></div>
+            <div className="cg-win-coins"><FI n="coins" size={84} /></div>
             <div className="cg-win-amt">+{fmt(win.currency, win.amount)} <CurIcon cur={win.currency} size={18} /></div>
             {win.mult ? <div className="cg-win-mult">×{win.mult}</div> : null}
             {(() => { const cap = overview?.config?.maxWin?.[win.currency]; return cap && win.amount >= cap - 1e-9 ? <div className="cg-win-cap">{t('games.cappedWin', { maxWin: fmt(win.currency, cap) })}</div> : null; })()}
@@ -193,7 +202,7 @@ export default function CasinoSection({ onReload }) {
 
 function BetBar({ currency, setCurrency, bet, setBet, limits }) {
   const { t } = useT();
-  const step = currency === 'tons' ? 0.1 : 100;
+  const step = currency === 'tons' ? 0.01 : Math.max(1, limits.min || 100); // шаг 0,01 GRAM или то же в голде
   const adj = (f) => setBet(v => {
     let n = currency === 'tons' ? +(+v * f).toFixed(4) : Math.floor(+v * f);
     n = Math.max(limits.min, Math.min(limits.max, n));
@@ -243,6 +252,66 @@ function BetBar({ currency, setCurrency, bet, setBet, limits }) {
 }
 
 // ─────────────────────────── CRASH ───────────────────────────
+// График полёта (Олег 2026-12-19): золотая кривая растёт от угла, василиск летит
+// на её кончике; на обрыве — резкий красный срыв вниз, василиск падает, вспышка.
+// Только рисунок: множитель и обрыв по-прежнему приходят с сервера.
+const CC_W = 100; const CC_H = 60;
+function CrashChart({ status, mult, growth }) {
+  const running = status === 'running';
+  const crashed = status === 'crashed';
+  const m = Math.max(1, mult || 1);
+  const g = growth > 0 ? growth : 0.06;
+  const tNow = (running || crashed) ? Math.log(m) / g : 0;
+  const xMax = Math.max(6, tNow * 1.18);
+  const yMax = Math.max(1.6, 1 + (m - 1) * 1.12);
+  const X = (t) => 4 + (t / xMax) * (CC_W - 14);
+  const Y = (v) => CC_H - 4 - ((v - 1) / (yMax - 1)) * (CC_H - 14);
+  const pts = [];
+  const N = 48;
+  for (let i = 0; i <= N; i++) {
+    const t = (tNow * i) / N;
+    pts.push([X(t), Y(Math.exp(g * t))]);
+  }
+  const line = pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ');
+  const tip = pts[pts.length - 1];
+  const prev = pts[Math.max(0, pts.length - 4)];
+  const angle = Math.atan2(tip[1] - prev[1], tip[0] - prev[0]) * 180 / Math.PI; // отрицательный = вверх
+  const show = running || crashed;
+  return (
+    <div className={`cg-cc ${crashed ? 'cg-cc--crashed' : ''}`}>
+      <svg className="cg-cc__svg" viewBox={`0 0 ${CC_W} ${CC_H}`} preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="ccFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stopColor="#ffd76b" stopOpacity="0.45" />
+            <stop offset="1" stopColor="#ffd76b" stopOpacity="0" />
+          </linearGradient>
+        </defs>
+        {[0.25, 0.5, 0.75].map(f => (
+          <line key={f} x1="4" x2={CC_W - 4} y1={CC_H * f} y2={CC_H * f} className="cg-cc__grid" vectorEffect="non-scaling-stroke" />
+        ))}
+        {show && tNow > 0 && (
+          <>
+            <path d={`${line} L${tip[0].toFixed(2)} ${CC_H - 4} L4 ${CC_H - 4} Z`} fill="url(#ccFill)" className="cg-cc__area" />
+            <path d={line} className="cg-cc__line" vectorEffect="non-scaling-stroke" />
+            {crashed && <path d={`M${tip[0].toFixed(2)} ${tip[1].toFixed(2)} L${(tip[0] + 2).toFixed(2)} ${CC_H - 4}`} className="cg-cc__drop" vectorEffect="non-scaling-stroke" />}
+          </>
+        )}
+      </svg>
+      {show ? (
+        <div className={`cg-cc__rider ${crashed ? 'cg-cc__rider--fall' : ''}`}
+          style={{ left: `${(tip[0] / CC_W) * 100}%`, top: `${(tip[1] / CC_H) * 100}%`, '--a': `${Math.max(-70, Math.min(10, angle))}deg` }}>
+          <div className="cg-dragon" style={{ '--fly': `${m < 2 ? 0.42 : m < 4 ? 0.34 : m < 8 ? 0.27 : 0.2}s` }} />
+        </div>
+      ) : (
+        <div className="cg-cc__rider cg-cc__rider--idle" style={{ left: '12%', top: '84%', '--a': '-20deg' }}><div className="cg-dragon" style={{ '--fly': '0.6s' }} /></div>
+      )}
+      {crashed && (
+        <div className="cg-cc__boom" style={{ left: `${(tip[0] / CC_W) * 100}%`, top: `${(tip[1] / CC_H) * 100}%` }}><FI n="boom" size={64} /></div>
+      )}
+    </div>
+  );
+}
+
 function Crash({ currency, bet, guardTon, notify, syncBalances, celebrate, overview }) {
   const { t } = useT();
   const [state, setState] = useState(null);
@@ -335,9 +404,9 @@ function Crash({ currency, bet, guardTon, notify, syncBalances, celebrate, overv
     <div className="cg-crash">
       <Hint id="crash" cfg={overview?.config} />
       <div className={`cg-crash-screen ${crashed ? 'crashed' : status === 'running' ? 'running' : ''}`}>
-        <div className="cg-crash-basilisk" style={{ transform: `translateY(${status === 'running' ? -Math.min(60, (mult - 1) * 12) : 0}px)` }}><UiIcon id="game_crash" size={48} /></div>
+        <CrashChart status={status} mult={mult} growth={round?.growth || snap.current.growth || 0.06} />
         <div className="cg-crash-mult">
-          {crashed ? <span className="boom"><UiIcon id="crash_boom" size={26} /> ×{round.crashPoint}</span> : `×${mult.toFixed(2)}`}
+          {crashed ? <span className="boom"><FI n="boom" size={34} /> ×{round.crashPoint}</span> : `×${mult.toFixed(2)}`}
         </div>
         <div className="cg-crash-sub">
           {status === 'betting' && t('games.crash.startsIn', { n: Math.ceil((round.startsInMs || 0) / 1000) })}
@@ -358,7 +427,7 @@ function Crash({ currency, bet, guardTon, notify, syncBalances, celebrate, overv
         ) : crashed ? (
           <button className="cg-btn big" disabled>{nextInS > 0 ? t('games.crash.newRoundIn', { n: nextInS }) : t('games.crash.preparing')}</button>
         ) : myBet ? (
-          <button className="cg-btn big" disabled>{t('games.crash.betAcceptedWaiting')} <UiIcon id="game_crash" size={16} /></button>
+          <button className="cg-btn big" disabled>{t('games.crash.betAcceptedWaiting')} <FI n="crash" size={18} /></button>
         ) : (
           <>
             <div className="cg-auto">
@@ -381,6 +450,88 @@ function Crash({ currency, bet, guardTon, notify, syncBalances, celebrate, overv
           </div>
         ))}
       </div>
+    </div>
+  );
+}
+
+// ─────────────────────────── SLOTS («Однорукий бандит», Олег 2026-12-19) ───────────────────────────
+const SLOT_IDS = ['crown', 'egg', 'ruby', 'emerald', 'coin', 'bell', 'horseshoe', 'grapes', 'potion'];
+// Автомат без рычага + отдельный рычаг (Flow, Олег 20.12): рычаг анимируется при каждом вращении.
+const SLOT_REEL_POS = [[24.6, 37.1], [39.3, 51.9], [54.2, 66.6]]; // окна барабанов на slot-machine-nolever.webp, % ширины
+const SLOT_REEL_Y = [48.5, 64.0];                                  // % высоты
+const SLOT_STRIP = 18;
+const slotSrc = (id) => `/assets/fair/games/slots/${id}.webp`;
+
+function Slots({ currency, bet, guardTon, notify, syncBalances, celebrate, overview }) {
+  const { t } = useT();
+  const table = overview?.slotsTable;
+  const [busy, setBusy] = useState(false);
+  const [strips, setStrips] = useState(() => [0, 1, 2].map(i => [SLOT_IDS[(i * 3) % 9]]));
+  const [spinKey, setSpinKey] = useState(0);
+  const [win, setWin] = useState(null);
+  const [pull, setPull] = useState(0); // счётчик рывков рычага: новый ключ = анимация заново
+
+  const spin = () => guardTon(bet, async () => {
+    setBusy(true); setWin(null); setPull(p => p + 1);
+    try {
+      const r = await api.slotsSpin(currency, bet);
+      if (r?.error) throw new Error(r.error);
+      // полоса: текущий символ сверху, случайные, в конце — выпавший
+      setStrips(prev => prev.map((s, i) => {
+        const fill = Array.from({ length: SLOT_STRIP + i * 6 }, () => SLOT_IDS[Math.floor(Math.random() * 9)]);
+        return [s[s.length - 1], ...fill, r.reels[i]];
+      }));
+      setSpinKey(k => k + 1);
+      playSound('spin');
+      [0, 1, 2].forEach(i => setTimeout(() => playSound('tick'), 1100 + i * 450));
+      setTimeout(() => {
+        syncBalances(r);
+        const delta = r.win - bet;
+        if (r.win > 0) {
+          setWin(r);
+          playSound('win');
+          if (delta > 0) celebrate?.({ amount: delta, currency, mult: r.mult });
+          notify(`${t('games.plinko.winToast', { m: r.mult, amount: fmt(currency, Math.max(0, delta)) })} ${CUR_ICON[currency]}`, 'ok');
+        } else {
+          notify(`${t('games.plinko.lossToast', { m: 0, amount: fmt(currency, bet) })} ${CUR_ICON[currency]}`, 'err');
+        }
+        setBusy(false);
+      }, 1100 + 2 * 450 + 250);
+    } catch (e) { notify(errText(e, t), 'err'); setBusy(false); }
+  });
+
+  return (
+    <div className="cg-slots">
+      <div className={`cg-slot-machine ${busy ? 'is-spinning' : ''} ${win ? 'is-win' : ''}`}>
+        <img className="cg-slot-machine__art" src="/assets/fair/games/slot-machine-nolever.webp" alt="" draggable="false" />
+        {SLOT_REEL_POS.map(([x0, x1], i) => (
+          <div key={i} className="cg-reel" style={{ left: `${x0}%`, width: `${x1 - x0}%`, top: `${SLOT_REEL_Y[0]}%`, height: `${SLOT_REEL_Y[1] - SLOT_REEL_Y[0]}%` }}>
+            <div key={`${spinKey}-${i}`} className="cg-reel__strip"
+              style={{ '--n': strips[i].length - 1, '--d': `${1.1 + i * 0.45}s` }}>
+              {strips[i].map((id, j) => <div key={j} className="cg-reel__cell"><img src={slotSrc(id)} alt="" draggable="false" /></div>)}
+            </div>
+          </div>
+        ))}
+        <button type="button" className="cg-slot-lever" disabled={busy} onClick={spin} aria-label="lever">
+          <img key={pull} className={`cg-slot-lever__img ${pull ? 'is-pulled' : ''}`} src="/assets/fair/games/slot-lever.webp" alt="" draggable="false" />
+        </button>
+      </div>
+
+      <button className="cg-btn primary big" disabled={busy} onClick={spin}>
+        {t('games.slots.spinFor', { amount: fmt(currency, bet) })} <CurIcon cur={currency} size={15} />
+      </button>
+
+      {table && (
+        <div className="cg-paytable">
+          {SLOT_IDS.map(id => (
+            <div key={id} className="cg-paytable__row">
+              <img className="cg-paytable__one" src={slotSrc(id)} alt="" />
+              <span className="cg-paytable__pay"><small>3×</small> ×{table.pay3?.[id]}</span>
+              <span className="cg-paytable__pay cg-paytable__pay--two"><small>2×</small> ×{table.pay2?.[id]}</span>
+            </div>
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -440,7 +591,7 @@ function Mines({ currency, bet, guardTon, notify, syncBalances, celebrate, overv
               className={`cg-cell ${opened ? 'gem' : ''} ${isBomb ? 'bomb' : ''} ${done && !opened && !isBomb ? 'dim' : ''}`}
               disabled={!active || opened || busy}
               onClick={() => reveal(i)}>
-              {opened ? <UiIcon id="mines_gem" size={26} /> : isBomb ? <UiIcon id="game_mines" size={26} /> : ''}
+              {opened ? <FI n="gem" size={30} /> : isBomb ? <FI n="keg" size={30} /> : ''}
             </button>
           );
         })}
@@ -465,6 +616,10 @@ function Mines({ currency, bet, guardTon, notify, syncBalances, celebrate, overv
 function Plinko({ currency, bet, guardTon, notify, syncBalances, celebrate, overview }) {
   const { t } = useT();
   const ROWS = overview?.config?.plinko?.rows || 12;
+  const PS = 92 / (ROWS + 1);                  // шаг сетки, % ширины доски
+  const pinTop = (r) => 6 + ((r + 1) / ROWS) * 86;
+  const bucketLbl = (m) => (m >= 10 ? Math.round(m) : m >= 1 ? +m.toFixed(1) : +m.toFixed(1)).toString().replace(/^0\./, '0.');
+  const bucketHeat = (m) => (m >= 10 ? 'hot' : m >= 2 ? 'warm' : m >= 1 ? 'even' : 'cold');
   const [risk, setRisk] = useState('medium');
   const [busy, setBusy] = useState(false);
   const [ball, setBall] = useState(null);     // { left, top } in %  (null = hidden)
@@ -477,14 +632,16 @@ function Plinko({ currency, bet, guardTon, notify, syncBalances, celebrate, over
   // Convert the server-provided left/right path into screen positions so the
   // ball visibly bounces down the pyramid into its final bucket.
   const pathToPoints = (path) => {
+    // Одна сетка со штырьками и корзинами (Олег 2026-12-19): шаг S% по ширине.
     let rights = 0;
-    const pts = [{ left: 50, top: 1 }];
+    const pts = [{ left: 50, top: 0 }];
     for (let r = 0; r < ROWS; r++) {
       if (path[r]) rights++;
       const k = r + 1;
       const half = 2 * rights - k;            // -k..+k
-      pts.push({ left: 50 + (half / ROWS) * 42, top: 1 + (k / ROWS) * 90 });
+      pts.push({ left: 50 + half * PS / 2, top: pinTop(r) - 4 });
     }
+    pts.push({ left: pts[pts.length - 1].left, top: 100 });
     return pts;
   };
 
@@ -504,7 +661,13 @@ function Plinko({ currency, bet, guardTon, notify, syncBalances, celebrate, over
         syncBalances(r);
         const delta = r.win - bet;
         if (delta > 0) celebrate?.({ amount: delta, currency, mult: r.mult });
-        notify(delta >= 0 ? `${t('games.plinko.winToast', { m: r.mult, amount: fmt(currency, delta) })} ${CUR_ICON[currency]}` : t('games.plinko.multOnly', { m: r.mult }), delta >= 0 ? 'ok' : 'err');
+        // Олег 2026-12-19: на ×0.5/×0.3 писать, сколько ушло в минус.
+        notify(
+          delta > 0 ? `${t('games.plinko.winToast', { m: r.mult, amount: fmt(currency, delta) })} ${CUR_ICON[currency]}`
+            : delta < 0 ? `${t('games.plinko.lossToast', { m: r.mult, amount: fmt(currency, -delta) })} ${CUR_ICON[currency]}`
+              : t('games.plinko.multOnly', { m: r.mult }),
+          delta >= 0 ? 'ok' : 'err',
+        );
         setTimeout(() => { setBall(null); setBusy(false); }, 1100);
       }, 110);
     } catch (e) { notify(errText(e, t), 'err'); setBall(null); setBusy(false); }
@@ -519,18 +682,21 @@ function Plinko({ currency, bet, guardTon, notify, syncBalances, celebrate, over
         ))}
       </div>
 
-      <div className="cg-plinko-board">
+      <div className="cg-plinko-board cg-plinko-board--grid">
         {Array.from({ length: ROWS }).map((_, row) => (
-          <div className="cg-pin-row" key={row}>
-            {Array.from({ length: row + 2 }).map((__, c) => <span className="cg-pin" key={c} />)}
-          </div>
+          Array.from({ length: row + 2 }).map((__, c) => (
+            <span className="cg-pin" key={`${row}-${c}`}
+              style={{ left: `${50 + (2 * c - (row + 1)) * PS / 2}%`, top: `${pinTop(row)}%` }} />
+          ))
         ))}
         {ball && <div className="cg-plinko-ball" style={{ left: `${ball.left}%`, top: `${ball.top}%` }} />}
       </div>
 
-      <div className="cg-buckets">
+      <div className="cg-buckets cg-buckets--grid" style={{ width: `${PS * table.length}%` }}>
         {table.map((m, i) => (
-          <span key={i} className={`cg-bucket ${hitBucket === i ? 'hit' : ''} ${m >= 2 ? 'big' : m < 1 ? 'low' : ''}`}>×{m}</span>
+          <span key={i} title={`×${m}`} className={`cg-bucket cg-bucket--${bucketHeat(m)} ${hitBucket === i ? 'hit' : ''}`}>
+            <span className="cg-bucket__x">×</span>{bucketLbl(m)}
+          </span>
         ))}
       </div>
 
@@ -599,7 +765,7 @@ function Ladder({ currency, bet, guardTon, notify, syncBalances, celebrate, over
               <div className="cg-doors">
                 {Array.from({ length: tiles }).map((__, d) => (
                   <button key={d} className="cg-door" disabled={!isCurrent || busy} onClick={() => pick(d)}>
-                    {passed ? '✓' : isCurrent ? <UiIcon id="ladder_door" size={22} /> : ''}
+                    {passed ? '✓' : isCurrent ? <FI n="door" size={26} /> : ''}
                   </button>
                 ))}
               </div>

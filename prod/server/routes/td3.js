@@ -1,7 +1,8 @@
 // «Битва за долину» — ПРОД (15.12.2026, Олег: «оставляем на прод, по месту будем дорабатывать»).
 // Штурм и оборона на поле долины; укрепления, Крепость 1–5 и «Улучшения» берутся из игры.
 // Бой БЕЗ потерь армии, без добычи и без рейтинга: итог только пишется в лог.
-// Скин поля, замка и обеих армий — скин ЗАЩИТНИКА (Олег 15.12): берётся из витрины королевств (kingdom_views.skin).
+// Скин поля, замка и армии защиты — скин ЗАЩИТНИКА (Олег 15.12): берётся из витрины королевств (kingdom_views.skin).
+// ATKSKIN-2012 (Олег 20.12: «нападаю — хочу видеть своих воинов, со своего скина»): армия нападающего — скин НАПАДАЮЩЕГО (atkStyle).
 // Выключатель без пересборки: настройка valley_off = 1 → кнопки отвечают «режим закрыт».
 import { Router } from 'express';
 import db from '../db.js';
@@ -62,11 +63,11 @@ function sideOf(id) {
   };
 }
 const hasTroops = (t) => TYPES.some((k) => Number(t[k]) > 0);
-function cfgOf(mode, atk, def, enemyName, training, skin) {
+function cfgOf(mode, atk, def, enemyName, training, skin, atkSkin) {
   return {
     ok: true, test: true, training, mode, enemyName,
     atkTroops: atk.troops, defTroops: def.troops, atkPow: atk.power, defPow: def.power,
-    fort: def.fort, castleLevel: def.castleLevel, style: skin, atkStyle: skin, store: def.store,
+    fort: def.fort, castleLevel: def.castleLevel, style: skin, atkStyle: atkSkin || skin, store: def.store,
     atkRes: atk.research || {}, defRes: def.research || {},
   };
 }
@@ -119,7 +120,7 @@ router.post('/start', async (req, res) => {
   // Без потерь: слабая или пустая армия — «учебная армия» равной силы, чтобы было во что играть.
   let training = false;
   if (!hasTroops(atk.troops) || atk.power < Math.max(20000, def.power * 0.5)) { training = true; atk.troops = { ...TRAINING }; atk.power = Math.max(def.power, 200000); }
-  res.json({ ...cfgOf('attack', atk, def, def.name, training, await skinOf(targetId)), targetId });
+  res.json({ ...cfgOf('attack', atk, def, def.name, training, await skinOf(targetId), await skinOf(me)), targetId });
 });
 
 // Настоящий PvP в долине (Олег 15.12: «итог считает старый бой»): бой уже начат /api/battle/start,
@@ -131,8 +132,9 @@ router.post('/fight', async (req, res) => {
   const tp = targetId && targetId !== me ? db.getPlayer(targetId) : null;
   const def = tp && !tp.isBot ? sideOf(targetId) : null;
   const skin = def ? await skinOf(targetId) : 'classic';
+  const atkSkin = await skinOf(me);
   res.json({
-    ok: true, fort: def?.fort || {}, castleLevel: def?.castleLevel || 1, style: skin, atkStyle: skin,
+    ok: true, fort: def?.fort || {}, castleLevel: def?.castleLevel || 1, style: skin, atkStyle: atkSkin,
     store: def?.store || {}, atkRes: atk.research || {}, defRes: def?.research || {},
   });
 });
@@ -144,12 +146,15 @@ export function liveSideCfg(atkId, defId, sendTroops, defTroops) {
   const c = _skin.get(String(defId));
   const skin = c ? c.skin : 'classic';
   skinOf(String(defId)).catch(() => {});
+  const ca = _skin.get(String(atkId));
+  const atkSkin = ca ? ca.skin : 'classic';
+  skinOf(String(atkId)).catch(() => {});
   let atkPow = 1;
   try { const p = db.getPlayer(atkId); atkPow = Math.round(getArmyPower(sendTroops || {}, getResearchBonuses(p.research), getPlayerHeroBonuses(p), getClanBonuses(atkId))); } catch { /* */ }
   let defPow = def.power;
   try { const p = db.getPlayer(defId); defPow = Math.round(getArmyPower(defTroops || p.troops || {}, getResearchBonuses(p.research), getPlayerHeroBonuses(p), getClanBonuses(defId))); } catch { /* */ }
   return {
-    ok: true, real: true, fort: def.fort, castleLevel: def.castleLevel, style: skin, atkStyle: skin, store: def.store,
+    ok: true, real: true, fort: def.fort, castleLevel: def.castleLevel, style: skin, atkStyle: atkSkin, store: def.store,
     atkRes: atk.research || {}, defRes: def.research || {}, atkPow: Math.max(1, atkPow), defPow: Math.max(1, defPow),
   };
 }

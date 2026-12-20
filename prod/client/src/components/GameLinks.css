@@ -55,3 +55,13 @@ body.tg-fullscreen .gamelinks--bar.gamelinks--dock { padding-top: calc(5px + env
 /* 12.12 (Олег): общая стопка предметов титульной — здания, замки, сад и декор в одном слое, порядок задаёт useFloatDrag */
 .village-overlay.title-stack { top: 0; display: block; z-index: 0; }
 .title-stack > .village-overlay { z-index: auto; }
+
+/* CAP-2012: подписи не рвутся посреди слова; на узких экранах чуть мельче, в крайнем случае многоточие */
+.gamelinks__cap { overflow-wrap: normal; word-break: normal; hyphens: none; max-width: 100%; text-overflow: ellipsis; overflow: hidden; }
+@media (max-width: 420px) {
+  .gamelinks--splash { padding: 0 2px; }
+  .gamelinks--splash .gamelinks__cap { font-size: 9px; letter-spacing: -0.3px; }
+  .gamelinks--bar .gamelinks__cap { font-size: 9px; letter-spacing: -0.3px; }
+}
+@media (max-width: 370px) { .gamelinks--splash .gamelinks__cap { font-size: 9px; } }
+@media (min-width: 421px) { .gamelinks--splash { max-width: 420px; } .gamelinks--splash .gamelinks__cap { font-size: 10px; letter-spacing: -0.3px; } }

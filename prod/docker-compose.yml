@@ -46,6 +46,7 @@ services:
       - LEGENDARY_MELT_MODE=off   # 12.12 ~21:25 МСК: выключена по слову владельца (источник гигантских лотов)
       # 12.12 NFT-скины Royal Tap: скин действует у держателя NFT (слово владельца). Выключить = убрать ROYALTAP_FOLLOW; ключи в .env.prod
       - ROYALTAP_FOLLOW=1
+      - NFT_PUZZLES_EXTRA=goth,cyber   # 20.12 + кибер «Взлом ядра» (Олег); головоломка готики на проде (Олег); убрать строку = готика закрыта
       - ROYALTAP_API=https://nft.babayoga.pro/rt
       - AUTOCARE=1   # автоопека 1657473399 до 08.11.2026, выключить: 0
       - TZ=Europe/Moscow
@@ -78,6 +79,7 @@ services:
       - ALLOWED_ORIGINS=https://crownville.online,https://stage.crownville.online
       - STATS_BOT_TOKEN=<TELEGRAM_BOT_TOKEN>
       - STATS_CHAT_IDS=-1002196179399,-1002787398000
+      - TAPPER_NOTIFY_CHAT_IDS=-1002196179399   # 20.12 отбивки Royal Tap только в Crownville Chat (второй чат: chat not found)
       - EXTRA_STATS_BOTS=<TELEGRAM_BOT_TOKEN>|-1003727635702;<TELEGRAM_BOT_TOKEN>|-1003782535326,-1003898232828
       - AMB_CHANNEL_ID=-1002075584176
       - AMB_GROUP_ID=-1002196179399
@@ -283,12 +285,14 @@ services:
       - TAPPER_STANDALONE=1
       # 12.12 NFT-скины Royal Tap: скин действует у держателя NFT (слово владельца). Выключить = убрать ROYALTAP_FOLLOW; ключи в .env.prod
       - ROYALTAP_FOLLOW=1
+      - NFT_PUZZLES_EXTRA=goth,cyber   # 20.12 + кибер «Взлом ядра» (Олег); головоломка готики на проде (Олег); убрать строку = готика закрыта
       - ROYALTAP_API=https://nft.babayoga.pro/rt
       - TAPPER_PORT=3002
       - TAPPER_PG_POOL=30
       - TAPPER_BOOSTS_FILE=/app/server/data/cfg/tapper-boosts.json
       - STATS_BOT_TOKEN=<TELEGRAM_BOT_TOKEN>
       - STATS_CHAT_IDS=-1002196179399,-1002787398000
+      - TAPPER_NOTIFY_CHAT_IDS=-1002196179399   # 20.12 отбивки Royal Tap только в Crownville Chat (второй чат: chat not found)
       # 12.12 бусты Royal Tap: продажа выключена в server/data/tapper-boosts.json (sale.on=false), отбивки через STATS_*
       - TZ=UTC
       - DATABASE_URL=postgresql://crownville:<PASSWORD>@crownville-db-prod:5432/crownville

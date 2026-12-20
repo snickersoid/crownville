@@ -18,7 +18,7 @@ import { getShopCatalog } from '../shop.js';
 import { VIP_PLANS } from '../vip.js';
 import { PACK_CONFIG } from '../packs.js';
 import { SHOP_PRICES, getArtifactByKind } from '../artifacts.js';
-import { getTraderCatalog } from '../fair.js';
+import { getTraderCatalog, TAROT_SPREADS, TAROT_SPREAD_ALIAS, tarotFreeNow } from '../fair.js';
 import { getClanForPlayer } from '../clan.js';
 import { SKIN_PRICES, SKIN_BUY_PATH, skinSaleOpen, citySkinState, grantPaidSkin, skinGram, setSkinRateSource } from './city-skins.js';   // «Готика» за CROWN (04.12.2026)
 
@@ -108,6 +108,14 @@ const PRICES = {
     const t = Number(it && it.traderPrice && it.traderPrice.tons) || 0;
     if (!(t > 0)) return null;
     return { gram: +t.toFixed(4), title: `Торговец: ${it.name || b.itemId}` };
+  },
+  // Олег 20.12: расклад судьбы у Гадалки — 0,1 GRAM (оплата голдой идёт мимо CrownPay).
+  '/api/fair/tarot/draw': (p, b) => {
+    if (b.payWith !== 'ton' || b.stageStub) return null;  // stageStub: заглушка стейджа, счёт не выставляем
+    const sp = TAROT_SPREADS[TAROT_SPREAD_ALIAS[b.spread] || b.spread];
+    if (!sp) return null;
+    if (!sp.gram || sp.freeOnly) return null;  // «на удачу» — бесплатный, счёта нет
+    return { gram: sp.gram, title: `Гадалка: ${sp.title}` };
   },
   // Olegka 2026-10-06: Бинарка выключена (BINARY_DISABLED в routes/bank.js) — счёт не выставляем.
   '/api/bank/binary/ton/unlock': () => null,

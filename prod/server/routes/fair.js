@@ -9,7 +9,7 @@ import {
   buyFairPass, hasFairPass,
   buyFairEntertainment, hasFairEntertainment, getFairEntUnlocks,
   FAIR_ENT_UNLOCK_EGG_COST, FAIR_ENTERTAINMENTS, entUnlockCost,
-  drawTarot,
+  drawTarot, getTarotState,
   createAmbassadorRoom, getAmbRoomState, getMyAmbRoom,
   joinAmbassadorRoom, stopAmbassadorRoom, updateAmbassadorRoom,
 } from '../fair.js';
@@ -17,6 +17,9 @@ import db from '../db.js';
 import { assertNotDemo } from '../demo.js';
 
 const router = Router();
+// Заглушка GRAM только по переменной окружения контейнера (критик 20.12: заголовок Host/X-Forwarded-Host
+// задаёт клиент — подделывается). На проде переменной нет → GRAM списывается всегда.
+const TAROT_GRAM_STUB = process.env.STAGE_TAROT_GRAM_STUB === '1';
 
 function getTid(req) {
   return req.telegramId || null;
@@ -51,6 +54,7 @@ router.get('/', (req, res) => {
   res.json({
     ...stats, config: FAIR_CONFIG, trader, rolls, tonRolls, wheel,
     isAmbassador: !!player?.ambassador,
+    tarot: getTarotState(tid, TAROT_GRAM_STUB),
     // Метаданные платного входа: приехала ли ярмарка от игры (бесплатно) или
     // игрок вошёл по платному пропуску за яйца.
     scheduledOpen: isFairScheduledOpen(),
@@ -168,8 +172,9 @@ router.post('/tarot/draw', (req, res) => {
   if (!tid) return res.status(400).json({ error: 'telegram_id required' });
   if (denyDemo(req, res)) return;
   if (!requireEnt(req, res, 'tarot')) return;
-  const { spread } = req.body;
-  const result = drawTarot(tid, spread || 'daily');
+  const { spread, payWith } = req.body;
+  const pw = payWith === 'ton' ? (TAROT_GRAM_STUB ? 'stub' : 'ton') : (payWith === 'gold' || payWith === 'free') ? payWith : undefined;
+  const result = drawTarot(tid, spread || 'daily', pw);
   if (result.error) return res.status(400).json(result);
   res.json(result);
 });

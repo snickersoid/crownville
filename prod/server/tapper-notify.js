@@ -25,7 +25,9 @@ const TOKEN = () => process.env.STATS_BOT_TOKEN || '';
 const CHATS = () => (process.env.TAPPER_NOTIFY_CHAT_IDS || process.env.STATS_CHAT_IDS || '').split(',').map((s) => s.trim()).filter(Boolean);
 const PLAY_URL = () => process.env.TAPPER_NOTIFY_PLAY_URL || 'https://t.me/Crownvillebot?start=tapplay' /* без реферального кода: открывает игру, тапалка на главном экране */;
 const NB = ' ';
-const DIGEST_FROM = 4;          // столько покупок в очереди и больше — один дайджест
+const DIGEST_FROM = 4;
+// 20.12: картинки NFT-карточек скинов для отбивки «Куплен скин»
+const NFT_DIRS = [process.env.TAPPER_SKIN_CARD_DIR, path.join(__dirname, '..', 'client', 'public', 'assets', 'tapper', 'nft'), path.join(__dirname, '..', 'client', 'dist', 'assets', 'tapper', 'nft')].filter(Boolean);          // столько покупок в очереди и больше — один дайджест
 const DIGEST_MAX_LINES = 12;    // строк покупок в одном сообщении дайджеста
 const COALESCE_MS = 45000;      // окно склейки сжиганий/выкупов/ликвидности
 const STALE_MS = 6 * 3600e3;    // старше — не шлём (очередь простояла)
@@ -111,6 +113,26 @@ export function notifyCrownBurn(ev) { chainEvent('burn', ev, (e) => ({ crown: Nu
 export function notifyCrownBuyback(ev) { chainEvent('buyback', ev, (e) => ({ crown: Number(e.crown) || 0, gram: Number(e.gram) || 0 })); }
 /** Ликвидность. { tx, gram, crown? } — CROWN может не быть (владелец: главное добавлять GRAM). Ключ = tx. */
 export function notifyLiquidity(ev) { chainEvent('liquidity', ev, (e) => ({ gram: Number(e.gram) || 0, crown: Number(e.crown) || 0 })); }
+/** 20.12 (Олег): куплен скин Royal Tap. Без имени покупателя. Вызывать ПОСЛЕ записи покупки.
+ *  { key (уникальный: skin:<qid> | skinpts:<tid>:<skin>:<ms>), skin, pay ('taps'|'crown'|'gram'), paid, gram?, at?, backfill?, sim? } */
+export function notifySkinPurchase(ev) {
+  try {
+    if (!ev || !ev.key || !THEMES[ev.skin]) return;
+    const pay = ev.pay === 'taps' ? 'taps' : ev.pay === 'crown' ? 'crown' : 'gram';
+    const tid = String(ev.tid || '');
+    const p = { skin: String(ev.skin), pay, paid: Number(ev.paid) || 0, gram: Number(ev.gram) || 0, at: Number(ev.at) || Date.now(), backfill: !!ev.backfill, tid, name: ev.name || (tid ? nameOf(tid, null) : null) };
+    if (!(p.paid > 0)) return; // выдача тестовым/бесплатно - не покупка
+    void enqueue(String(ev.key), 'skin', p, !!ev.sim);
+  } catch (e) { console.error('[tapper-notify] skin', e.message); }
+}
+/** 20.12: выпущена NFT скина (сервис минта 89). { id, skin, index, gram, tid, at } Ключ mint:<id>. */
+export function notifySkinMint(ev) {
+  try {
+    if (!ev || !ev.id || !THEMES[ev.skin]) return;
+    const tid = String(ev.tid || '');
+    void enqueue('mint:' + ev.id, 'mint', { skin: String(ev.skin), index: Number(ev.index), gram: Number(ev.gram) || 0, tid, name: tid ? nameOf(tid, null) : null, at: Number(ev.at) || Date.now() }, false);
+  } catch (e) { console.error('[tapper-notify] mint', e.message); }
+}
 function chainEvent(kind, ev, pick) {
   try {
     if (!ev || !/^[0-9a-fA-F]{16,}$/.test(String(ev.tx || ''))) { console.warn(`[tapper-notify] ${kind}: нет подтверждённого хэша транзакции — не шлём`); return; }
@@ -150,6 +172,34 @@ export function textBoostDigest(items) {   // items: [{p, name}]
   });
   return [`🛒 <b>Royal Tap · Новые покупки бустов / New boost purchases</b>`, `<i>${items.length} шт.</i>`, ``, ...lines].join('\n');
 }
+function skinPrice(p) {
+  if (p.pay === 'taps') return `<b>${grp(String(Math.round(p.paid)))}${NB}тапсов</b> / <i>taps</i>`;
+  if (p.pay === 'crown') return `<b>${fmtCrown(p.paid)}${NB}CROWN</b>${p.gram > 0 ? ` (≈${fmtGram(p.gram)}${NB}GRAM)` : ''}`;
+  return `<b>${fmtGram(p.paid)}${NB}GRAM</b>`;
+}
+const dayMsk = (ms) => new Date(ms + 3 * 3600e3).toISOString().slice(5, 10).split('-').reverse().join('.');
+// 20.12 (Олег): имя сокращённое, как у бустов; Олегу - подставное сокращённое (по id и по нику)
+const OWNER_TIDS = new Set(['<ADMIN_TG_ID>']);
+const skinWho = (p) => (OWNER_TIDS.has(String(p.tid || '')) ? maskName(RANDOM[Math.floor(Math.random() * RANDOM.length)]) : (p.name || p.tid) ? publicName(p.name || nameOf(p.tid, null)) : null);
+export function textSkin(p) {
+  const th = THEMES[p.skin] || [p.skin, p.skin];
+  const who = skinWho(p);
+  return [`🎨 <b>Royal Tap · Куплен скин / Skin purchased</b>`, ``, ...(who ? [`👤 <b>${esc(who)}</b>`] : []), `«${esc(th[0])}» / <i>${esc(th[1])}</i>`, ``, `💰 ${skinPrice(p)}`].join('\n');
+}
+export function textSkinDigest(ps, backfill) {
+  const lines = ps.map((p) => { const th = THEMES[p.skin] || [p.skin, p.skin]; const who = skinWho(p); return `• ${backfill ? dayMsk(p.at) + ' — ' : ''}${who ? '<b>' + esc(who) + '</b> — ' : ''}«${esc(th[0])}» / ${esc(th[1])} · ${skinPrice(p)}`; });
+  const head = backfill ? `🎨 <b>Royal Tap · Покупки скинов за последние дни / Skins bought recently</b>` : `🎨 <b>Royal Tap · Новые покупки скинов / New skin purchases</b>`;
+  return [head, `<i>${ps.length} шт.</i>`, ``, ...lines].join('\n');
+}
+const mintNo = (p) => (Number.isFinite(p.index) ? ` · №${p.index + 1}` : '');
+export function textMint(p) {
+  const th = THEMES[p.skin] || [p.skin, p.skin]; const who = skinWho(p);
+  return [`💎 <b>Royal Tap · Выпущена NFT скина / Skin NFT minted</b>`, ``, ...(who ? [`👤 <b>${esc(who)}</b>`] : []), `«${esc(th[0])}» / <i>${esc(th[1])}</i>${mintNo(p)}`, ...(p.gram > 0 ? [``, `💰 минт / mint: <b>${fmtGram(p.gram)}${NB}GRAM</b>`] : [])].join('\n');
+}
+export function textMintDigest(ps) {
+  const lines = ps.map((p) => { const th = THEMES[p.skin] || [p.skin, p.skin]; const who = skinWho(p); return `• ${who ? '<b>' + esc(who) + '</b> — ' : ''}«${esc(th[0])}» / ${esc(th[1])}${mintNo(p)}${p.gram > 0 ? ' · ' + fmtGram(p.gram) + NB + 'GRAM' : ''}`; });
+  return [`💎 <b>Royal Tap · Новые NFT скинов / New skin NFTs</b>`, `<i>${ps.length} шт.</i>`, ``, ...lines].join('\n');
+}
 export function textBurn(p) {
   const src = { boosts: ['бусты Royal Tap', 'Royal Tap boosts'], crownpay: ['оплаты в CROWN', 'CROWN payments'], game: ['игровые траты', 'in-game spending'] }[p.source] || ['игровые траты', 'in-game spending'];
   const out = [`🔥 <b>Сожжено CROWN / CROWN burned</b>`, ``, `<b>${fmtCrown(p.crown)}${NB}CROWN</b> навсегда выведены из обращения`, `<i>Permanently removed from supply</i>`, ``, `Источник: ${src[0]} / ${src[1]}`];
@@ -183,6 +233,13 @@ async function bannerBoost(art, theme) {
   let img = sharp(bg);
   if (icon) img = img.composite([{ input: icon, left: Math.round((W - 420) / 2), top: Math.round((H - 420) / 2) }]);
   const buf = await img.jpeg({ quality: 88 }).toBuffer();
+  imgCache.set(k, buf); return buf;
+}
+async function bannerSkin(skin) {
+  const k = 'skin|' + skin; if (imgCache.has(k)) return imgCache.get(k);
+  const f = NFT_DIRS.map((d) => path.join(d, `${skin}.webp`)).find((x) => fs.existsSync(x));
+  if (!f) return null;
+  const buf = await sharp(f).resize({ width: 900, height: 900, fit: 'inside' }).flatten({ background: '#0d0a1a' }).jpeg({ quality: 88 }).toBuffer();
   imgCache.set(k, buf); return buf;
 }
 const staticBanner = (kind) => { const f = ['jpg', 'png', 'webp'].map((e) => path.join(ASSETS, `${kind}.${e}`)).find((x) => fs.existsSync(x)); return f ? fs.readFileSync(f) : null; };
@@ -224,6 +281,21 @@ async function sendToChats(text, img) {
 let timer = null, busy = false;
 function kick() { if (!timer) timer = setInterval(() => { tick().catch((e) => console.error('[tapper-notify] tick', e.message)); }, 4000); if (timer.unref) timer.unref(); setTimeout(() => tick().catch(() => {}), 500).unref?.(); }
 export function startTapperNotify() { kick(); }
+// 20.12: после перезапуска разобрать то, что осталось в очереди (раньше цикл стартовал только с новой покупки)
+{ const t = setTimeout(() => { if (db.pool) kick(); }, 20000); if (t.unref) t.unref(); }
+// 20.12: слежение за минтами NFT (сервис 89 /mints). Только основной процесс, не отдельная тапалка. Старше MINT_FROM не публикуем.
+const MINT_FROM = Date.parse(process.env.TAPPER_MINT_SINCE || '2026-12-20T08:20:00Z');
+let mintSince = MINT_FROM;
+async function pollMints() {
+  const key = String(process.env.ROYALTAP_FOLLOW_KEY || ''); if (key.length < 24 || !db.pool || !enabled()) return;
+  const api = String(process.env.ROYALTAP_API || 'https://nft.babayoga.pro/rt').replace(/\/+$/, '');
+  try {
+    const r = await fetch(`${api}/mints?since=${encodeURIComponent(new Date(mintSince - 120000).toISOString())}`, { headers: { 'x-royaltap-key': key }, signal: AbortSignal.timeout(15000) });
+    const j = await r.json(); if (!j || !j.ok || !Array.isArray(j.mints)) return;
+    for (const m of j.mints) { const at = Date.parse(m.at); if (!(at >= MINT_FROM)) continue; notifySkinMint({ id: m.id, skin: m.skin, index: m.index, gram: m.gram, tid: m.player, at }); if (at > mintSince) mintSince = at; }
+  } catch (e) { console.warn('[tapper-notify] mints', e.message); }
+}
+if (process.env.TAPPER_STANDALONE !== '1' && process.env.TAPPER_MINT_WATCH !== '0') { const iv = setInterval(() => { pollMints(); }, 60000); if (iv.unref) iv.unref(); }
 
 async function themeOf(tid) {
   try { const r = await db.pool.query('SELECT skin FROM tapper_skins WHERE tid=$1 ORDER BY bought_at DESC LIMIT 1', [tid]); return r.rows[0] ? r.rows[0].skin : 'classic'; } catch { return 'classic'; }
@@ -267,6 +339,30 @@ async function tick() {
         await done(keys, res.ok, res);
       }
     }
+    // 20.12 скины: задним числом - одним списком; новые - по одному, 4+ - списком
+    const skins = live.filter((r) => r.kind === 'skin');
+    for (const back of [true, false]) {
+      const g = skins.filter((r) => !!r.payload.backfill === back); if (!g.length) continue;
+      if (back || g.length >= DIGEST_FROM) {
+        for (let i = 0; i < g.length; i += DIGEST_MAX_LINES) {
+          const chunk = g.slice(i, i + DIGEST_MAX_LINES); const keys = await claim(chunk.map((r) => r.key)); if (!keys.length) continue;
+          const ps = chunk.filter((r) => keys.includes(r.key)).map((r) => r.payload).sort((a, b) => a.at - b.at);
+          const res = await sendToChats(textSkinDigest(ps, back), await bannerSkin(ps[ps.length - 1].skin));
+          await done(keys, res.ok, res);
+        }
+      } else {
+        for (const r of g) { const keys = await claim([r.key]); if (!keys.length) continue; const res = await sendToChats(textSkin(r.payload), await bannerSkin(r.payload.skin)); await done(keys, res.ok, res); }
+      }
+    }
+    // 20.12 минты NFT: по одному, 4+ - списком
+    const mints = live.filter((r) => r.kind === 'mint');
+    if (mints.length >= DIGEST_FROM) {
+      for (let i = 0; i < mints.length; i += DIGEST_MAX_LINES) {
+        const chunk = mints.slice(i, i + DIGEST_MAX_LINES); const keys = await claim(chunk.map((r) => r.key)); if (!keys.length) continue;
+        const ps = chunk.filter((r) => keys.includes(r.key)).map((r) => r.payload).sort((a, b) => a.at - b.at);
+        const res = await sendToChats(textMintDigest(ps), await bannerSkin(ps[ps.length - 1].skin)); await done(keys, res.ok, res);
+      }
+    } else for (const r of mints) { const keys = await claim([r.key]); if (!keys.length) continue; const res = await sendToChats(textMint(r.payload), await bannerSkin(r.payload.skin)); await done(keys, res.ok, res); }
     // сжигание / выкуп / ликвидность: склейка за окно
     for (const kind of ['burn', 'buyback', 'liquidity']) {
       const g = live.filter((r) => r.kind === kind); if (!g.length) continue;

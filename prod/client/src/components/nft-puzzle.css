@@ -30,3 +30,42 @@
 .npz-msg { min-height: 22px; font-weight: 700; color: #cfe9ff; }
 .npz-vid { border: 1px solid rgba(255,255,255,.35); border-radius: 14px; padding: 11px; background: rgba(255,255,255,.1); color: inherit; font-weight: 800; font-size: 15px; cursor: pointer; }
 @keyframes npzShake { 20% { transform: translateX(-9px); } 45% { transform: translateX(8px); } 70% { transform: translateX(-5px); } }
+
+/* Готика: дверь с фонарём (15.12.2026) */
+.npz-goth { justify-content: space-between; gap: 0; overflow: hidden; background: #05070b; color: #f3e9e4; padding-top: calc(env(safe-area-inset-top, 0px) + 60px); }
+.npg-door { position: absolute; left: 50%; top: 0; height: 100%; aspect-ratio: 768 / 1376; margin-left: calc(100dvh * -.27907); animation-duration: .2s; }
+.npg-door img { width: 100%; height: 100%; display: block; pointer-events: none; -webkit-user-drag: none; }
+.npz-goth::before, .npz-goth::after { content: ''; position: absolute; left: 0; right: 0; pointer-events: none; z-index: 1; }
+.npz-goth::before { top: 0; height: 17%; background: linear-gradient(#05070b 35%, transparent); }
+.npz-goth::after { bottom: 0; height: 33%; background: linear-gradient(transparent, #05070b 42%); }
+.npz-goth > .npz-h, .npz-goth > .npz-foot, .npz-goth > .npz-x { z-index: 2; }
+.npz-goth > .npz-h, .npz-goth > .npz-foot { position: relative; pointer-events: none; }
+.npz-goth .npz-h { padding: 0 52px; }
+.npz-goth .npz-foot button { pointer-events: auto; } .npz-goth button:disabled { opacity: .42; }
+.npz-goth .npz-foot { justify-content: flex-end; min-height: 0; }
+.npz-goth .npz-msg { color: #ffd2c4; text-shadow: 0 1px 6px #000; }
+.npg-svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.npg-dark { fill: #140002; opacity: .72; transition: opacity .5s; } .npz--win .npg-dark { opacity: .93; }
+.npg-far { opacity: 0; transition: opacity .6s; } .is-away .npg-far { opacity: 1; } .npz--win .npg-far { opacity: 0; }
+.npg-eyes { transition: transform .5s, opacity .5s; transform-origin: 388px 478px; filter: drop-shadow(0 0 16px rgba(255,30,10,.95)); }
+.npz--idle .npg-eyes { opacity: 0; }
+.npg-eye { transition: transform .08s; } .is-shut .npg-eye { transform: scaleY(.05); }
+.npg-pupil { fill: #1a0000; transition: transform .45s; }
+.is-away .npg-eyes { opacity: .16; transform: scale(.72); } .is-away .npg-pupil { transform: translateX(34px); }
+.npz--wrong .npg-eyes { transform: scale(1.4); transition-duration: .12s; }
+.npz--win .npg-eyes { opacity: 0; transition-delay: .35s; }
+.npg-dot { fill: #ffe9a8; opacity: 0; filter: drop-shadow(0 0 7px #ffb02e) drop-shadow(0 0 14px #ff6a1e); transition: opacity .12s; } .npg-dot.on { opacity: 1; }
+.npz--win .npg-dot { opacity: 0; transition: opacity .6s; }
+.npg-ring { fill: none; stroke: #ffb36b; stroke-width: 5; opacity: 0; pointer-events: none; }
+.npz--idle .npg-ring, .npz--tap .npg-ring { animation: npgRing 1.8s ease-in-out infinite; }
+.npg-plate { fill: transparent; } .npz--idle .npg-plate, .npz--tap .npg-plate { cursor: pointer; }
+.npg-intro { font-size: 15px; line-height: 1.35; text-shadow: 0 1px 6px #000; }
+.npg-ans { display: flex; align-items: center; justify-content: center; gap: 12px; } .npg-ans small { font-size: 14px; opacity: .85; }
+.npg-groups { display: flex; gap: 8px; }
+.npg-groups i { width: 40px; height: 40px; border-radius: 10px; border: 2px dashed rgba(255,210,190,.35); box-sizing: border-box; display: grid; place-items: center; font: 900 20px system-ui, sans-serif; }
+.npg-groups i.on { border-style: solid; border-color: #d8875a; background: rgba(90,14,8,.85); } .npg-groups i.live { border-color: #ffd98a; box-shadow: 0 0 14px rgba(255,190,90,.7); }
+.npg-btns { display: grid; grid-template-columns: 48px 1fr 1.4fr; gap: 8px; } .npg-btns button { margin: 0; min-height: 46px; padding: 8px; }
+.npg-bat { position: absolute; left: 50%; top: 34%; width: 74px; pointer-events: none; z-index: 3; opacity: 0; filter: drop-shadow(0 0 5px #ff4a2a) drop-shadow(0 0 14px #c8180a); animation: npgBat 1.9s .2s ease-in forwards; } .npg-bat--2 { display: none; }
+@keyframes npgRing { 0%, 100% { opacity: .1; } 50% { opacity: .75; } }
+@keyframes npgHitA { 30% { transform: translateY(3px) scale(1.006); } } @keyframes npgHitB { 30% { transform: translateY(3px) scale(1.006); } }
+@keyframes npgBat { 0% { opacity: 0; transform: translate(-50%, 0) scale(.3); } 15% { opacity: 1; } 55% { transform: translate(40%, -60%) scale(1.5) rotate(-12deg); } 100% { opacity: 0; transform: translate(-160%, -42vh) scale(3.4) rotate(14deg); } }

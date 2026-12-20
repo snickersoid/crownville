@@ -16,6 +16,7 @@
 //  (stage on, prod off by default).
 // ═══════════════════════════════════════════════════════════════════════════
 
+import { getGoldPerTon } from './gold-pricing.js';
 import crypto from 'crypto';
 import db from './db.js';
 import { creditSystem, debitSystem } from './system-treasury.js';
@@ -33,8 +34,11 @@ export const HOUSE_EDGE = Number(process.env.GAMES_HOUSE_EDGE ?? 0.10);
 // path. Extendable to food/wood/ore later without touching game logic.
 export const CURRENCIES = ['gold', 'tons'];
 
+// Олег 20.12: GRAM от 0,01 до 2; голда — те же суммы по курсу игры (getGoldPerTon, курс того сервера, где
+// идёт игра). Лимиты голды и потолок выигрыша в голде считаются на каждый запрос (getBetLimits / getMaxWin).
+export const TON_BET = { min: 0.01, max: 2 };
 export const BET_LIMITS = {
-  gold: { min: 100, max: 100000 },
+  gold: { min: 100, max: 100000 }, // старые (до 20.12), не используются
   // TON max lowered 50 → 5 to cap single-payout variance (a ×166 plinko on a
   // 50 TON bet was an 8 320 TON swing; now bounded to ~830 TON).
   // 2026-09-08: 5 -> 2. Крупная ставка это не «интереснее», это шире качели.
@@ -42,11 +46,16 @@ export const BET_LIMITS = {
   // и преимущество дома успевает сработать, а не тонет в дисперсии.
   tons: { min: 0.1, max: 2 },
 };
+export function getBetLimits() {
+  const g = getGoldPerTon();
+  return { gold: { min: Math.ceil(TON_BET.min * g), max: Math.floor(TON_BET.max * g) }, tons: { ...TON_BET } };
+}
 
 // SECURITY — absolute payout ceiling per single game, independent of the
 // multiplier. Bounds the real-money exposure of the payout wallet: even a
 // max-bet × max-multiplier hit can never drain more than this in one go.
 // (e.g. plinko ×166 on a 5 TON bet would be 830 TON → capped to 50.)
+export function getMaxWin() { return { gold: Math.floor(MAX_WIN.tons * getGoldPerTon()), tons: MAX_WIN.tons }; }
 export const MAX_WIN = {
   gold: 5_000_000,
   // 2026-09-08: 50 -> 20. Обрезаем хвост: один удачный раунд больше не даёт
@@ -144,7 +153,7 @@ function balanceUpdates(p, cur, delta) {
 
 function validateBet(currency, amount) {
   if (!CURRENCIES.includes(currency)) return 'invalid_currency';
-  const lim = BET_LIMITS[currency];
+  const lim = getBetLimits()[currency];
   amount = currency === 'tons' ? +(+amount).toFixed(4) : Math.floor(+amount);
   if (!Number.isFinite(amount) || !(amount > 0)) return 'invalid_amount';
   if (amount < lim.min) return `min_bet:${lim.min}`;
@@ -155,7 +164,7 @@ function validateBet(currency, amount) {
 // Clamp a payout to the absolute per-game ceiling. The multiplier already
 // carries the house edge; this is a hard backstop on real-money exposure.
 function capWin(currency, win) {
-  const cap = MAX_WIN[currency];
+  const cap = getMaxWin()[currency];
   if (!cap) return win;
   return win > cap ? cap : win;
 }
@@ -253,8 +262,8 @@ export function gamesConfig() {
   return {
     houseEdge: HOUSE_EDGE,
     currencies: CURRENCIES,
-    betLimits: BET_LIMITS,
-    maxWin: MAX_WIN,
+    betLimits: getBetLimits(),
+    maxWin: getMaxWin(),
     dailyTonWagerCap: DAILY_TON_WAGER_CAP,
     crash: { max: CRASH_MAX, betMs: CRASH_BET_MS, growth: CRASH_GROWTH },
     mines: { tiles: MINES_TILES },
@@ -438,7 +447,7 @@ export function getCrashState(telegramId) {
     myBet: mine ? publicBet(mine) : null,
     last: crashLast,
     balances: publicBalances(db.getPlayer(telegramId)),
-    limits: BET_LIMITS,
+    limits: getBetLimits(),
   };
 }
 
@@ -562,6 +571,7 @@ export function minesStart(telegramId, currency, amount, bombs) {
   upd.gamesActive = { ...(player.gamesActive || {}), mines: game };
   upd.gamesNonce = nonce;
   if (wager.counter) upd.gameDayTon = wager.counter;
+  if (wager.betAt) upd.lastTonBetAt = wager.betAt;
   db.updatePlayer(telegramId, upd);
   creditSystem({ [currency]: amount, source: 'mines_bet' });
 
@@ -687,6 +697,7 @@ export function ladderStart(telegramId, currency, amount, difficulty) {
   upd.gamesActive = { ...(player.gamesActive || {}), ladder: game };
   upd.gamesNonce = nonce;
   if (wager.counter) upd.gameDayTon = wager.counter;
+  if (wager.betAt) upd.lastTonBetAt = wager.betAt;
   db.updatePlayer(telegramId, upd);
   creditSystem({ [currency]: amount, source: 'ladder_bet' });
 
@@ -799,6 +810,7 @@ export function plinkoDrop(telegramId, currency, amount, risk) {
   const upd = balanceUpdates(player, currency, -amount + win);
   upd.gamesNonce = nonce;
   if (wager.counter) upd.gameDayTon = wager.counter;
+  if (wager.betAt) upd.lastTonBetAt = wager.betAt;
   const gt = bumpGameTon(player, currency, win - amount);
   if (gt !== undefined) upd.gameTonWon = gt;
   db.updatePlayer(telegramId, upd);
@@ -809,6 +821,94 @@ export function plinkoDrop(telegramId, currency, amount, risk) {
   return {
     ok: true, risk, rows: PLINKO_ROWS, path, bucket, mult, win,
     table: PLINKO_TABLE[risk],
+    proof: { serverSeed, serverSeedHash: sha256(serverSeed), clientSeed, nonce },
+    balances: publicBalances(db.getPlayer(telegramId)),
+  };
+}
+
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  SLOTS — «Однорукий бандит» ярмарки (Олег 2026-12-19). 3 барабана, 1 линия.
+//  Выплата: три одинаковых по таблице; две короны где угодно — утешительный ×.
+//  Таблица масштабируется так, что RTP == 1 - HOUSE_EDGE (как у плинко).
+// ═══════════════════════════════════════════════════════════════════════════
+const SLOT_SYMBOLS = [
+  // id, вес на барабане, база «три в ряд»
+  // база «три одинаковых» и «два одинаковых где угодно»; выигрыш ~36% прокруток
+  { id: 'crown', w: 2, pay3: 60, pay2: 3 },
+  { id: 'egg', w: 3, pay3: 30, pay2: 2 },
+  { id: 'ruby', w: 4, pay3: 16, pay2: 1.6 },
+  { id: 'emerald', w: 5, pay3: 10, pay2: 1.3 },
+  { id: 'coin', w: 6, pay3: 7, pay2: 1.1 },
+  { id: 'bell', w: 7, pay3: 5, pay2: 0.9 },
+  { id: 'horseshoe', w: 8, pay3: 4, pay2: 0.7 },
+  { id: 'grapes', w: 9, pay3: 3, pay2: 0.6 },
+  { id: 'potion', w: 10, pay3: 2, pay2: 0.5 },
+];
+const SLOT_W = SLOT_SYMBOLS.reduce((s, x) => s + x.w, 0);
+
+const SLOT_TABLE = (() => {
+  const p = (w) => w / SLOT_W;
+  let ev = 0;
+  for (const s of SLOT_SYMBOLS) {
+    const q = p(s.w);
+    ev += Math.pow(q, 3) * s.pay3 + 3 * q * q * (1 - q) * s.pay2;
+  }
+  const scale = (1 - HOUSE_EDGE) / ev;
+  return {
+    pay3: Object.fromEntries(SLOT_SYMBOLS.map(s => [s.id, +(s.pay3 * scale).toFixed(2)])),
+    pay2: Object.fromEntries(SLOT_SYMBOLS.map(s => [s.id, +(s.pay2 * scale).toFixed(2)])),
+    symbols: SLOT_SYMBOLS.map(s => s.id),
+    weights: Object.fromEntries(SLOT_SYMBOLS.map(s => [s.id, s.w])),
+  };
+})();
+
+function slotPick(u) {
+  let x = u * SLOT_W;
+  for (const s of SLOT_SYMBOLS) { x -= s.w; if (x < 0) return s.id; }
+  return SLOT_SYMBOLS[SLOT_SYMBOLS.length - 1].id;
+}
+
+export function slotsSpin(telegramId, currency, amount) {
+  const verr = validateBet(currency, amount);
+  if (verr) return { error: verr };
+  amount = currency === 'tons' ? +(+amount).toFixed(4) : Math.floor(+amount);
+
+  const player = db.getPlayer(telegramId);
+  if (!player) return { error: 'player_not_found' };
+  if (readBal(player, currency) < amount) return { error: 'insufficient_balance' };
+
+  const wager = checkDailyTonWager(player, currency, amount);
+  if (wager.error) return { error: wager.error };
+
+  const serverSeed = newSeed();
+  const clientSeed = crypto.randomBytes(8).toString('hex');
+  const nonce = (player.gamesNonce || 0) + 1;
+
+  const reels = [0, 1, 2].map(i => slotPick(floatAt(serverSeed, clientSeed, nonce, i)));
+  let mult = 0; let line = null;
+  if (reels[0] === reels[1] && reels[1] === reels[2]) { mult = SLOT_TABLE.pay3[reels[0]]; line = 'three'; }
+  else {
+    const pair = reels.find((r, i) => reels.indexOf(r) !== i);
+    if (pair) { mult = SLOT_TABLE.pay2[pair]; line = 'two'; }
+  }
+
+  let win = currency === 'tons' ? +(amount * mult).toFixed(4) : Math.floor(amount * mult);
+  win = capWin(currency, win);
+
+  const upd = balanceUpdates(player, currency, -amount + win);
+  upd.gamesNonce = nonce;
+  if (wager.counter) upd.gameDayTon = wager.counter;
+  if (wager.betAt) upd.lastTonBetAt = wager.betAt;
+  const gt = bumpGameTon(player, currency, win - amount);
+  if (gt !== undefined) upd.gameTonWon = gt;
+  db.updatePlayer(telegramId, upd);
+  creditSystem({ [currency]: amount, source: 'slots_bet' });
+  if (win > 0) debitSystem({ [currency]: win, source: 'slots_win' });
+  recordHistory(telegramId, { game: 'slots', currency, bet: amount, mult, win, delta: win - amount });
+
+  return {
+    ok: true, reels, mult, win, line,
     proof: { serverSeed, serverSeedHash: sha256(serverSeed), clientSeed, nonce },
     balances: publicBalances(db.getPlayer(telegramId)),
   };
@@ -828,6 +928,7 @@ export function getGamesOverview(telegramId) {
       ladder: player?.gamesActive?.ladder?.status === 'active' ? ladderPublic(player.gamesActive.ladder) : null,
     },
     plinkoTable: PLINKO_TABLE,
+    slotsTable: SLOT_TABLE,
     history: (player?.gamesHistory || []).slice(-20).reverse(),
   };
 }

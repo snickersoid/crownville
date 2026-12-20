@@ -141,14 +141,25 @@ const CANCEL_FEE_GOLD = Number(process.env.MARKET_CANCEL_GOLD_FEE) || 3000;
 const orderLocks = new Set();
 const playerLocks = new Set();
 const MAX_ACTIVE_ORDERS = 10;
-// Дрон 19.12.2026 (идея Дмитрия👑 @licmen78): бои дают «билеты» на рынок —
-// число лотов на продажу зависит от побед в боях (player.battlesWon).
-// 30 побед = 1 лот, потолок 10 лотов (300 побед). Переопределяется через
+// Дрон 20.12.2026 (идея Дмитрия👑 @licmen78): бои дают «билеты» на рынок —
+// число лотов на продажу зависит от побед ЗА СУТКИ (календарные, МСК), а не за
+// всё время: 30 побед за сутки = 1 лот, потолок 10 лотов. Переопределяется через
 // MARKET_WINS_PER_LOT / MARKET_MAX_LOTS_BY_WINS. Заявки на покупку (bid) не ограничиваются.
 const WINS_PER_LOT = Number(process.env.MARKET_WINS_PER_LOT) || 30;
 const MAX_LOTS_BY_WINS = Number(process.env.MARKET_MAX_LOTS_BY_WINS) || 10;
+// Ключ суток (YYYY-MM-DD по МСК) — зеркалит mskDayKey в routes/battle.js.
+function mskDayKey(tsSec) {
+  return new Date((tsSec + 3 * 3600) * 1000).toISOString().slice(0, 10);
+}
+// Победы текущих суток (по battlesWonDayKey/battlesWonToday из routes/battle.js).
+// Если поля ещё нет (старый игрок до первого боя сегодня) — считаем 0.
+function getDailyWins(player) {
+  if (!player) return 0;
+  if (player.battlesWonDayKey !== mskDayKey(Math.floor(Date.now() / 1000))) return 0;
+  return Number(player.battlesWonToday || 0);
+}
 function getMaxSellLots(player) {
-  const wins = Number(player?.battlesWon || 0);
+  const wins = getDailyWins(player);
   return Math.max(0, Math.min(MAX_LOTS_BY_WINS, Math.floor(wins / WINS_PER_LOT)));
 }
 const MAX_LOT_AMOUNT = Number(process.env.MARKET_MAX_LOT) || 1_000_000_000; // Oleg 2026-08-16: max lot 1 млрд ресурсов
@@ -474,18 +485,18 @@ router.post('/create-order', (req, res) => {
   }
 
   const activeOrders = db.getPlayerOrders(telegram_id).filter(o => o.status === 'active');
-  // Билеты на рынок (Дрон 19.12): лимит лотов на продажу = победы / 30, потолок 10.
+  // Билеты на рынок (Дрон 20.12): лимит лотов = победы ЗА СУТКИ / 30, потолок 10.
   const maxSellLots = getMaxSellLots(player);
-  const winsForLot = Number(player.battlesWon || 0);
+  const winsForLot = getDailyWins(player);
   if (maxSellLots <= 0) {
     return res.status(400).json({
-      error: `Чтобы выставлять лоты на продажу, нужны победы в боях: 30 побед = 1 лот, 300 побед = 10 лотов. У тебя ${winsForLot} побед.`,
+      error: `Чтобы выставлять лоты на продажу, нужны победы в боях за сутки: 30 побед = 1 лот, до 10 лотов. У тебя ${winsForLot} побед за сутки.`,
       code: 'market_ticket', wins: winsForLot, maxLots: 0,
     });
   }
   if (activeOrders.length >= maxSellLots) {
     return res.status(400).json({
-      error: `Лимит лотов на продажу — ${maxSellLots} (за ${winsForLot} побед). Побеждай в боях: 30 побед = 1 лот, до 10 лотов.`,
+      error: `Лимит лотов на продажу — ${maxSellLots} (за ${winsForLot} побед за сутки). Побеждай в боях: 30 побед за сутки = 1 лот, до 10 лотов.`,
       code: 'market_ticket', maxLots: maxSellLots, wins: winsForLot,
     });
   }

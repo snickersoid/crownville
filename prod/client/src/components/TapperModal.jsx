@@ -732,6 +732,40 @@ function ScreenCrack({ x, y }) {
   );
 }
 
+// CYBERBOT-2012 v2 (Олег 20.12): киберпанк-игрушка при перегреве медленно раскрывается в боевого бота (свой дизайн из нашей
+// кибер-игрушки), бот стреляет из-за стекла — пробоины появляются по одной, центральная последней.
+// Арт из Flow: /assets/tapper/bot/cyber-half|cyber-open|cyber-fire.webp, пробоины hole-0..5.webp (порядок выстрелов).
+const CB_HOLES = 6;
+const CBOT_CSS = '.tp-cbheat{animation:tpCbHeat 1.1s ease-in both}'
+  + '@keyframes tpCbHeat{0%{filter:none}30%{transform:translate(-2px,1px) rotate(-3deg)}50%{transform:translate(2px,-1px) rotate(3deg)}70%{transform:translate(-3px,2px) rotate(-4deg)}100%{transform:translate(3px,-2px) rotate(4deg);filter:drop-shadow(0 0 18px #ff2bd6) drop-shadow(0 0 30px #00e5ff) brightness(1.5)}}'
+  + '.tp-cbot{position:fixed;z-index:99997;pointer-events:none}.tp-cbot img{width:100%;height:100%;display:block;filter:drop-shadow(0 0 14px rgba(0,229,255,.55))}'
+  + '.tp-cbot--half{animation:tpCbHalf .6s cubic-bezier(.2,1.5,.4,1) both}.tp-cbot--open{animation:tpCbOpen .5s cubic-bezier(.2,1.6,.4,1) both}'
+  + '.tp-cbot--fire{animation:tpCbFire .09s linear infinite alternate}.tp-cbot--out{animation:tpCbOut .45s ease-in both}'
+  + '@keyframes tpCbHalf{0%{transform:scale(.8);opacity:.3}100%{transform:scale(1);opacity:1}}'
+  + '@keyframes tpCbOpen{0%{transform:scale(1)}50%{transform:scale(1.12)}100%{transform:scale(1)}}'
+  + '@keyframes tpCbFire{0%{transform:translate(0,0) scale(1)}100%{transform:translate(-3px,4px) scale(1.03)}}'
+  + '@keyframes tpCbOut{to{transform:scale(.4) rotate(20deg);opacity:0}}'
+  + '.tp-cbcr{position:fixed;inset:0;z-index:99999;pointer-events:none}.tp-cbcr--fade{animation:tpCbFade 1.4s ease-in both}'
+  + '.tp-cbcr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;animation:tpCbHole .22s ease-out both}'
+  + '@keyframes tpCbHole{0%{opacity:0;transform:scale(1.08)}100%{opacity:1;transform:scale(1)}}'
+  + '@keyframes tpCbFade{to{opacity:0}}';
+function CyberBot({ x, y, w, phase }) {
+  const z = Math.max(200, Math.min(380, w * 1.9));
+  const src = phase === 'half' ? 'cyber-half' : phase === 'open' ? 'cyber-open' : phase === 'fire' ? 'cyber-fire' : 'cyber-open';
+  return (
+    <div className={`tp-cbot tp-cbot--${phase}`} style={{ left: x - z / 2, top: y - z / 2, width: z, height: z }} aria-hidden="true">
+      <img src={`/assets/tapper/bot/${src}.webp`} alt="" draggable={false} />
+    </div>
+  );
+}
+function CyberCracks({ n, fade }) {
+  return (
+    <div className={`tp-cbcr${fade ? ' tp-cbcr--fade' : ''}`} aria-hidden="true">
+      {Array.from({ length: n }, (_, i) => <img key={i} src={`/assets/tapper/bot/hole-${i}.webp`} alt="" draggable={false} />)}
+    </div>
+  );
+}
+
 // Классика (Олег 09.12): вместо короны — щит с аватарки Кроунвиля, прибитый большим кованым гвоздём,
 // без нитки, просто по центру экрана.
 const SKIN_OBJ = { classic: 'shield', ice: 'ball', goth: 'goth', cyber: 'cyber', zone: 'zone', atlantis: 'atlantis', coast: 'coast', istanbul: 'istanbul' };
@@ -881,15 +915,18 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
   const [snap, setSnap] = useState(false);
   const [crab, setCrab] = useState(null);     // 'in' → 'cut' (краб у ракушки)   // ракушка захлопнулась (море)
   const [glitch, setGlitch] = useState(null); // цифровые помехи (киберпанк)
+  const [cbot, setCbot] = useState(null);     // {x, y, w, phase} — боевой бот из кибер-игрушки (CYBERBOT-2012)
+  const [cbCracks, setCbCracks] = useState(null); // {n, fade} — пробоины в стекле от выстрелов бота
   const [genie, setGenie] = useState(null);  // {x, y, key} — дым джинна (Стамбул)
   const [swarm, setSwarm] = useState(null);  // {x, y, key} — стая из фонаря (готика)
   const [nail, setNail] = useState(null);    // {x0,y0,x1,y1,key} — гвоздь из щита летит в экран (классика)
   useEffect(() => { // 11.12: сменили скин посреди разлома — эффекты старого предмета гасим
-    setNail(null); setSwarm(null); setSmash(null); setGenie(null); setGlitch(null); setSnap(false); setCrab(null); setFxBusy(false);
+    setNail(null); setSwarm(null); setSmash(null); setGenie(null); setGlitch(null); setCbot(null); setCbCracks(null); setSnap(false); setCrab(null); setFxBusy(false);
     kickRef.current?.classList.remove('tp-smashing', 'tp-fall');
   }, [objKind]); // eslint-disable-line react-hooks/exhaustive-deps
   const [online, setOnline] = useState(null); // {players, now} — счётчик «в игре»
   const [finale, setFinale] = useState(null); // лампа: есть ли все 6 скинов (тогда её можно потереть), тест-режим стейджа
+  useEffect(() => { if (objKind === 'cyber') ['cyber-half', 'cyber-open', 'cyber-fire', ...Array.from({ length: CB_HOLES }, (_, i) => 'hole-' + i)].forEach((n) => { const im = new Image(); im.src = `/assets/tapper/bot/${n}.webp`; }); }, [objKind]); // CYBERBOT-2012
   useEffect(() => { if (objKind === 'atlantis') ['crab-open', 'crab-shut', 'obj/atlantis-shut'].forEach((n) => { const im = new Image(); im.src = `/assets/tapper/${n}.webp`; }); }, [objKind]);
   useEffect(() => { if (objKind === 'istanbul') { const im = new Image(); im.src = '/assets/tapper/genie.webp'; }
     if (objKind === 'goth') FLYERS.forEach((u) => { const im = new Image(); im.src = u; }); }, [objKind]); // 5 картинок по 2–4 КБ
@@ -1248,9 +1285,35 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
       sndGenie(); setTimeout(() => setGenie(null), 5600);
     }
     // Киберпанк: шар «сгорает» — экран идёт цифровыми помехами.
-    if (objKind === 'cyber' && !robot) {
-      setGlitch(Date.now()); sndGlitch(); jolt(6);
-      setTimeout(() => setGlitch(null), 1400);
+    if (objKind === 'cyber' && !robot) { // CYBERBOT-2012: перегрев → раскрытие → очередь из-за стекла → пробоины по одной → помехи
+      const el = objRef.current;
+      const r0 = el?.getBoundingClientRect();
+      const x = r0 ? r0.left + r0.width / 2 : window.innerWidth / 2;
+      const y = r0 ? r0.top + r0.height / 2 : window.innerHeight / 2;
+      const w = r0 ? r0.width : 200;
+      setFxBusy(true); haptic('rigid');
+      if (el) { el.classList.remove('tp-cbheat'); void el.offsetWidth; el.classList.add('tp-cbheat'); }
+      sndGlitch();
+      const T0 = 1100, T1 = T0 + 700, TF = T1 + 700, STEP = 420;
+      setTimeout(() => { if (el) { el.classList.remove('tp-cbheat'); el.style.visibility = 'hidden'; } setCbot({ x, y, w, phase: 'half', key: Date.now() }); jolt(4); haptic('rigid'); }, T0);
+      setTimeout(() => { setCbot((b) => b && { ...b, phase: 'open' }); sndGlitch(); jolt(5); }, T1);
+      setTimeout(() => setCbot((b) => b && { ...b, phase: 'fire' }), TF);
+      for (let i = 0; i < CB_HOLES; i++) {
+        setTimeout(() => { setCbCracks({ n: i + 1, fade: false }); sndGlass(); jolt(i === CB_HOLES - 1 ? 14 : 7); haptic(i === CB_HOLES - 1 ? 'heavy' : 'medium'); }, TF + 120 + i * STEP);
+      }
+      const TE = TF + 120 + CB_HOLES * STEP + 300;
+      setTimeout(() => { setCbot((b) => b && { ...b, phase: 'out' }); try { window.Telegram?.WebApp?.HapticFeedback?.notificationOccurred('error'); } catch { /* */ } }, TE);
+      setTimeout(() => {
+        setCbot(null); setGlitch(Date.now()); sndGlitch();
+        if (el) el.style.visibility = '';
+        setFxBusy(false); setShattered(true);
+        spawn('tp-crit tp-crit--bad', x, y - 60, '−' + fmt(lost), 1800);
+        say(fill(T.smashed, { n: fmt(lost) }), 'bad');
+      }, TE + 450);
+      setTimeout(() => setGlitch(null), TE + 1700);
+      setTimeout(() => setCbCracks({ n: CB_HOLES, fade: true }), TE + 2200);
+      setTimeout(() => setCbCracks(null), TE + 3700);
+      return;
     }
     setShattered(true);
     haptic('heavy');
@@ -1775,6 +1838,9 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
       {toast && <div className={`tp-toast tp-toast--${toast.kind}`} key={toast.key}>{toast.text}</div>}
       <div className="tp-fx" ref={fxRef} />
       {glitch && createPortal(<Glitch key={glitch} />, document.body)}
+      {objKind === 'cyber' && <style>{CBOT_CSS}</style>}
+      {cbot && createPortal(<CyberBot key={cbot.key} x={cbot.x} y={cbot.y} w={cbot.w} phase={cbot.phase} />, document.body)}
+      {cbCracks && createPortal(<CyberCracks n={cbCracks.n} fade={cbCracks.fade} />, document.body)}
       {genie && createPortal(<Genie key={genie.key} x={genie.x} y={genie.y} say={genie.say || T.genieSay} long={genie.long} />, document.body)}
       {mintOffer && createPortal(
         <div className="tp-mint" onPointerDown={(e) => e.stopPropagation()} onClick={() => setMintOffer(null)}>

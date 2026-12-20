@@ -1889,7 +1889,7 @@ export default {
   },
   games: {
     tabs: {
-      crash: "Crash",
+      crash: "Crash", slots: "Caça-níqueis",
       mines: "Minas",
       plinko: "Plinko",
       ladder: "Escada"
@@ -1970,6 +1970,7 @@ export default {
       current: "Atual ×{m}",
       next: "próx. ×{m}"
     },
+    slots: { spinFor: "Puxar a alavanca por {amount}" },
     plinko: {
       risk: {
         low: "Baixo",
@@ -1979,7 +1980,8 @@ export default {
       dropping: "A bola está caindo…",
       dropFor: "Soltar por {amount}",
       winToast: "×{m} → +{amount}",
-      multOnly: "×{m}"
+      multOnly: "×{m}",
+      lossToast: "×{m} → −{amount}"
     },
     ladder: {
       diff: {
@@ -3428,6 +3430,18 @@ export default {
     "tarotRevealing": "As cartas revelam o segredo…",
     "tarotPick3": "Escolha 3 cartas ({n}/3)",
     "tarotAgain": "Outra leitura",
+    "tarotFate": "Leitura do destino: amor, riqueza, sorte",
+    "tarotDailyHint": "Leitura grátis de hoje: veja se a sorte está com você",
+    "tarotLuck": "Da sorte",
+    "tarotLuckSub": "a sorte está com você hoje? · {n} cartas",
+    "tarotSmall": "Leitura pequena",
+    "tarotSmallSub": "do dia · {n} cartas",
+    "tarotBig": "Leitura grande",
+    "tarotBigSub": "Cruz Celta · {n} cartas",
+    "tarotPickN": "Escolha cartas: {n} de {need}",
+    "tarotPayWith": "Pagar com:",
+    "tarotNeedGram": "GRAM insuficiente: precisa de {n}",
+    "tarotReading": "Interpretação completa",
     "errGeneric": "Erro",
     "unlockNeedEggs": "Precisa de {need} 🥚 (você tem {have})",
     "fairClosed": "A Feira está fechada",

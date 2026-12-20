@@ -122,6 +122,20 @@ const TROOP_TYPES = ['infantry', 'archers', 'cavalry', 'catapults'];
 const lastBattleTime = {};
 const pendingBattles = new Map();
 
+// ── Суточный счётчик побед для «билетов» на рынок (Дрон 20.12.2026) ──────────
+// Лоты на продажу открываются за победы ЗА СУТКИ (календарные, МСК), а не за всё
+// время. battlesWonToday хранит победы текущих суток, battlesWonDayKey — ключ дня
+// (YYYY-MM-DD по МСК). market.js getDailyWins читает эти же поля; при смене суток
+// старый счётчик обнуляется сверкой ключа.
+function mskDayKey(tsSec) {
+  return new Date((tsSec + 3 * 3600) * 1000).toISOString().slice(0, 10); // МСК = UTC+3, без перехода
+}
+function dailyWinFields(player, tsSec) {
+  const key = mskDayKey(tsSec);
+  const same = !!(player && player.battlesWonDayKey === key);
+  return { battlesWonToday: (same ? (player.battlesWonToday || 0) : 0) + 1, battlesWonDayKey: key };
+}
+
 // ── «Список обидчиков» / revenge ─────────────────────────────────────────────
 // Обидчик = тот, кто НАПАЛ на тебя и пробил твою оборону (только защита!).
 // Свой проигранный поход обидчиком НЕ делает — иначе месть (обходит суточный
@@ -1100,6 +1114,7 @@ function finalizeBattle(battle, baseDamagePct, forfeited) {
         battleHistory: defHistory,
         battlesWon: (defender.battlesWon || 0) + 1,
         battlesTotal: (defender.battlesTotal || 0) + 1,
+        ...dailyWinFields(defender, battle.createdAt),
       };
       if (defWinGained) defWinUpdates.resources = defWinRes;
       if (defWinDrops.length > 0) {
@@ -1235,6 +1250,7 @@ function finalizeBattle(battle, baseDamagePct, forfeited) {
     battlesTotal: (player.battlesTotal || 0) + 1,
     inventory: player.inventory,
     artifactInventory: player.artifactInventory,
+    ...(isDefeat ? {} : dailyWinFields(player, battle.createdAt)),
   };
   if (pvpBonus) {
     if (pvpBonus.tons) attackerUpdate.tons = +(((Number(player.tons) || 0) + pvpBonus.tons).toFixed(6));
@@ -2398,6 +2414,7 @@ router.post('/start', (req, res) => {
           battleHistory: defHist,
           battlesWon: (target.battlesWon || 0) + 1,
           battlesTotal: (target.battlesTotal || 0) + 1,
+          ...dailyWinFields(target, now),
         };
         if (lostAny) {
           defUpd.resources = defWinRes;

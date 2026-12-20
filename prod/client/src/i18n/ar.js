@@ -1889,7 +1889,7 @@ export default {
   },
   games: {
     tabs: {
-      crash: "كراش",
+      crash: "كراش", slots: "سلوت",
       mines: "الألغام",
       plinko: "بلينكو",
       ladder: "السلّم"
@@ -1970,6 +1970,7 @@ export default {
       current: "الحالي ×{m}",
       next: "التالي ×{m}"
     },
+    slots: { spinFor: "اسحب الذراع مقابل {amount}" },
     plinko: {
       risk: {
         low: "منخفضة",
@@ -1979,7 +1980,8 @@ export default {
       dropping: "الكرة تسقط…",
       dropFor: "أسقِط بـ {amount}",
       winToast: "×{m} → +{amount}",
-      multOnly: "×{m}"
+      multOnly: "×{m}",
+      lossToast: "×{m} → −{amount}"
     },
     ladder: {
       diff: {
@@ -3428,6 +3430,18 @@ export default {
     "tarotRevealing": "البطاقات تكشف السر…",
     "tarotPick3": "اختر 3 بطاقات ({n}/3)",
     "tarotAgain": "قراءة أخرى",
+    "tarotFate": "قراءة القدر: الحب، الثروة، الحظ",
+    "tarotDailyHint": "قراءة مجانية لليوم — اعرف هل الحظ معك",
+    "tarotLuck": "للحظ",
+    "tarotLuckSub": "هل الحظ معك اليوم · {n} بطاقات",
+    "tarotSmall": "قراءة صغيرة",
+    "tarotSmallSub": "لليوم · {n} بطاقات",
+    "tarotBig": "قراءة كبيرة",
+    "tarotBigSub": "الصليب السلتي · {n} بطاقات",
+    "tarotPickN": "اختر البطاقات: {n} من {need}",
+    "tarotPayWith": "الدفع بـ:",
+    "tarotNeedGram": "لا يكفي GRAM: المطلوب {n}",
+    "tarotReading": "تفسير القراءة",
     "errGeneric": "خطأ",
     "unlockNeedEggs": "تحتاج {need} 🥚 (لديك {have})",
     "fairClosed": "المعرض مغلق",

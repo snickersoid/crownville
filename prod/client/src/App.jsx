@@ -626,6 +626,32 @@ const BOT_HANDLE = IS_STAGE
   : IS_TEST
     ? '@CrownvilleTesterBot'
     : '@crownvillebot';
+// NOTG-2012: вне Telegram (нет initData) загрузка не висит вечно: через 2.5 с показываем «Игра открывается в Telegram».
+function LoadingBody({ children }) {
+  const [late, setLate] = useState(false);
+  const noTg = !window.Telegram?.WebApp?.initData;
+  useEffect(() => {
+    if (!noTg) return undefined;
+    const id = setTimeout(() => setLate(true), 2500);
+    return () => clearTimeout(id);
+  }, [noTg]);
+  if (!(noTg && late)) return children;
+  const ru = /^(ru|uk|be|kk)/i.test(navigator.language || '');
+  return (
+    <>
+      <div className="loading-crown">👑</div>
+      <h1 className="loading-title">Crownville</h1>
+      <p className="error-text" style={{ marginBottom: 16, maxWidth: 320, textAlign: 'center', color: '#fff', fontSize: 17, fontWeight: 600, textShadow: '0 1px 8px rgba(0,0,0,.75)' }}>
+        {ru ? 'Игра открывается в Telegram' : 'The game runs inside Telegram'}
+      </p>
+      <a href={BOT_LINK} style={{ display: 'inline-block', marginTop: 8, padding: '12px 32px', borderRadius: 12, background: 'var(--gold, #d4a017)', color: '#111', fontWeight: 700, fontSize: 16, textDecoration: 'none' }}>
+        🏰 {ru ? 'Открыть' : 'Open'} {BOT_HANDLE}
+      </a>
+      <GameLinks variant="splash" />
+    </>
+  );
+}
+
 const MANIFEST_URL = IS_STAGE
   ? 'https://stage.crownville.online/tonconnect-manifest.json'
   : 'https://crownville.online/tonconnect-manifest.json';
@@ -1064,13 +1090,21 @@ function TournamentFloatBtn({ active, endAt, startsAt, pendingCount, onClick }) 
   );
 }
 
+// Олег 20.12: новая ярмарка — кнопка с «!», пока игрок не зайдёт в первый раз (метка на устройстве).
+const FAIR_SEEN_KEY = 'cv_fair_seen_20261220';
 function FairFloatBtn({ closed, reopensAt, onClick, t }) {
   const dragRef = useFloatDrag('fair');
   const reopensAtSec = reopensAt ? Math.floor(reopensAt / 1000) : null;
   const stillClosed = closed && reopensAtSec && reopensAtSec * 1000 > Date.now();
+  const [seen, setSeen] = useState(() => { try { return localStorage.getItem(FAIR_SEEN_KEY) === '1'; } catch { return false; } });
+  const open = (e) => {
+    if (!seen) { try { localStorage.setItem(FAIR_SEEN_KEY, '1'); } catch { /* */ } setSeen(true); }
+    onClick?.(e);
+  };
   return (
-    <button ref={dragRef} className={`fair-float-btn${stillClosed ? ' fair-float-btn--closed' : ''}`} onClick={onClick} title={t('fair.title')}>
+    <button ref={dragRef} className={`fair-float-btn${stillClosed ? ' fair-float-btn--closed' : ''}${seen ? '' : ' fair-float-btn--new'}`} onClick={open} title={t('fair.title')}>
       <SkinImg className="rail-ic" src="/ui-icons/ic-fair.png" alt="" />
+      {!seen && <span className="fair-float-btn__new">!</span>}
       {stillClosed && (
         <FloatTimer targetAt={reopensAtSec} variant="starts" prefix={t('ftimer.opensIn')} compact />
       )}
@@ -1840,13 +1874,15 @@ export default function App() {
     return (
       <TonConnectUIProvider manifestUrl={MANIFEST_URL} {...TC_UI_PREFS}>
         <div className="loading-screen">
-          <div className="loading-crown">👑</div>
-          <h1 className="loading-title">{t('app.title')}</h1>
-          <p className="loading-sub">{t('app.loadingSub')}</p>
-          <GameLinks variant="splash" />
-          <a href={t('tos.link')} target="_blank" rel="noopener noreferrer" className="loading-tos-link">
-            {t('tos.title')}
-          </a>
+          <LoadingBody>
+            <div className="loading-crown">👑</div>
+            <h1 className="loading-title">{t('app.title')}</h1>
+            <p className="loading-sub">{t('app.loadingSub')}</p>
+            <GameLinks variant="splash" />
+            <a href={t('tos.link')} target="_blank" rel="noopener noreferrer" className="loading-tos-link">
+              {t('tos.title')}
+            </a>
+          </LoadingBody>
         </div>
       </TonConnectUIProvider>
     );

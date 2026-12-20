@@ -163,6 +163,7 @@ class DB {
     this._migrateItemMarketGoldFloor20261213();
     this._migrateViksurShieldExtend20261219();
     this._migrateMarketClearReturn20261219();
+    this._migrateTraderDomeSpeedupRollback20261220();
     await this._migratePackQuestGrantVictor20261213();
     // Гидратация оверлея аренды реликтов после миграций (аренды переживают рестарт).
     try { refreshReliktRentalOverlay((this.data.settings.artifactRentals || {}).listings || []); } catch { /* ignore */ }
@@ -857,6 +858,90 @@ class DB {
     this.setSetting('marketClearReturn20261219', true);
     console.log(`[migrate] marketClearReturn20261219: возвращено лотов=${lotsReturned}, бидов=${bidsRefunded}, пропущено=${skipped}`);
     if (journal.length) console.log(`[migrate] marketClearReturn20261219 journal: ${JSON.stringify(journal)}`);
+  }
+
+  // ─── Откат покупок куполов/ускорений у Торговца ярмарки (Олег 20.12.2026) ───
+  // Олег (<ADMIN_TG_ID>) 20.12.2026: «Откати у всех кто купил купола и ускорения
+  // времени у торговца в ярмарке». Торговец (server/fair.js buyFromTrader) продаёт
+  // почасовые SKU магазина (dome_1h / speedup_1h, poolGrant) как ОБЫЧНЫЕ предметы:
+  // покупка кладёт их в инвентарь, а на ближайшем синке absorbBoostItemsIntoPools
+  // сворачивает в пулы domeTimeSec / speedupTimeSec (+3600 с за штуку). Откатываем
+  // каждую такую покупку: возвращаем потраченное золото (точная сумма из
+  // fairHistory.spent) и снимаем часы из пулов (кламп в 0). Источник — player.fairHistory
+  // (game='trader', itemId dome_1h/speedup_1h) — аудит-лог покупок у Торговца.
+  // Бэкап: archive/trader-dome-speedup-rollback-20261220/. Идемпотентно (флаг).
+  _migrateTraderDomeSpeedupRollback20261220() {
+    if (this.data.settings.traderDomeSpeedupRollback20261220) return;
+    const SEC_PER_UNIT = 3600;
+    const ITEM_IDS = new Set(['dome_1h', 'speedup_1h']);
+    let players = 0, goldTotal = 0, tonsTotal = 0, domes = 0, speeds = 0;
+    const journal = [];
+    for (const [tid, p] of Object.entries(this.data.players)) {
+      const id = String(tid);
+      if (!id || id.startsWith('bot_') || id.startsWith('npc_') || id.startsWith('mmk_')
+        || id === 'SYSTEM' || p.isBot || p.systemAccount) continue;
+      const fh = p.fairHistory;
+      if (!Array.isArray(fh) || !fh.length) continue;
+      let goldRefund = 0, tonsRefund = 0, domeCount = 0, speedCount = 0;
+      for (const e of fh) {
+        if (!e || e.game !== 'trader') continue;
+        // Только покупки новой ярмарки (с 20.12.2026 00:00 UTC). В fairHistory есть 128 старых
+        // покупок dome_1h/speedup_1h с августа–ноября — их не откатываем (часы давно потрачены).
+        if ((Number(e.ts) || 0) < 1797724800) continue;
+        const itemId = e.prizes && e.prizes[0] && e.prizes[0].itemId;
+        if (!ITEM_IDS.has(itemId)) continue;
+        const c = Number(e.count) || 1;
+        const g = Number(e.spent && e.spent.gold) || 0;
+        const t = Number(e.spent && e.spent.tons) || 0;
+        goldRefund += g * c;
+        tonsRefund += t * c;
+        if (itemId === 'dome_1h') domeCount += c; else speedCount += c;
+      }
+      if (!goldRefund && !tonsRefund && !domeCount && !speedCount) continue;
+
+      const domeBefore = Number(p.domeTimeSec) || 0;
+      const speedBefore = Number(p.speedupTimeSec) || 0;
+      const updates = { _noLootSkim: true };
+      if (goldRefund > 0) {
+        const before = Number((p.resources || {}).gold) || 0;
+        updates.resources = { ...(p.resources || {}), gold: +(before + goldRefund).toFixed(1) };
+      }
+      if (tonsRefund > 0) {
+        updates.tons = +((Number(p.tons) || 0) + tonsRefund).toFixed(4);
+      }
+      if (domeCount > 0) {
+        updates.domeTimeSec = Math.max(0, Math.floor(domeBefore - domeCount * SEC_PER_UNIT));
+      }
+      if (speedCount > 0) {
+        updates.speedupTimeSec = Math.max(0, Math.floor(speedBefore - speedCount * SEC_PER_UNIT));
+      }
+      // Сбрасываем счётчик покупок этих SKU у Торговца, чтобы лимит max-buys не остался занят.
+      if (p.traderBought && typeof p.traderBought === 'object') {
+        const tb = { ...p.traderBought };
+        let tbChanged = false;
+        for (const seed of Object.keys(tb)) {
+          if (tb[seed] && typeof tb[seed] === 'object' && (tb[seed].dome_1h || tb[seed].speedup_1h)) {
+            tb[seed] = { ...tb[seed] };
+            delete tb[seed].dome_1h;
+            delete tb[seed].speedup_1h;
+            tbChanged = true;
+          }
+        }
+        if (tbChanged) updates.traderBought = tb;
+      }
+
+      this.updatePlayer(id, updates);
+
+      players++;
+      goldTotal += goldRefund;
+      tonsTotal += tonsRefund;
+      domes += domeCount;
+      speeds += speedCount;
+      journal.push({ id, gold: +goldRefund.toFixed(1), tons: +tonsRefund.toFixed(4), domes: domeCount, speeds: speedCount, domeBefore, speedBefore });
+    }
+    this.setSetting('traderDomeSpeedupRollback20261220', true);
+    console.log(`[migrate] traderDomeSpeedupRollback20261220: players=${players}, gold=${goldTotal.toFixed(1)}, tons=${tonsTotal.toFixed(4)}, domes=${domes}, speeds=${speeds}`);
+    if (journal.length) console.log(`[migrate] traderDomeSpeedupRollback20261220 journal: ${JSON.stringify(journal)}`);
   }
 
   // Olegka 2026-12-05 (голос): «меч у Виталия 19874 … поставь его на меня, я у него купил».

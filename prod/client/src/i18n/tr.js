@@ -1889,7 +1889,7 @@ export default {
   },
   games: {
     tabs: {
-      crash: "Crash",
+      crash: "Crash", slots: "Slot",
       mines: "Mayınlar",
       plinko: "Plinko",
       ladder: "Merdiven"
@@ -1970,6 +1970,7 @@ export default {
       current: "Şu an ×{m}",
       next: "sonraki ×{m}"
     },
+    slots: { spinFor: "{amount} ile kolu çek" },
     plinko: {
       risk: {
         low: "Düşük",
@@ -1979,7 +1980,8 @@ export default {
       dropping: "Top düşüyor…",
       dropFor: "{amount} ile bırak",
       winToast: "×{m} → +{amount}",
-      multOnly: "×{m}"
+      multOnly: "×{m}",
+      lossToast: "×{m} → −{amount}"
     },
     ladder: {
       diff: {
@@ -3428,6 +3430,18 @@ export default {
     "tarotRevealing": "Kartlar sırrı açığa çıkarıyor…",
     "tarotPick3": "3 kart seç ({n}/3)",
     "tarotAgain": "Yeni açılım",
+    "tarotFate": "Kader açılımı: aşk, servet, şans",
+    "tarotDailyHint": "Bugünün ücretsiz açılımı — şans seninle mi, öğren",
+    "tarotLuck": "Şans için",
+    "tarotLuckSub": "bugün şans seninle mi · {n} kart",
+    "tarotSmall": "Küçük açılım",
+    "tarotSmallSub": "günlük · {n} kart",
+    "tarotBig": "Büyük açılım",
+    "tarotBigSub": "Kelt Haçı · {n} kart",
+    "tarotPickN": "Kart seç: {n} / {need}",
+    "tarotPayWith": "Ödeme:",
+    "tarotNeedGram": "GRAM yetersiz: {n} gerekli",
+    "tarotReading": "Açılımın yorumu",
     "errGeneric": "Hata",
     "unlockNeedEggs": "{need} 🥚 gerekli (sende {have})",
     "fairClosed": "Panayır kapalı",

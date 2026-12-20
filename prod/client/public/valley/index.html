@@ -74,6 +74,9 @@ const W=720,H=1280,HOR=410,BOT=1075;
 const LANES=[22,50,78],FORT_Y=52,GATE_Y=92,SPIKES=[62,68],MOAT=[76,82],RIVER=[30,36],MAXT=120;
 const TYPES=['infantry','archers','cavalry','catapults'];
 const NAME={infantry:'Пехота',archers:'Лучники',cavalry:'Конница',catapults:'Катапульты'};
+// 20.12: армия по скину — свои названия отрядов и залпа
+const UNAMES={goth:{infantry:'Вурдалаки',archers:'Скелеты',cavalry:'Всадники',catapults:'Костемёты',volley:'Костяной залп'},cyber:{infantry:'Киборги',archers:'Лазерники',cavalry:'Дроны',catapults:'Ховер-танки',volley:'Лазерный залп'},zone:{infantry:'Сталкеры',archers:'Стрелки',cavalry:'Байкеры',catapults:'Танки',volley:'Огневой шквал'},atlantis:{infantry:'Тритоны',archers:'Гарпунёры',cavalry:'Наездники',catapults:'Черепахи',volley:'Залп гарпунов'},coast:{infantry:'Охрана',archers:'Водомёты',cavalry:'Квады',catapults:'Катера',volley:'Водяной шквал'},istanbul:{infantry:'Янычары',archers:'Лучники',cavalry:'Сипахи',catapults:'Бомбарды',volley:'Залп стрел'}};
+let SKN=null;function nm(side,t){const u=UNAMES[styleOf(side)];return (u&&u[t])||NAME[t];}
 const U={infantry:{cost:2,speed:7,hp:200,dps:14,range:3,gate:6,men:18},
  archers:{cost:3,speed:6,hp:120,dps:11,range:22,gate:3,men:14},
  cavalry:{cost:3,speed:12,hp:170,dps:16,range:3,gate:5,men:9},
@@ -104,8 +107,8 @@ const PROP={};let FIMG=null;
 function outposts(){const mk=(lane,hp)=>({lane,y:FORT_Y,hp,max:hp,owner:'D',cd:0});if(!EXT)return[mk(0,260),mk(2,260)];const ct=(EXT.fort||{}).catapult_towers||{},n=Math.min(2,Math.max(0,Number(ct.towerCount)||0)),hp=Math.round((180+45*FORT.cat)*FORT.bldK);return n>=2?[mk(0,hp),mk(2,hp)]:n===1?[mk(0,hp)]:[];}
 function useFort(){const M=curMap();return !!(EXT&&FIMG&&M&&M.imOpen);}
 function loadFort(){if(!EXT)return;const f=EXT.fort||{},lv=clamp(Number(f.level)||1,1,5),st=EXT.style||'classic';const im=new Image();im.onload=()=>{FIMG=im;};im.src=st==='classic'?'/uploads/fortress_'+lv+'.png':'/assets/skins/'+st+'/building/building.fortress.l'+lv+'.webp';
- const ps=st==='ice'?'ice':'classic';for(const k of ['moat','spikes','tower','cattower','log']){const p=new Image();p.onload=()=>{PROP[k]=p;};p.src='/assets/td2d/'+ps+'-'+k+'.webp';}
- for(const [k,n] of [['moatS','moat'],['bridge','bridge']]){const p=new Image();p.onload=()=>{PROP[k]=p;};p.onerror=()=>{if(ps!=='classic'){const q=new Image();q.onload=()=>{PROP[k]=q;};q.src=n+'-classic.webp';}};p.src=n+'-'+ps+'.webp';}}
+ const ps=st==='ice'?'ice':'classic';for(const k of ['moat','spikes','tower','cattower','log']){const p=new Image();p.onload=()=>{PROP[k]=p;};const base='/assets/td2d/'+ps+'-'+k+'.webp',sk=SKMAPS.includes(st)&&['spikes','tower','cattower'].includes(k);p.onerror=()=>{if(sk){const q=new Image();q.onload=()=>{PROP[k]=q;};q.src=base;}};p.src=sk?'prop-'+st+'-'+k+'.webp':base;}
+ const ms=SKMAPS.includes(st)?st:ps;for(const [k,n] of [['moatS','moat'],['bridge','bridge']]){const p=new Image();p.onload=()=>{PROP[k]=p;};p.onerror=()=>{if(ms!=='classic'){const q=new Image();q.onload=()=>{PROP[k]=q;};q.src=n+'-classic.webp';}};p.src=n+'-'+ms+'.webp';}}
 function fortProps(items){if(!useFort())return;const f=EXT.fort||{},lv=clamp(Number(f.level)||1,1,5),num=v=>Math.max(0,Number(v)||0);
  const put=(k,x,y,w)=>{if(PROP[k])items.push({y,prop:{im:PROP[k],x,y,w}});};
  if(FORT.moat>0&&PROP.moatS){items.push({y:79,prop:{strip:1,x:50,y:79}});if(PROP.bridge)for(const l of LANES)items.push({y:FLIP?79.1:78.9,prop:{bridge:1,x:l,y:79}});}
@@ -114,12 +117,18 @@ function fortProps(items){if(!useFort())return;const f=EXT.fort||{},lv=clamp(Num
  const fw=[0,250,290,330,370,410][lv];items.push({y:FLIP?104:97,prop:{im:FIMG,x:50,y:FLIP?103:97,w:fw,fort:1}});}
 function moatH(){const p=P(50,79);return W*.246*(.3+.62*p.s)*(FORT.moat>=4?1.25:1);}
 function drawProp(o){if(o.strip){const im=PROP.moatS,p=P(50,79),h=moatH(),w=W+60;ctx.drawImage(im,-30,p.y-h*.55,w,h);return;}if(o.bridge){const im=PROP.bridge,p=P(o.x,o.y),h=moatH()*1.12,w=h*im.width/im.height;ctx.drawImage(im,p.x-w/2,p.y-h*.6,w,h);return;}const p=P(o.x,o.y),k=o.fort?(FLIP?1.15:1)*KX:p.s*2.2,w=o.w*k,h=w*o.im.height/o.im.width;ctx.drawImage(o.im,p.x-w/2,p.y-h*(o.fort?.92:.8),w,h);}
-function curMap(){const M=MAPS[(FLIP?'defense':'attack')+'-'+themeKey];return M&&M.im?M:null;}
+const SKMAPS=['goth','cyber','zone','atlantis','coast','istanbul'];let mapKey=null;
+function addSkinMaps(st){if(!SKMAPS.includes(st))return;if(!MAPS['attack-'+st])for(const [m,base] of [['attack',MAP_A],['defense',MAP_D]]){const M={src:'bg-'+m+'-'+st+'.webp',open:'bg-'+m+'-'+st+'-open.webp',...base};MAPS[m+'-'+st]=M;loadMap(M);}mapKey=st;}
+function curMap(){const M=MAPS[(FLIP?'defense':'attack')+'-'+(mapKey&&MAPS['attack-'+mapKey]?mapKey:themeKey)];return M&&M.im?M:null;}
 function itp(xs,ys,v){let i=0;while(i<xs.length-2&&v>xs[i+1])i++;return ys[i]+(ys[i+1]-ys[i])*(v-xs[i])/(xs[i+1]-xs[i]);}
 const ATL={},BAN={};function loadBanners(){for(const st of ['classic','ice','goth','cyber','zone','atlantis']){const im=new Image();im.onload=()=>{BAN[st]=im;};im.src='/assets/battle/banners/banner-'+st+'.webp';}}
 const ATL0=0;function styleOf(side){return EXT?((side==='A'?EXT.atkStyle:EXT.style)||'classic'):'classic';}
+// 20.12: оружие армии по скину: r — стрелки, s — осада (вид выстрела, звук)
+const WPN={goth:{r:'darrow',s:'skull'},cyber:{r:'laser',s:'plasma'},zone:{r:'bullet',s:'shell'},atlantis:{r:'harpoon',s:'pearl'},coast:{r:'water',s:'coconut'},istanbul:{r:'arrow',s:'ball'}};
+function wpn(side,k){const w=WPN[styleOf(side)];return w?(k==='arrow'?w.r:w.s):k;}
 function loadAtlases(){for(const st of ['classic','ice','goth','cyber','zone','atlantis','coast','istanbul']){const im=new Image();im.onload=()=>{ATL[st]=im;};im.src='units-'+st+'.webp';}}
-function loadMaps(){for(const k in MAPS){const M=MAPS[k],im=new Image();im.onload=()=>{const a=M.py.slice(1,-1);if(M.open){const o=new Image();o.onload=()=>{M.imOpen=o;};o.src=M.open;}M.oy=M.oy||0;M.near=Math.max(...a)*KX+M.oy;M.far=Math.min(...a)*KX+M.oy;M.im=im;};im.src=M.src;}}
+function loadMap(M){const im=new Image();im.onload=()=>{const a=M.py.slice(1,-1);if(M.open){const o=new Image();o.onload=()=>{M.imOpen=o;};o.src=M.open;}M.oy=M.oy||0;M.near=Math.max(...a)*KX+M.oy;M.far=Math.min(...a)*KX+M.oy;M.im=im;};im.src=M.src;}
+function loadMaps(){for(const k in MAPS)loadMap(MAPS[k]);}
 function P(x,y){const M=curMap();if(M){const py=itp(M.ys,M.py,y)*KX+M.oy,a=itp(M.ys,M.lx[0],y)*KX,b=itp(M.ys,M.lx[1],y)*KX,c=itp(M.ys,M.lx[2],y)*KX;return{x:x<=50?a+(b-a)*(x-22)/28:b+(c-b)*(x-50)/28,y:py,s:Math.max(.3,Math.min(1.15,.4+.6*(py-M.far)/(M.near-M.far)))};}
  if(FLIP){x=100-x;y=96-y;}const s=1/(1+y/100*PK);return{x:360+(x-50)*7.4*s,y:HOR+(BOT-HOR)*((s-SMIN)/(1-SMIN)),s};}
 function rngOf(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
@@ -156,7 +165,7 @@ function spawn(side,type,lane,free){
  const s={id:++uid,side,type,lane,y,hp:h0,max:h0,lx:LANES[lane]+((uid%3)-1)*3.2,hold:type==='archers'?88:type==='cavalry'?84:85,sortie:false,moving:true,fight:false,shotT:G.rng(),hitT:0,dead:false,men,logHit:{}};
  {const a=pc('atk'),d=pc('def'),h=pc('hp'),sum=a+d+h;s.rank=sum>=30?3:sum>=15?2:sum>=5?1:0;const mx=Math.max(a,d,h);s.aura=mx<5?null:mx===a?'255,90,60':mx===d?'80,150,255':'90,220,110';}
  s.atkK=1+pc('atk')/100;s.defK=1+pc('def')/100;s.spdK=1+rb(side,'march_speed_pct')/100;
- G.squads.push(s);G.stats.dep[side].push(s);if(!headless&&G.human&&side!==G.human&&G.t>1)feed('👁 Враг вывел: '+NAME[type]+' на '+LANE_NAME[lane]+' дороге','#a8c8ff');if(side==='A'&&!free&&!headless&&EXT&&EXT.wave){nextOff();G.waveSent++;waveSend(type);}return true;
+ G.squads.push(s);G.stats.dep[side].push(s);if(!headless&&G.human&&side!==G.human&&G.t>1)feed('👁 Враг вывел: '+nm(side,type)+' на '+LANE_NAME[lane]+' дороге','#a8c8ff');if(side==='A'&&!free&&!headless&&EXT&&EXT.wave){nextOff();G.waveSent++;waveSend(type);}return true;
 }
 /* Бой пачками (Дрон 17.12): каждый выпущенный отряд — на сервер; он отвечает, хватает ли уже сил (fate). */
 let waveQ=Promise.resolve();
@@ -172,14 +181,14 @@ function rb(side,k){const r=EXT&&(side==='A'?EXT.atkRes:EXT.defRes);return r?Num
 function resLine(side){const a=t=>rb(side,'all_troops_'+t+'_pct');const p=[];if(a('atk'))p.push('атака +'+a('atk')+'%');if(a('def'))p.push('защита +'+a('def')+'%');if(a('hp'))p.push('здоровье +'+a('hp')+'%');for(const [ty,n] of [['infantry','пехота'],['archers','лучники'],['cavalry','конница'],['catapults','катапульты']]){const s=rb(side,ty+'_atk_pct')+rb(side,ty+'_hp_pct');if(s)p.push(n+' +'+s+'%');}const m=rb(side,'march_speed_pct');if(m)p.push('марш +'+m+'%');return p.join(', ');}
 function dmg(s,v,c){if(s.dead)return;v/=(s.defK||1);if((s.defK||1)>1.08&&!headless&&G.rng()<.035*(s.defK-1)*10)fx('shield',s.lx,s.y,.45);
  if(c&&!headless&&G.hurt&&s.side===G.human)G.hurt[c]=(G.hurt[c]||0)+Math.min(v,s.hp);
- s.hp-=v;s.hitT=.15;if(s.hp<=0){s.hp=0;s.dead=true;fx('dust',s.lx,s.y,1);if(!headless&&G.human)feed(s.side===G.human?'💀 Пал твой отряд: '+NAME[s.type]+(c?' — '+hurtName(c):''):'⚔ Разбит отряд врага: '+NAME[s.type],s.side===G.human?'#ff9a8a':'#8fe08a');}}
+ s.hp-=v;s.hitT=.15;if(s.hp<=0){s.hp=0;s.dead=true;fx('dust',s.lx,s.y,1);if(!headless&&G.human)feed(s.side===G.human?'💀 Пал твой отряд: '+nm(s.side,s.type)+(c?' — '+hurtName(c):''):'⚔ Разбит отряд врага: '+nm(s.side,s.type),s.side===G.human?'#ff9a8a':'#8fe08a');}}
 /* Понятный бой (Дрон 18.12: «почему я крепость ломаю, почему они меня давят»): кто бьёт твои отряды и лента событий */
 const HURT={spikes:'Шипы',towers:'Башни лучников',outpost:'Заставы',logs:'Брёвна',tar:'Смола',volley:'Залп стрел',castlecat:'Катапульты замка'};
-function hurtName(c){return c.slice(0,2)==='u:'?(NAME[c.slice(2)]||'Отряд')+' врага':HURT[c]||c;}
+function hurtName(c){return c.slice(0,2)==='u:'?(nm(G.human==='A'?'D':'A',c.slice(2))||'Отряд')+' врага':HURT[c]||c;}
 const LANE_NAME=['левой','средней','правой'];
 function feed(t,col){if(headless||!G||!G.feed)return;G.feed.push({t,col:col||'#f3ead6',at:G.t});if(G.feed.length>4)G.feed.shift();}
 function fx(k,x,y,d,o){if(headless)return;G.fx.push(Object.assign({k,x,y,t:0,d},o||{}));}
-function shot(k,x0,y0,x1,y1,d,o){if(headless&&!(o&&o.hit))return;G.shots.push(Object.assign({k,x0,y0,x1,y1,t:0,d},o||{}));}
+function shot(k,x0,y0,x1,y1,d,o){if(headless&&!(o&&o.hit))return;if(o&&(o.v==='bullet'||o.v==='laser'))d*=.4;G.shots.push(Object.assign({k,x0,y0,x1,y1,t:0,d},o||{}));}
 function focus(x,y,z,hold){if(headless||G.state!=='battle')return;const p=P(x,y),c=G.cam;c.tz=z;c.tx=p.x;c.ty=p.y;c.hold=hold;}
 
 /* ===== Умения ===== */
@@ -189,7 +198,7 @@ function ability(side,name,lane){
  if(name==='logs'){if(S.logsLeft<=0)return false;S.logsLeft--;G.logs.push({lane,y:90,id:++uid});S.cd.logs=FORT.logsCd;}
  else if(name==='volley'){for(const o of G.squads)if(o.side==='D'&&!o.dead&&o.lane===lane)dmg(o,60,'volley');
   const f=G.forts.find(f=>f.lane===lane&&f.owner==='D');if(f)f.hp-=40;
-  for(let i=0;i<14;i++)shot('arrow',LANES[lane]+(G.rng()-.5)*10,5,LANES[lane]+(G.rng()-.5)*8,60+G.rng()*28,.9+G.rng()*.4);S.cd.volley=14;}
+  for(let i=0;i<14;i++)shot('arrow',LANES[lane]+(G.rng()-.5)*10,5,LANES[lane]+(G.rng()-.5)*8,60+G.rng()*28,.9+G.rng()*.4,{v:wpn('A','arrow')});S.cd.volley=14;}
  else if(name==='rush'){S.rush=6;S.cd.rush=22;fx('ring',50,20,1.2);}
  else if(name==='tar'){for(const o of G.squads)if(o.side==='A'&&!o.dead&&o.y>78){dmg(o,60,'tar');fx('fire',o.lx,o.y,1);}
   for(const l of LANES)fx('fire',l,88,1.2);S.cd.tar=16;}
@@ -220,20 +229,20 @@ function step(dt){
    dmg(tgt,u.dps*CNT[s.type][tgt.type]*str*bm*(s.atkK||1)*dt,'u:'+s.type);
    if(!G.clash&&u.range<5){G.clash=true;G.slow=1.1;focus(s.lx,(s.y+tgt.y)/2,1.5,1.3);}
    s.shotT-=dt;if(s.shotT<=0){s.shotT=u.range>5?.55:.3;
-    if(s.type==='archers')shot('arrow',s.lx,s.y,tgt.lx,tgt.y,.5);
-    else if(s.type==='catapults')shot('stone',s.lx,s.y,tgt.lx,tgt.y,1);
+    if(s.type==='archers')shot('arrow',s.lx,s.y,tgt.lx,tgt.y,.5,{v:wpn(s.side,'arrow')});
+    else if(s.type==='catapults')shot('stone',s.lx,s.y,tgt.lx,tgt.y,1,{v:wpn(s.side,'stone')});
     else{const big=(s.atkK||1)>1.08;fx('spark',(s.lx+tgt.lx)/2+(G.rng()-.5)*5,(s.y+tgt.y)/2+(G.rng()-.5)*2,big?.42:.3,{big});if(big&&G.rng()<.06*(s.atkK-1)*10)fx('crit',tgt.lx,tgt.y,.9);}}
   } else if(ef&&fd>-2&&fd<=u.range+1.5){ s.fight=true;
    ef.hp-=(u.gate*1.2+u.dps*.25)*str*bm*(s.atkK||1)*dt;
    s.shotT-=dt;if(s.shotT<=0){s.shotT=u.range>5?.7:.35;
-    if(s.type==='archers')shot('arrow',s.lx,s.y,LANES[ef.lane],ef.y,.5);
-    else if(s.type==='catapults')shot('stone',s.lx,s.y,LANES[ef.lane],ef.y,1.1);
+    if(s.type==='archers')shot('arrow',s.lx,s.y,LANES[ef.lane],ef.y,.5,{v:wpn(s.side,'arrow')});
+    else if(s.type==='catapults')shot('stone',s.lx,s.y,LANES[ef.lane],ef.y,1.1,{v:wpn(s.side,'stone')});
     else fx('spark',LANES[ef.lane]+(G.rng()-.5)*5,ef.y-dir*1.5,.3);}
   } else if(s.side==='A'&&GATE_Y-s.y<=u.range+1.5){ s.fight=true;
    G.gate.hp-=u.gate*str*bm*(s.atkK||1)/FORT.armK*dt;G.gate.hit=.12;
    s.shotT-=dt;if(s.shotT<=0){s.shotT=u.range>5?.8:.35;
-    if(s.type==='archers')shot('arrow',s.lx,s.y,s.lx,GATE_Y+1,.5);
-    else if(s.type==='catapults')shot('stone',s.lx,s.y,LANES[s.lane],GATE_Y+1,1.2,{boom:1});
+    if(s.type==='archers')shot('arrow',s.lx,s.y,s.lx,GATE_Y+1,.5,{v:wpn(s.side,'arrow')});
+    else if(s.type==='catapults')shot('stone',s.lx,s.y,LANES[s.lane],GATE_Y+1,1.2,{boom:1,v:wpn(s.side,'stone')});
     else fx('spark',s.lx+(G.rng()-.5)*5,GATE_Y,.3);}
   } else {
    let sp=u.speed*((s.side==='A'&&rush)?1.5:1)*(s.spdK||1),go=true;
@@ -252,13 +261,13 @@ function step(dt){
    else{f.owner='D';G.A.rate-=.12;G.stats.fortsTaken--;say('Застава отбита!');}
    f.hp=f.max*.6;fx('flag',LANES[f.lane],f.y,1.4);}
   let t=null,b=18;for(const o of G.squads)if(!o.dead&&o.side!==f.owner&&o.lane===f.lane){const d=Math.abs(o.y-f.y);if(d<b){b=d;t=o;}}
-  if(t){if(EXT&&f.owner==='D'){if(FORT.catFill>0){dmg(t,(3+2.5*FORT.cat)*FORT.catFill*dt,'outpost');f.cd-=dt;if(f.cd<=0){f.cd=1.4;shot('stone',LANES[f.lane],f.y,t.lx,t.y,.9);}}}else{dmg(t,(f.owner==='D'?8:6)*dt,'outpost');f.cd-=dt;if(f.cd<=0){f.cd=.6;shot('arrow',LANES[f.lane],f.y,t.lx,t.y,.45);}}}
+  if(t){if(EXT&&f.owner==='D'){if(FORT.catFill>0){dmg(t,(3+2.5*FORT.cat)*FORT.catFill*dt,'outpost');f.cd-=dt;if(f.cd<=0){f.cd=1.4;shot('stone',LANES[f.lane],f.y,t.lx,t.y,.9,{v:wpn(f.owner,'stone')});}}}else{dmg(t,(f.owner==='D'?8:6)*dt,'outpost');f.cd-=dt;if(f.cd<=0){f.cd=.6;shot('arrow',LANES[f.lane],f.y,t.lx,t.y,.45,{v:wpn(f.owner,'arrow')});}}}
  }
  /* башни крепости */
  for(let l=0;l<3;l++){let t=null,b=-1;for(const o of G.squads)if(!o.dead&&o.side==='A'&&o.lane===l&&o.y>60&&o.y>b){b=o.y;t=o;}
-  if(t){dmg(t,2*FORT.towers*FORT.towFill*FORT.towK*dt,'towers');if(G.rng()<dt*1.6)shot('arrow',LANES[l]+(l-1)*3,GATE_Y+1,t.lx,t.y,.45);}}
+  if(t){dmg(t,2*FORT.towers*FORT.towFill*FORT.towK*dt,'towers');if(G.rng()<dt*1.6)shot('arrow',LANES[l]+(l-1)*3,GATE_Y+1,t.lx,t.y,.45,{v:wpn('D','arrow')});}}
  G.catT-=dt;if(!EXT&&FORT.cat>0&&FORT.catFill>0&&G.catT<=0){G.catT=6/Math.max(.34,FORT.catFill);let t=null,b=45;for(const o of G.squads)if(!o.dead&&o.side==='A'&&o.y>b){b=o.y;t=o;}
-  if(t)shot('stone',50,GATE_Y+2,t.lx,t.y,1.3,{hit:{lane:t.lane,y:t.y,d:20+6*FORT.cat},boom:1});}
+  if(t)shot('stone',50,GATE_Y+2,t.lx,t.y,1.3,{hit:{lane:t.lane,y:t.y,d:20+6*FORT.cat},boom:1,v:wpn('D','stone')});}
  /* брёвна */
  for(const lg of G.logs){lg.y-=35*dt;for(const o of G.squads)if(!o.dead&&o.side==='A'&&o.lane===lg.lane&&!o.logHit[lg.id]&&Math.abs(o.y-lg.y)<3){o.logHit[lg.id]=1;dmg(o,FORT.logsDmg,'logs');o.y=Math.max(-3,o.y-6);fx('dust',o.lx,o.y,.6);}}
  G.logs=G.logs.filter(l=>l.y>24);
@@ -445,10 +454,18 @@ function drawBanner(s){
  icon(s.type,x+wv*.4,y-51*k,9*k);
  bar(x-15*k,y-84*k,30*k,5*k,s.hp/s.max,s.hp/s.max>.5?'#7be06a':s.hp/s.max>.25?'#f0c64a':'#f0624a');
 }
-function drawShot(s){const u=s.t/s.d,x=s.x0+(s.x1-s.x0)*u,y=s.y0+(s.y1-s.y0)*u,p=P(x,y),lift=Math.sin(u*Math.PI)*(s.k==='stone'?150:70)*p.s;
- if(s.k==='arrow'){const u2=Math.max(0,u-.08),q=P(s.x0+(s.x1-s.x0)*u2,s.y0+(s.y1-s.y0)*u2),l2=Math.sin(u2*Math.PI)*70*q.s;
-  ctx.strokeStyle='rgba(255,246,200,.9)';ctx.lineWidth=2.2*p.s+.6;ctx.beginPath();ctx.moveTo(q.x,q.y-l2-10*q.s);ctx.lineTo(p.x,p.y-lift-10*p.s);ctx.stroke();}
- else{ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(p.x,p.y,8*p.s,3*p.s,0,0,7);ctx.fill();ctx.fillStyle='#5c5c60';ctx.beginPath();ctx.arc(p.x,p.y-lift-8*p.s,7*p.s+1,0,7);ctx.fill();}}
+function drawShot(s){const u=s.t/s.d,x=s.x0+(s.x1-s.x0)*u,y=s.y0+(s.y1-s.y0)*u,p=P(x,y),v=s.v||s.k;
+ const RAY={arrow:['rgba(255,246,200,.9)',2.2,70,.08],darrow:['rgba(255,120,110,.95)',2.2,70,.08],bullet:['rgba(255,226,120,.95)',1.6,0,.22],laser:['rgba(90,240,255,.95)',2.6,0,.3],water:['rgba(140,235,255,.85)',4.2,25,.22],harpoon:['rgba(170,255,240,.95)',2.6,35,.1]};
+ if(RAY[v]){const R=RAY[v],lift=Math.sin(u*Math.PI)*R[2]*p.s,u2=Math.max(0,u-R[3]),q=P(s.x0+(s.x1-s.x0)*u2,s.y0+(s.y1-s.y0)*u2),l2=Math.sin(u2*Math.PI)*R[2]*q.s;
+  const glow=v==='laser'||v==='harpoon';if(glow){ctx.save();ctx.shadowColor=R[0];ctx.shadowBlur=10;}
+  ctx.strokeStyle=R[0];ctx.lineWidth=R[1]*p.s+.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(q.x,q.y-l2-10*q.s);ctx.lineTo(p.x,p.y-lift-10*p.s);ctx.stroke();
+  if(glow)ctx.restore();return;}
+ const BALL={stone:['#5c5c60',150,7,0],shell:['#3a3a2e',55,5,'rgba(255,200,90,.7)'],ball:['#2f2f33',90,6,'rgba(255,190,90,.5)'],plasma:['#c8fbff',50,7,'rgba(80,230,255,.9)'],skull:['#f3e6c8',140,7,'rgba(255,120,30,.9)'],pearl:['#f2fbff',120,7,'rgba(150,255,250,.85)'],coconut:['#6b4423',140,7,0]};
+ const B=BALL[v]||BALL.stone,lift=Math.sin(u*Math.PI)*B[1]*p.s,r=B[2]*p.s+1,cy=p.y-lift-8*p.s;
+ ctx.fillStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.ellipse(p.x,p.y,8*p.s,3*p.s,0,0,7);ctx.fill();
+ if(B[3]){ctx.save();ctx.shadowColor=B[3];ctx.shadowBlur=14;ctx.fillStyle=B[3];ctx.beginPath();ctx.arc(p.x,cy,r*1.45,0,7);ctx.fill();ctx.restore();}
+ ctx.fillStyle=B[0];ctx.beginPath();ctx.arc(p.x,cy,r,0,7);ctx.fill();
+ if(v==='skull'){ctx.fillStyle='#1a1010';ctx.beginPath();ctx.arc(p.x-r*.35,cy-r*.1,r*.22,0,7);ctx.arc(p.x+r*.35,cy-r*.1,r*.22,0,7);ctx.fill();}}
 function drawFx(e){const p=P(e.x,e.y),u=e.t/e.d,k=p.s;
  if(e.k==='spark'){const k=p.s*(e.big?1.7:1);if(e.big){ctx.lineWidth=3;}ctx.strokeStyle=`rgba(255,235,150,${1-u})`;ctx.lineWidth=2;for(let i=0;i<5;i++){const a=i*1.26+e.x;ctx.beginPath();ctx.moveTo(p.x+Math.cos(a)*4*k,p.y-12*k+Math.sin(a)*4*k);ctx.lineTo(p.x+Math.cos(a)*(8+u*18)*k,p.y-12*k+Math.sin(a)*(8+u*18)*k);ctx.stroke();}}
  else if(e.k==='dust'){const k=p.s*(e.small?.45:1);ctx.fillStyle=`rgba(210,195,160,${.7*(1-u)})`;for(let i=0;i<5;i++){ctx.beginPath();ctx.arc(p.x+(i-2)*12*k*(.5+u),p.y-6*k-u*26*k-(i%2)*8*k,(10+u*18)*k,0,7);ctx.fill();}}
@@ -506,10 +523,10 @@ function hud(){
  const types=hs==='A'?TYPES:['infantry','archers','cavalry'],cw=(W-16-8*(types.length-1))/types.length;
  types.forEach((t,i)=>{const x=8+i*(cw+8),y=1112,n=S.cards[t],ok=n>0&&S.energy>=U[t].cost,sel=G.sel&&G.sel.k==='unit'&&G.sel.v===t;
   ctx.fillStyle=sel?'#e9c96a':ok?'#4a3a24':'#2a2218';rr(x,y,cw,78,10);ctx.fill();ctx.fillStyle=n>0?COL[hs]:'#444';rr(x+6,y+6,54,66,8);ctx.fill();icon(t,x+33,y+39,17);
-  ctx.fillStyle=sel?'#1b150e':n>0?'#fff':'#777';ctx.font='bold 17px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(NAME[t],x+66,y+22);
+  ctx.fillStyle=sel?'#1b150e':n>0?'#fff':'#777';ctx.font='bold 17px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(nm(hs,t),x+66,y+22);
   ctx.font='15px system-ui,sans-serif';ctx.fillText('×'+n+'   цена '+U[t].cost,x+66,y+52);ctx.textAlign='center';
   G.btns.push({x,y,w:cw,h:78,k:'unit',v:t});});
- const ab=hs==='A'?[['volley','Залп стрел',3,1],['rush','Натиск',3,0]]:[['logs','Брёвна ×'+S.logsLeft,2,1],['tar','Смола',3,0],['sortie','Вылазка',2,1],['repair','Ремонт',4,0]];
+ const ab=hs==='A'?[['volley',HURT.volley,3,1],['rush','Натиск',3,0]]:[['logs','Брёвна ×'+S.logsLeft,2,1],['tar','Смола',3,0],['sortie','Вылазка',2,1],['repair','Ремонт',4,0]];
  const aw=(W-16-8*(ab.length-1))/ab.length;
  ab.forEach((a,i)=>{const x=8+i*(aw+8),y=1198,cd=S.cd[a[0]],ok=cd<=0&&S.energy>=a[2],sel=G.sel&&G.sel.k==='ab'&&G.sel.v===a[0];
   ctx.fillStyle=sel?'#e9c96a':ok?'#6b3f1c':'#2a2218';rr(x,y,aw,72,10);ctx.fill();
@@ -571,7 +588,7 @@ function chips(){const c=(n,l,x)=>'<span class="chip">'+n+(l>0?' ★'+l+(x||''):
 function showBrief(mode){
  const a=mode==='attack';
  $('briefBody').innerHTML=a?`<h2>⚔ Штурм: ${esc(ENEMY)}</h2><p>Разведка показала оборону:</p>${chips()}
- <p>Выпускайте отряды по трём дорогам. Пехота бьёт конницу, конница бьёт лучников, лучники бьют пехоту. Катапульты ломают заставы и ворота.</p>
+ <p>Выпускайте отряды по трём дорогам. ${SKN?'Кто кого бьёт: '+SKN.infantry+' → '+SKN.cavalry+' → '+SKN.archers+' → '+SKN.infantry+'. '+SKN.catapults+' ломают заставы и ворота.':'Пехота бьёт конницу, конница бьёт лучников, лучники бьют пехоту. Катапульты ломают заставы и ворота.'}</p>
  <p>Взятая застава ускоряет приказы, и отряды выходят прямо от неё.</p>
  <p class="sm">${EXT&&EXT.real?'Потери и добыча — как в обычном PvP, итог покажем после боя.':EXT?'':'Ставка: в поход уходит провиант, при победе — добыча со склада врага и очки Сезона 1.'}</p>
  <button class="bA" id="goBtn">В бой</button><button class="bN" id="autoBtn">Автобой — войска идут сами</button><button class="bN" id="backBtn">Назад</button>`
@@ -588,7 +605,7 @@ function showResult(){
  nextOff();
  const hs=G.human,win=G.winner===hs,st=G.stats,loss={},mine=st.dep[hs];let lostAll=0;
  for(const s of mine){const per=ARMY[hs][s.type]/(SQ[hs][s.type]||1);const l=per*(1-s.hp/s.max)*.6;loss[s.type]=(loss[s.type]||0)+l;lostAll+=l;}
- let rows='';for(const t in loss)if(loss[t]>=1)rows+=`<tr><td>${NAME[t]}</td><td class="minus">−${fmt(loss[t])}</td></tr>`;
+ let rows='';for(const t in loss)if(loss[t]>=1)rows+=`<tr><td>${nm(hs,t)}</td><td class="minus">−${fmt(loss[t])}</td></tr>`;
  let body='';
  if(hs==='A'){
   const up={food:0,wood:0,ore:0};for(const s of mine){const per=ARMY.A[s.type]/(SQ.A[s.type]||1);for(const r in UPKEEP[s.type])up[r]+=per*UPKEEP[s.type][r];}
@@ -711,9 +728,9 @@ const SND={on:true,ctx:null,buf:{},last:{},music:null,musicOn:false,loading:fals
 try{SND.on=localStorage.getItem('valley_snd')!=='0';}catch(e){}
 const SFX={clash:['clash_0','clash_1','clash_2','clash_3'],swing:['swing_0','swing_1','swing_2'],bow:['bow_0','bow_1'],arrow:['arrow_fly_0','arrow_fly_1'],ahit:['arrow_hit_0'],
  stone:['ballista_0','ballista_1'],boom:['boom_0','boom_2','boom_3'],wood:['wood_break_0','wood_break_1'],log:['wood_fall'],fire:['fire_0','fire_1'],hiss:['hiss'],
- hammer:['hammer_1','hammer_2'],horn:['horn'],drums:['drums'],kill:['kill_0','kill_1','thud_0','thud_1'],whoosh:['whoosh_0','whoosh_3'],coins:['coins_0']};
-const SVOL={clash:.35,swing:.25,bow:.3,arrow:.25,ahit:.25,stone:.45,boom:.5,wood:.45,log:.6,fire:.4,hiss:.35,hammer:.5,horn:.45,drums:.4,kill:.35,whoosh:.3,coins:.5};
-const SGAP={clash:.12,swing:.15,bow:.18,arrow:.2,ahit:.25,stone:.3,boom:.6,wood:.8,log:.3,fire:.5,hiss:.8,hammer:.3,horn:2,drums:2,kill:.25,whoosh:.2,coins:1};
+ hammer:['hammer_1','hammer_2'],horn:['horn'],drums:['drums'],kill:['kill_0','kill_1','thud_0','thud_1'],whoosh:['whoosh_0','whoosh_3'],coins:['coins_0'],gun:['gun_0','gun_1'],laser:['laser_0','laser_1'],plasma:['plasma_0'],cannon:['cannon_0'],bombard:['cannon_1'],water:['water_0'],harpoon:['harpoon_0'],mortar:['mortar_0'],skull:['skull_0']};
+const SVOL={clash:.35,swing:.25,bow:.3,arrow:.25,ahit:.25,stone:.45,boom:.5,wood:.45,log:.6,fire:.4,hiss:.35,hammer:.5,horn:.45,drums:.4,kill:.35,whoosh:.3,coins:.5,gun:.28,laser:.25,plasma:.4,cannon:.45,bombard:.5,water:.3,harpoon:.3,mortar:.4,skull:.4};
+const SGAP={clash:.12,swing:.15,bow:.18,arrow:.2,ahit:.25,stone:.3,boom:.6,wood:.8,log:.3,fire:.5,hiss:.8,hammer:.3,horn:2,drums:2,kill:.25,whoosh:.2,coins:1,gun:.22,laser:.15,plasma:.5,cannon:.5,bombard:.6,water:.25,harpoon:.25,mortar:.4,skull:.4};
 function sndInit(){if(SND.ctx||headless)return;const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;try{SND.ctx=new AC();}catch(e){return;}
  SND.gain=SND.ctx.createGain();SND.gain.gain.value=SND.on?1:0;SND.gain.connect(SND.ctx.destination);}
 function sndLoad(){if(SND.loading||!SND.ctx)return;SND.loading=true;const names=new Set();for(const k in SFX)for(const n of SFX[k])names.add(n);
@@ -731,7 +748,7 @@ $('sndBtn').textContent=SND.on?'🔊':'🔇';$('sndBtn').onclick=e=>{e.stopPropa
 // события боя → звуки: обёртки над функциями движка (на сервере headless — без звука)
 {const fx0=fx,shot0=shot,fin0=finish,ng0=newGame,ab0=ability;
  fx=function(k,x,y,d,o){fx0(k,x,y,d,o);if(headless||!G||!G.human)return;if(k==='spark')snd(Math.random()<.7?'clash':'swing');else if(k==='dust'){if(d===1)snd('kill');else if(d===.7)snd('boom',.45);}else if(k==='fire')snd('fire');else if(k==='ring')snd('whoosh');};
- shot=function(k,x0,y0,x1,y1,d,o){shot0(k,x0,y0,x1,y1,d,o);if(headless||!G||!G.human)return;if(k==='arrow')snd(Math.random()<.5?'bow':'arrow');else if(k==='stone')snd('stone');};
+ shot=function(k,x0,y0,x1,y1,d,o){shot0(k,x0,y0,x1,y1,d,o);if(headless||!G||!G.human)return;const WS={bullet:'gun',laser:'laser',water:'water',harpoon:'harpoon',shell:'cannon',ball:'bombard',plasma:'plasma',skull:'skull',pearl:'mortar',coconut:'mortar'},v=o&&o.v;if(v&&WS[v])snd(WS[v]);else if(k==='arrow')snd(Math.random()<.5?'bow':'arrow');else if(k==='stone')snd('stone');};
  finish=function(w){const was=G&&G.state;fin0(w);if(headless||!G||!G.human||was!=='battle'||G.state!=='finale')return;sndMusic(false);
   const win=w===G.human;snd(win?'horn':'boom');if(win)setTimeout(()=>snd('coins'),900);};
  newGame=function(mode,seed){const r=ng0(mode,seed);if(!headless&&G&&G.human){SND.gate=G.gate.hp;sndInit();if(SND.ctx){sndLoad();sndMusic(true);setTimeout(()=>{snd('drums');snd('horn',.7);},300);}}else sndMusic(false);return r;};
@@ -777,7 +794,7 @@ function nextOn(){if(document.getElementById('vFoe'))return;FOE=true;const f=(EX
  $('stage').appendChild(d);const nb=$('vNextBtn');if(nb)nb.onclick=()=>{nb.disabled=true;nb.textContent='Ищем…';try{parent.postMessage({valley:'next'},location.origin);}catch(e){}};$('vGoBtn').onclick=()=>{nextOff();say('Выпускай отряды!');};$('vExitBtn').onclick=()=>closeExt();}
 function nextOff(){FOE=false;const b=document.getElementById('vFoe');if(b)b.remove();}
 function closeExt(){try{parent.postMessage({valley:'close'},location.origin);}catch(e){}}
-function applyExt(c){EXT=c;const lv=v=>clamp(Math.floor(Number(v&&typeof v==='object'?v.level:v)||0),0,5);
+function applyExt(c){EXT=c;SKN=UNAMES[c.atkStyle||c.style]||null;if(SKN){const lc=s=>s.toLowerCase();HURT.volley=SKN.volley;for(const e of TUT_A)e[1]=e[1].replace('<b>пехота → конница → лучники → пехота</b>','<b>'+lc(SKN.infantry)+' → '+lc(SKN.cavalry)+' → '+lc(SKN.archers)+' → '+lc(SKN.infantry)+'</b>').replace('<b>Катапульты</b>','<b>'+SKN.catapults+'</b>').replace('<b>Залп стрел</b>','<b>'+SKN.volley+'</b>').replace('стрелы накроют её','огонь накроет её');}const lv=v=>clamp(Math.floor(Number(v&&typeof v==='object'?v.level:v)||0),0,5);
  const f=c.fort||{};FORT.moat=lv(f.moat);FORT.spikes=lv(f.spikes);FORT.logs=lv(f.logs);FORT.towers=lv(f.towers);FORT.cat=lv(f.catapult_towers);FORT.castle=clamp(Number(c.castleLevel)||1,1,10);
  const num=v=>Math.max(0,Number(v)||0),tw=f.towers||{},ct=f.catapult_towers||{},lg=f.logs||{};
  FORT.archCap=num(tw.towerCount)*num(tw.capacityPerTower);FORT.arch=Math.min(num(f.garrisonedArchers),FORT.archCap);FORT.towFill=FORT.archCap?FORT.arch/FORT.archCap:0;
@@ -793,7 +810,7 @@ function applyExt(c){EXT=c;const lv=v=>clamp(Math.floor(Number(v&&typeof v==='ob
  Object.assign(SQ.A,c.sqA||split(ARMY.A,TYPES,12));Object.assign(SQ.D,split(ARMY.D,['infantry','archers','cavalry'],8));
  if(c.store){STORE.food=+c.store.food||0;STORE.wood=+c.store.wood||0;STORE.ore=+c.store.ore||0;}
  const r=(Number(c.atkPow)||1)/Math.max(1,Number(c.defPow)||1);BAL.aHp=clamp(1.15*Math.sqrt(r),.75,1.7);
- ENEMY=(c.enemyName==='Учебный штурм'?'Вражеское войско':c.enemyName)||'Соперник';themeKey=c.style==='ice'?'ice':'classic';}
+ ENEMY=(c.enemyName==='Учебный штурм'?'Вражеское войско':c.enemyName)||'Соперник';themeKey=c.style==='ice'?'ice':'classic';addSkinMaps(c.style);}
 loadMaps();loadAtlases();if(EXT_OK())loadBanners();
 function EXT_OK(){try{return !!(window.parent!==window&&window.parent.__valleyCfg);}catch(e){return false;}}
 let ext=null;try{ext=window.parent!==window&&window.parent.__valleyCfg;}catch(e){}
