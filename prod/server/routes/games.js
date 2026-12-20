@@ -8,6 +8,7 @@ import {
   minesStart, minesReveal, minesCashout,
   ladderStart, ladderPick, ladderCashout,
   plinkoDrop,
+  slotsSpin,
 } from '../games.js';
 import { hasFairEntertainment, FAIR_ENT_UNLOCK_EGG_COST } from '../fair.js';
 
@@ -108,6 +109,14 @@ router.post('/plinko/drop', (req, res) => {
   if (!needCasino(req, res)) return;
   const { currency, amount, risk } = req.body || {};
   send(res, plinkoDrop(id, currency, amount, risk));
+});
+
+router.post('/slots/spin', (req, res) => {
+  const id = need(req, res); if (!id) return;
+  if (denyDemo(req, res)) return;
+  if (!needCasino(req, res)) return;
+  const { currency, amount, risk } = req.body || {};
+  send(res, slotsSpin(id, currency, amount));
 });
 
 export default router;

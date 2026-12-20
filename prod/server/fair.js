@@ -6,6 +6,8 @@ import { fileURLToPath } from 'url';
 import { ITEM_CONFIG, addItems } from './items.js';
 import { SHOP_CATALOG } from './shop.js';
 import { addSpendEntry } from './wallet-history.js';
+import { TAROT_PHRASES, tarotCardLuck } from './tarot-voice.js';
+import { goldCostForTon, getGoldPerTon } from './gold-pricing.js';
 import { creditSystem } from './system-treasury.js';
 import { ARTIFACT_CONFIG, newArtifactInstance } from './artifacts.js';
 import { getUiIcons } from './game.js';
@@ -182,7 +184,11 @@ function getTraderSeed() {
   return `trader_${epoch}`;
 }
 
+// Олег 20.12.2026: Торговец убран с ярмарки (цены не пересмотрены под доходы игроков), покупки откачены.
+export const TRADER_DISABLED = true;
+
 export function getTraderCatalog(telegramId) {
+  if (TRADER_DISABLED) return { stock: [], refreshAt: 0, refreshHours: TRADER_REFRESH_HOURS, disabled: true };
   const seed = getTraderSeed();
   const stock = generateTraderStock(seed);
   const now = Date.now();
@@ -207,6 +213,7 @@ export function getTraderCatalog(telegramId) {
 }
 
 export function buyFromTrader(telegramId, itemId) {
+  if (TRADER_DISABLED) return { error: 'Trader closed' };
   const player = db.getPlayer(telegramId);
   if (!player) return { error: 'Player not found' };
 
@@ -309,8 +316,10 @@ const FREE_SPINS_PER_DAY = 3;
 // converting TON → spins. New tuning brings food-pay to ~ -10%, gold
 // ~ -40%, so spending on packs (which give bonus spins on top) actually
 // looks like the smart move instead of grinding resources.
+// Олег 20.12 «всё в плюс игре»: аудит показал возврат платного спина за голду ~112% → 1500 → 1800
+// (с яйцами 0.2 возврат ≈70–80%). Ресурсы и паки и так в плюс игре.
 export const RES_SPIN_COSTS = {
-  gold: 1500,
+  gold: 1800,
   food: 2000,
   wood: 1700,
   ore:  1000,
@@ -332,7 +341,7 @@ export const RES_MIN_FLOOR = 0;
 // drop to free=0.034%, paid=0.041%.
 const TON_WEIGHT_MULT = (() => {
   const raw = parseFloat(process.env.FAIR_TON_WEIGHT_MULT);
-  return Number.isFinite(raw) && raw >= 0 ? raw : 0.1;
+  return Number.isFinite(raw) && raw >= 0 ? raw : 0; // 20.12: без env TON-сектор выключен (было 0.1 → колесо 230%)
 })();
 
 // ── Cross-game «яйца Василиска» (Oleg 2026-08-08) ─────────────────────────────
@@ -614,7 +623,7 @@ export const PAID_SECTORS = [
   { id: 'p_gold5k',    label: '2500 Gold',       icon: '🏆', color: '#ffd700', weight: 2,  reward: { type: 'resource', resource: 'gold', amount: 2500 } },
   { id: 'p_artU',      label: 'Uncommon Artifact', icon: '🗡️', color: '#5ad663', weight: 3, reward: { type: 'artifact', rarity: 'uncommon' } },
   { id: 'p_ton02',     label: '0.4 GRAM',         icon: '💎', color: '#7c3aed', weight: 0.133 * 4 * TON_WEIGHT_MULT, reward: { type: 'tons', amount: 0.4 } }, // Olegka 2026-08-27: сумма TON ×2 (0.2→0.4); шанс ×4 (0.133→0.532)
-  { id: 'p_basegg',    label: '75 🥚 в Склад',   icon: '🥚', color: '#6aaa40', weight: 0.6, reward: { type: 'basiliskEggs', amount: 75 } },
+  { id: 'p_basegg',    label: '75 🥚 в Склад',   icon: '🥚', color: '#6aaa40', weight: 0.2 /* 20.12: 0.6 → 0.2, колесо в плюс игре */, reward: { type: 'basiliskEggs', amount: 75 } },
   { id: 'p_artC',      label: 'Common Artifact', icon: '🗡️', color: '#9ca3af', weight: 8, reward: { type: 'artifact', rarity: 'common' } },
 ];
 
@@ -1367,7 +1376,8 @@ const ROLLS_TIMER_MS = 60_000;
 const ROLLS_FINISH_GRACE_MS = 3000;
 const ROLLS_MIN_GOLD_EQUIV = 100;
 const FALLBACK_RATES = { gold: 1, food: 0.5, wood: 0.8, ore: 1.5 };
-const TON_TO_GOLD = 100;
+// 20.12: было 100 (в 111 800 раз дешевле реального курса) — TON в Rolls «дарили» голдовым игрокам.
+const TON_TO_GOLD = () => getGoldPerTon();
 
 const ROLLS_BOT_NAMES = [
   'Martin', 'Patsy Smith', 'Steven Wilson', 'Cheryl Jacobson',
@@ -1388,6 +1398,12 @@ function getBotAvatarUrl(botName) {
 }
 let rollsBotTimers = [];
 
+// 20.12 аудит: ставить можно только выводимый TON (tons − lockedTons), как в казино/у Торговца —
+// иначе несъёмная бронь через ставку и выигрыш «отмывалась» в выводимый TON.
+function fairSpendableTons(p) {
+  return Math.max(0, +(((Number(p?.tons) || 0) - Math.max(0, Number(p?.lockedTons) || 0))).toFixed(4));
+}
+
 export function getMarketGoldRates() {
   const rates = { gold: 1, food: 0, wood: 0, ore: 0 };
   for (const pair of ['food_gold', 'wood_gold', 'ore_gold']) {
@@ -1395,7 +1411,11 @@ export function getMarketGoldRates() {
     if (!orders.length) { rates[pair.split('_')[0]] = FALLBACK_RATES[pair.split('_')[0]]; continue; }
     const sorted = [...orders].sort((a, b) => a.pricePerUnit - b.pricePerUnit);
     const top = sorted.slice(0, 10);
-    rates[pair.split('_')[0]] = +(top.reduce((s, o) => s + o.pricePerUnit, 0) / top.length).toFixed(6);
+    const avgTop = top.reduce((s, o) => s + o.pricePerUnit, 0) / top.length;
+    // 20.12 аудит: 10 копеечных лотов по 100 шт. роняли курс до ~0 и делали Rolls выгодным для голды.
+    const median = sorted[Math.floor(sorted.length / 2)].pricePerUnit;
+    const res = pair.split('_')[0];
+    rates[res] = +Math.max(avgTop, 0.7 * median, FALLBACK_RATES[res]).toFixed(6);
   }
   if (!rates.food) rates.food = FALLBACK_RATES.food;
   if (!rates.wood) rates.wood = FALLBACK_RATES.wood;
@@ -1409,7 +1429,7 @@ function toGoldEquiv(res, rates) {
     (res.food || 0) * rates.food +
     (res.wood || 0) * rates.wood +
     (res.ore || 0) * rates.ore +
-    (res.tons || 0) * TON_TO_GOLD
+    (res.tons || 0) * TON_TO_GOLD()
   ).toFixed(1);
 }
 
@@ -1487,7 +1507,7 @@ export function getRollsState(telegramId) {
   return {
     round: round ? formatRollsRound(round, telegramId) : null,
     rates,
-    tonToGold: TON_TO_GOLD,
+    tonToGold: TON_TO_GOLD(),
     lastResult: lr,
     cooldown: Date.now() < rollsCooldownUntil,
     cooldownUntil: rollsCooldownUntil,
@@ -1528,7 +1548,7 @@ export function joinRolls(telegramId, bet) {
   if ((pr.food || 0) < food) return { error: 'Not enough food' };
   if ((pr.wood || 0) < wood) return { error: 'Not enough wood' };
   if ((pr.ore || 0) < ore) return { error: 'Not enough ore' };
-  if ((player.tons || 0) < tons) return { error: 'Not enough GRAM' };
+  if (fairSpendableTons(player) < tons) return { error: 'Not enough GRAM' };
 
   // owner 2026-08-10 (Oleg): нельзя скидывать ресурсы/голду в 0 — после ставки
   // минимум 50 000 каждого ресурса должно оставаться на балансе.
@@ -1924,7 +1944,7 @@ export function joinTonRolls(telegramId, tons) {
   const amount = Math.max(0, +(+tons || 0).toFixed(4));
   if (amount <= 0) return { error: 'Empty bet' };
   if (!existing && amount < TON_ROLLS_MIN_BET) return { error: `Minimum bet: ${TON_ROLLS_MIN_BET} GRAM` };
-  if ((player.tons || 0) < amount) return { error: 'Not enough GRAM' };
+  if (fairSpendableTons(player) < amount) return { error: 'Not enough GRAM' };
 
   const newTons = Math.max(0, +((player.tons || 0) - amount).toFixed(4));
   db.updatePlayer(telegramId, { tons: newTons });
@@ -2326,7 +2346,7 @@ export function joinAmbassadorRoom(roomId, telegramId, bet) {
   if (room.type === 'ton') {
     const tonBet = +(+bet.tons || 0).toFixed(4);
     if (tonBet < AMB_MIN_TON_BET) return { error: `Minimum bet: ${AMB_MIN_TON_BET} GRAM` };
-    if ((player.tons || 0) < tonBet) return { error: 'Not enough GRAM' };
+    if (fairSpendableTons(player) < tonBet) return { error: 'Not enough GRAM' };
 
     db.updatePlayer(telegramId, { tons: +((player.tons || 0) - tonBet).toFixed(4) });
     round.pot.tons = +(round.pot.tons + tonBet).toFixed(4);
@@ -2746,7 +2766,7 @@ export const FAIR_GRAND_PRIZE_ENABLED = true;
 // «Ярмарка пусть работает, только платная за яйца.» Ревертнул полный кил-свитч
 // (был FAIR_DISABLED=true 2026-09-21). Теперь ярмарка НЕ закрыта совсем — попасть
 // можно, но ТОЛЬКО купив суточный пропуск за яйца Василиска (FAIR_PASS_EGG_COST).
-export const FAIR_DISABLED = true; // Олег 12.12.2026: ярмарка выключена до полного пересмотра
+export const FAIR_DISABLED = false; // Олег 20.12.2026: новая ярмарка открыта (воскресенье бесплатно + вход за яйца). Было true с 12.12
 export function isFairDisabled() { return FAIR_DISABLED; }
 
 // «Только платная за яйца» (Olegka 2026-09-21): ярмарка больше НЕ приезжает
@@ -3025,20 +3045,55 @@ export function buyFairEntertainment(telegramId, entId) {
 
 
 // ═══════════════════════════════════════
-//  ГАДАЛКА НА ЯРМАРКЕ — расклад Таро на 3 карты
-//  Бесплатный дневной расклад + платные (Любовь/Богатство/Счастье) по 10000 голд.
+//  ГАДАЛКА НА ЯРМАРКЕ — малый (3 карты) и большой (10 карт) расклады Таро
+//  Цены в GRAM, голдой по курсу; толкование всего расклада — composeTarotReading.
 // ═══════════════════════════════════════
 
-export const TAROT_SPREAD_COST = 10000; // голд за платный расклад
+export const TAROT_SPREAD_COST = 10000; // старая цена (до 20.12), больше не используется
+// Олег 20.12: три расклада. «На удачу» (3 карты) — первый за день, бесплатно: повезёт ли сегодня на ярмарке.
+// Малый («на день», 3 карты) — 0,1 GRAM, большой (Кельтский крест, 10 карт) — 10 GRAM. Голдой — по курсу GRAM.
+// Гадалка проговаривает всё толкование голосом (кусочки — server/tarot-voice.js, записи — /assets/fair/voice/t/).
+export const TAROT_FREE_DAILY = true;
+export const TAROT_FATE_GRAM = 0.1; // совместимость: цена малого расклада
+export function tarotGoldCost(gram = TAROT_FATE_GRAM) { return goldCostForTon(gram); }
 
+// Позиции: cat — какое толкование карты брать (daily / love / wealth / happiness); v — кусочек голоса.
 export const TAROT_SPREADS = {
-  daily:     { id: 'daily',     free: true,  title: 'Расклад на день',    emoji: '🌟' },
-  love:      { id: 'love',      free: false, title: 'Расклад на Любовь',  emoji: '💞' },
-  wealth:    { id: 'wealth',    free: false, title: 'Расклад на Богатство', emoji: '💰' },
-  happiness: { id: 'happiness', free: false, title: 'Расклад на Счастье',  emoji: '🍀' },
+  luck: {
+    id: 'luck', title: 'Расклад на удачу', sub: 'повезёт ли сегодня', emoji: '🍀', gram: 0, freeDaily: true, freeOnly: true,
+    positions: [
+      { key: 'luck', name: 'Удача сегодня', cat: 'daily', v: 'p-luck' },
+      { key: 'help', name: 'Что поможет', cat: 'happiness', v: 'p-help' },
+      { key: 'mind', name: 'На что обратить внимание', cat: 'daily', v: 'p-mind' },
+    ],
+  },
+  small: {
+    id: 'small', title: 'Малый расклад', sub: 'на день', emoji: '🌙', gram: 0.1,
+    positions: [
+      { key: 'past', name: 'Что было', cat: 'daily', v: 'p-past' },
+      { key: 'now', name: 'Что есть', cat: 'daily', v: 'p-now' },
+      { key: 'next', name: 'Что будет', cat: 'daily', v: 'p-next' },
+    ],
+  },
+  big: {
+    id: 'big', title: 'Большой расклад', sub: 'Кельтский крест', emoji: '🔮', gram: 10,
+    positions: [
+      { key: 'core', name: 'Суть дела', cat: 'daily', v: 'p-core' },
+      { key: 'cross', name: 'Испытание', cat: 'daily', v: 'p-cross' },
+      { key: 'root', name: 'Корни', cat: 'happiness', v: 'p-root' },
+      { key: 'past', name: 'Уходящее', cat: 'daily', v: 'p-gone' },
+      { key: 'crown', name: 'Цель', cat: 'wealth', v: 'p-crown' },
+      { key: 'future', name: 'Ближайшее будущее', cat: 'daily', v: 'p-future' },
+      { key: 'self', name: 'Ты сам', cat: 'happiness', v: 'p-self' },
+      { key: 'env', name: 'Люди вокруг', cat: 'love', v: 'p-env' },
+      { key: 'hopes', name: 'Надежды и страхи', cat: 'happiness', v: 'p-hopes' },
+      { key: 'outcome', name: 'Итог', cat: 'daily', v: 'p-outcome' },
+    ],
+  },
 };
+export const TAROT_SPREAD_ALIAS = { daily: 'luck', fate: 'small', love: 'small', wealth: 'small', happiness: 'small' };
 
-// Старшие арканы. Каждая карта даёт своё предсказание для каждого расклада.
+// Полная колода Таро (78 карт). Каждая карта даёт своё предсказание для каждого расклада.
 export const TAROT_DECK = [
   { id: 'fool', name: 'Шут', emoji: '🃏',
     daily: 'Сегодня день новых начинаний — доверься первому порыву, и удача пойдёт следом.',
@@ -3120,65 +3175,496 @@ export const TAROT_DECK = [
     love: 'Терпение и мера укрепят отношения.',
     wealth: 'Взвешенный подход сбережёт и приумножит средства.',
     happiness: 'Внутренний баланс подарит умиротворение.' },
+  // ── Полная колода (Олег 20.12): ещё 6 старших + 56 младших арканов ──
+  { id: "hierophant", name: "Иерофант", emoji: "⛪",
+    daily: "Мудрый совет придёт вовремя — прислушайся к тому, кто опытнее.",
+    love: "Чувства крепнут, когда в них есть верность и общие правила.",
+    wealth: "Проверенный путь надёжнее риска — держись старых добрых способов.",
+    happiness: "Покой найдёшь в традициях и тёплом кругу близких." },
+  { id: "hanged", name: "Повешенный", emoji: "🙃",
+    daily: "Посмотри на дело с другой стороны — и ответ найдётся сам.",
+    love: "Пауза в отношениях пойдёт на пользу: не торопи события.",
+    wealth: "Немного подожди с вложениями — время работает на тебя.",
+    happiness: "Отпусти лишнее, и на душе станет светло." },
+  { id: "death", name: "Смерть", emoji: "🌅",
+    daily: "Одно дело закончится — и откроется дверь для нового.",
+    love: "Старое уходит, чтобы освободить место настоящему чувству.",
+    wealth: "Пора отпустить то, что не приносит дохода, и начать заново.",
+    happiness: "Перемены к лучшему — поверь в новый рассвет." },
+  { id: "devil", name: "Дьявол", emoji: "⛓️",
+    daily: "Не поддавайся соблазну лёгких путей — и день пройдёт удачно.",
+    love: "Сильная страсть рядом, но помни о свободе друг друга.",
+    wealth: "Осторожно с азартом и лишними тратами — держи кошелёк крепче.",
+    happiness: "Освободись от того, что тебя держит, — станет легче." },
+  { id: "tower", name: "Башня", emoji: "⚡",
+    daily: "Неожиданная встряска окажется к лучшему.",
+    love: "Правда выйдет наружу — и отношения станут честнее.",
+    wealth: "Пересмотри планы: неожиданный поворот откроет новый путь.",
+    happiness: "После грозы воздух чище — готовься к обновлению." },
+  { id: "judgement", name: "Суд", emoji: "📯",
+    daily: "Время подводить итоги — тебя ждёт заслуженная награда.",
+    love: "Прошлое прощено, впереди новая глава.",
+    wealth: "Твои усилия будут оценены по достоинству.",
+    happiness: "Ты услышишь свой зов — и поймёшь, куда идти." },
+  { id: "wands-01", name: "Туз Жезлов", emoji: "🔥",
+    daily: "Новая искра — начни то, что давно задумал.",
+    love: "Вспыхнет симпатия, смелее делай шаг.",
+    wealth: "Свежая идея принесёт доход — действуй.",
+    happiness: "Внутри загорается огонь вдохновения." },
+  { id: "wands-02", name: "Двойка Жезлов", emoji: "🌍",
+    daily: "Строй планы — мир открыт перед тобой.",
+    love: "Подумай, куда ведут ваши общие мечты.",
+    wealth: "Пора выбирать направление для роста.",
+    happiness: "Радость — в смелых планах на будущее." },
+  { id: "wands-03", name: "Тройка Жезлов", emoji: "⛵",
+    daily: "Твои старания скоро вернутся с прибылью.",
+    love: "Отношения выходят на новый простор.",
+    wealth: "Корабли с добычей уже на горизонте.",
+    happiness: "Хорошо смотреть вдаль и ждать добрых вестей." },
+  { id: "wands-04", name: "Четвёрка Жезлов", emoji: "🎉",
+    daily: "Праздник и добрая встреча ждут тебя.",
+    love: "Время радоваться вместе — может, и до свадьбы недалеко.",
+    wealth: "Первый успех стоит отметить.",
+    happiness: "Дом полон смеха и тепла." },
+  { id: "wands-05", name: "Пятёрка Жезлов", emoji: "🤺",
+    daily: "Немного соперничества только раззадорит — играй честно.",
+    love: "Мелкие споры не страшны, если держать улыбку.",
+    wealth: "Конкуренция сделает тебя сильнее.",
+    happiness: "Азарт борьбы приносит радость." },
+  { id: "wands-06", name: "Шестёрка Жезлов", emoji: "🏆",
+    daily: "Победа и признание — твой день.",
+    love: "Тобой восхищаются — принимай внимание.",
+    wealth: "Успех заметят и вознаградят.",
+    happiness: "Гордость за себя — заслуженная." },
+  { id: "wands-07", name: "Семёрка Жезлов", emoji: "🛡️",
+    daily: "Стой на своём — ты прав.",
+    love: "Защити то, что тебе дорого.",
+    wealth: "Отстаивай свою цену — уступать не нужно.",
+    happiness: "Уверенность в себе даёт силы." },
+  { id: "wands-08", name: "Восьмёрка Жезлов", emoji: "💨",
+    daily: "Всё случится быстро — будь наготове.",
+    love: "Весточка от симпатии уже летит к тебе.",
+    wealth: "Дела ускоряются, деньги придут скоро.",
+    happiness: "Лёгкость и движение вперёд." },
+  { id: "wands-09", name: "Девятка Жезлов", emoji: "💪",
+    daily: "Ещё немного усилий — и цель твоя.",
+    love: "Терпение сохранит отношения.",
+    wealth: "Не сдавайся на финишной прямой.",
+    happiness: "Стойкость принесёт заслуженный покой." },
+  { id: "wands-10", name: "Десятка Жезлов", emoji: "🪵",
+    daily: "Раздели ношу — не тащи всё один.",
+    love: "Попроси о помощи, и вам станет легче.",
+    wealth: "Отдай часть дел другим — прибыли станет больше.",
+    happiness: "Сними лишний груз — и вздохнёшь свободно." },
+  { id: "wands-page", name: "Паж Жезлов", emoji: "📜",
+    daily: "Добрые новости и новые идеи на пороге.",
+    love: "Лёгкий флирт и интерес — наслаждайся.",
+    wealth: "Учись новому — это окупится.",
+    happiness: "Любопытство приведёт к радости." },
+  { id: "wands-knight", name: "Рыцарь Жезлов", emoji: "🐎",
+    daily: "Действуй смело и с огоньком.",
+    love: "Страсть и приключения — не сиди на месте.",
+    wealth: "Быстрое решение принесёт выгоду.",
+    happiness: "Путешествие поднимет настроение." },
+  { id: "wands-queen", name: "Королева Жезлов", emoji: "🌻",
+    daily: "Твоё обаяние открывает любые двери.",
+    love: "Ты притягиваешь — будь собой.",
+    wealth: "Уверенность поможет в делах.",
+    happiness: "Солнечное настроение заразительно." },
+  { id: "wands-king", name: "Король Жезлов", emoji: "👑",
+    daily: "Бери инициативу — за тобой пойдут.",
+    love: "Будь щедрым и смелым в чувствах.",
+    wealth: "Крупный замысел — по силам тебе.",
+    happiness: "Вдохновляй других, и радость вернётся." },
+  { id: "cups-01", name: "Туз Кубков", emoji: "🏆",
+    daily: "Сердце откроется для доброго.",
+    love: "Начинается новое глубокое чувство.",
+    wealth: "Удача придёт через доброе дело.",
+    happiness: "Переполняет радость и нежность." },
+  { id: "cups-02", name: "Двойка Кубков", emoji: "💞",
+    daily: "Встреча с близким по духу человеком.",
+    love: "Взаимность и союз двух сердец.",
+    wealth: "Удачное партнёрство принесёт пользу.",
+    happiness: "Счастье — в понимании друг друга." },
+  { id: "cups-03", name: "Тройка Кубков", emoji: "🥂",
+    daily: "Весёлая компания и дружба.",
+    love: "Друзья помогут в делах сердечных.",
+    wealth: "Общий успех стоит отпраздновать.",
+    happiness: "Радость удваивается, когда ею делишься." },
+  { id: "cups-04", name: "Четвёрка Кубков", emoji: "🤔",
+    daily: "Оглянись — новая возможность рядом.",
+    love: "Не пропусти внимание того, кто рядом.",
+    wealth: "Подарок судьбы ближе, чем кажется.",
+    happiness: "Заметь хорошее — его много." },
+  { id: "cups-05", name: "Пятёрка Кубков", emoji: "🌉",
+    daily: "Не горюй о прошлом — главное ещё впереди.",
+    love: "Повернись к тем, кто остался рядом.",
+    wealth: "Потери малы, а сохранённое важнее.",
+    happiness: "За поворотом — светлый мост." },
+  { id: "cups-06", name: "Шестёрка Кубков", emoji: "🌼",
+    daily: "Приятные воспоминания и тёплая встреча.",
+    love: "Нежность, как в первый раз.",
+    wealth: "Старое знакомство принесёт выгоду.",
+    happiness: "Детская радость вернётся." },
+  { id: "cups-07", name: "Семёрка Кубков", emoji: "☁️",
+    daily: "Выбирай мечту с умом — не все миражи реальны.",
+    love: "Смотри на человека, а не на образ.",
+    wealth: "Отличи настоящую выгоду от пустых обещаний.",
+    happiness: "Мечтай, но выбирай главное." },
+  { id: "cups-08", name: "Восьмёрка Кубков", emoji: "🌙",
+    daily: "Смело уходи от того, что не радует.",
+    love: "Ищи то, что действительно греет душу.",
+    wealth: "Пора искать лучшее место.",
+    happiness: "Новый путь подарит смысл." },
+  { id: "cups-09", name: "Девятка Кубков", emoji: "😊",
+    daily: "Желание исполнится — загадывай!",
+    love: "Сбудется то, о чём мечтаешь.",
+    wealth: "Довольство и достаток.",
+    happiness: "Ты на своём месте — и это прекрасно." },
+  { id: "cups-10", name: "Десятка Кубков", emoji: "🌈",
+    daily: "Мир и лад в доме.",
+    love: "Счастливая семья и крепкий союз.",
+    wealth: "Благополучие для всех близких.",
+    happiness: "Полное счастье под радугой." },
+  { id: "cups-page", name: "Паж Кубков", emoji: "🐟",
+    daily: "Приятный сюрприз и добрая весть.",
+    love: "Робкое признание или нежное письмо.",
+    wealth: "Интуиция подскажет неожиданный доход.",
+    happiness: "Чудо в мелочах." },
+  { id: "cups-knight", name: "Рыцарь Кубков", emoji: "🦄",
+    daily: "Приглашение или красивое предложение.",
+    love: "Романтика и ухаживания.",
+    wealth: "Выгодное предложение придёт само.",
+    happiness: "Следуй за сердцем." },
+  { id: "cups-queen", name: "Королева Кубков", emoji: "🧜",
+    daily: "Доверься чутью — оно не подведёт.",
+    love: "Забота и понимание без слов.",
+    wealth: "Мягкость поможет договориться.",
+    happiness: "Внутренний покой и доброта." },
+  { id: "cups-king", name: "Король Кубков", emoji: "🌊",
+    daily: "Спокойствие поможет в любой буре.",
+    love: "Мудрость и зрелое чувство.",
+    wealth: "Хладнокровие сбережёт средства.",
+    happiness: "Гармония чувств и разума." },
+  { id: "swords-01", name: "Туз Мечей", emoji: "🗡️",
+    daily: "Ясность мысли — решение найдено.",
+    love: "Честный разговор всё прояснит.",
+    wealth: "Точный расчёт приведёт к успеху.",
+    happiness: "Правда освобождает." },
+  { id: "swords-02", name: "Двойка Мечей", emoji: "⚖️",
+    daily: "Сделай выбор — промедление утомляет.",
+    love: "Открой глаза и сердце.",
+    wealth: "Взвесь всё и реши.",
+    happiness: "Равновесие найдётся." },
+  { id: "swords-03", name: "Тройка Мечей", emoji: "🌧️",
+    daily: "Грусть пройдёт, как дождь, — после него солнце.",
+    love: "Отпусти обиду — станет легче.",
+    wealth: "Небольшая потеря научит важному.",
+    happiness: "Слёзы очищают, за ними — радость." },
+  { id: "swords-04", name: "Четвёрка Мечей", emoji: "🛌",
+    daily: "Отдохни — силы вернутся.",
+    love: "Пауза пойдёт на пользу обоим.",
+    wealth: "Не торопись, восстанови силы.",
+    happiness: "Покой и тишина лечат." },
+  { id: "swords-05", name: "Пятёрка Мечей", emoji: "🏳️",
+    daily: "Не каждая победа того стоит — выбирай битвы.",
+    love: "Мир дороже правоты.",
+    wealth: "Честная игра выгоднее хитрости.",
+    happiness: "Уступи — и выиграешь больше." },
+  { id: "swords-06", name: "Шестёрка Мечей", emoji: "🚣",
+    daily: "Переход к спокойным временам.",
+    love: "Вместе вы уплывёте от бурь.",
+    wealth: "Дела выправляются.",
+    happiness: "Впереди тихая гавань." },
+  { id: "swords-07", name: "Семёрка Мечей", emoji: "🦊",
+    daily: "Будь хитрее — и обойдёшь препятствие.",
+    love: "Не всё сказано вслух — присмотрись.",
+    wealth: "Береги своё, проверяй договоры.",
+    happiness: "Смекалка выручит." },
+  { id: "swords-08", name: "Восьмёрка Мечей", emoji: "🎗️",
+    daily: "Ты свободнее, чем думаешь, — сделай шаг.",
+    love: "Сними повязку сомнений.",
+    wealth: "Выход есть, просто посмотри иначе.",
+    happiness: "Сбрось путы — и почувствуешь лёгкость." },
+  { id: "swords-09", name: "Девятка Мечей", emoji: "🌃",
+    daily: "Тревоги ночи растают утром.",
+    love: "Поговори — страхи окажутся пустыми.",
+    wealth: "Беспокойство напрасно, всё под контролем.",
+    happiness: "Рассвет всегда приходит." },
+  { id: "swords-10", name: "Десятка Мечей", emoji: "🌄",
+    daily: "Худшее позади — начинается новый день.",
+    love: "Тяжёлая глава закрыта.",
+    wealth: "Дно пройдено, теперь только вверх.",
+    happiness: "После темноты — яркое утро." },
+  { id: "swords-page", name: "Паж Мечей", emoji: "🌬️",
+    daily: "Будь внимателен — заметишь важное.",
+    love: "Любопытство и живой разговор.",
+    wealth: "Новости помогут принять решение.",
+    happiness: "Свежий ветер перемен." },
+  { id: "swords-knight", name: "Рыцарь Мечей", emoji: "⚔️",
+    daily: "Действуй решительно и быстро.",
+    love: "Прямота — твоё оружие.",
+    wealth: "Стремительный рывок принесёт выгоду.",
+    happiness: "Смелость окрыляет." },
+  { id: "swords-queen", name: "Королева Мечей", emoji: "🦋",
+    daily: "Честность и ясный ум ведут к цели.",
+    love: "Говори прямо — тебя поймут.",
+    wealth: "Трезвый расчёт сбережёт средства.",
+    happiness: "Свобода в правде." },
+  { id: "swords-king", name: "Король Мечей", emoji: "🦅",
+    daily: "Решай головой — и не ошибёшься.",
+    love: "Справедливость и уважение.",
+    wealth: "Мудрое решение умножит доход.",
+    happiness: "Порядок в мыслях — покой в душе." },
+  { id: "pentacles-01", name: "Туз Пентаклей", emoji: "🪙",
+    daily: "Новая возможность для достатка.",
+    love: "Надёжное начало отношений.",
+    wealth: "Пришла удача в деньгах.",
+    happiness: "Земное счастье в руках." },
+  { id: "pentacles-02", name: "Двойка Пентаклей", emoji: "🤹",
+    daily: "Ловко справишься со всеми делами.",
+    love: "Найдите баланс между делами и чувствами.",
+    wealth: "Гибкость поможет в финансах.",
+    happiness: "Лёгкость и игривость." },
+  { id: "pentacles-03", name: "Тройка Пентаклей", emoji: "🏛️",
+    daily: "Командная работа принесёт успех.",
+    love: "Стройте будущее вместе.",
+    wealth: "Мастерство оценят по заслугам.",
+    happiness: "Радость от хорошо сделанного дела." },
+  { id: "pentacles-04", name: "Четвёрка Пентаклей", emoji: "🔒",
+    daily: "Сбереги силы и средства.",
+    love: "Не держи чувства взаперти.",
+    wealth: "Копи — пригодится.",
+    happiness: "Надёжность даёт спокойствие." },
+  { id: "pentacles-05", name: "Пятёрка Пентаклей", emoji: "⛪",
+    daily: "Помощь ближе, чем кажется, — попроси.",
+    love: "Поддержите друг друга в трудный час.",
+    wealth: "Временные трудности пройдут.",
+    happiness: "Тёплый свет ждёт за дверью." },
+  { id: "pentacles-06", name: "Шестёрка Пентаклей", emoji: "🤲",
+    daily: "Доброе дело вернётся сторицей.",
+    love: "Отдавай и принимай заботу.",
+    wealth: "Щедрость привлечёт достаток.",
+    happiness: "Радость — в том, чтобы делиться." },
+  { id: "pentacles-07", name: "Семёрка Пентаклей", emoji: "🌱",
+    daily: "Терпение — урожай уже зреет.",
+    love: "Отношения растут, дай им время.",
+    wealth: "Вложения скоро принесут плоды.",
+    happiness: "Приятно видеть плоды своего труда." },
+  { id: "pentacles-08", name: "Восьмёрка Пентаклей", emoji: "🔨",
+    daily: "Трудись с душой — мастерство растёт.",
+    love: "Вкладывай силы в отношения.",
+    wealth: "Усердие принесёт стабильный доход.",
+    happiness: "Радость любимого дела." },
+  { id: "pentacles-09", name: "Девятка Пентаклей", emoji: "🦜",
+    daily: "Ты заслужил отдых и удовольствие.",
+    love: "Самодостаточность притягивает.",
+    wealth: "Достаток и независимость.",
+    happiness: "Наслаждайся плодами успеха." },
+  { id: "pentacles-10", name: "Десятка Пентаклей", emoji: "🏰",
+    daily: "Семья и дом — твоя опора.",
+    love: "Надёжный союз на годы.",
+    wealth: "Богатство, которое останется надолго.",
+    happiness: "Счастье рода и дома." },
+  { id: "pentacles-page", name: "Паж Пентаклей", emoji: "📚",
+    daily: "Учись — знание принесёт пользу.",
+    love: "Серьёзные намерения.",
+    wealth: "Новое дело с хорошим будущим.",
+    happiness: "Радость открытий." },
+  { id: "pentacles-knight", name: "Рыцарь Пентаклей", emoji: "🐂",
+    daily: "Шаг за шагом — и цель достигнута.",
+    love: "Верность и надёжность.",
+    wealth: "Упорство даст прибыль.",
+    happiness: "Спокойная уверенность." },
+  { id: "pentacles-queen", name: "Королева Пентаклей", emoji: "🌸",
+    daily: "Забота о доме принесёт уют.",
+    love: "Тепло и забота согреют.",
+    wealth: "Хозяйственность приумножит доход.",
+    happiness: "Уют и изобилие." },
+  { id: "pentacles-king", name: "Король Пентаклей", emoji: "🍇",
+    daily: "Успех в делах и уверенность.",
+    love: "Надёжный и щедрый партнёр.",
+    wealth: "Большой достаток.",
+    happiness: "Изобилие во всём." },
 ];
 
-function pickTarotCards(seedShift) {
+function pickTarotCards(n = 3) {
   const pool = [...TAROT_DECK];
   const chosen = [];
-  for (let i = 0; i < 3 && pool.length; i++) {
+  for (let i = 0; i < n && pool.length; i++) {
     const idx = Math.floor(Math.random() * pool.length);
     chosen.push(pool.splice(idx, 1)[0]);
   }
   return chosen;
 }
 
-function tarotCardOut(card, spread) {
-  return { id: card.id, name: card.name, emoji: card.emoji, meaning: card[spread] || card.daily };
+function tarotCardOut(card, cfg, i = 0) {
+  const pos = cfg.positions[i] || { key: 'extra', name: '', cat: 'daily' };
+  return { id: card.id, name: card.name, emoji: card.emoji, pos: pos.key, posName: pos.name, cat: pos.cat, meaning: card[pos.cat] || card.daily };
 }
 
-// Расклад Таро на 3 карты. spread: daily|love|wealth|happiness
-export function drawTarot(telegramId, spread) {
+// ─── «Мини-программка» гадалки (Олег 20.12): толкование всего расклада целиком + голос ───
+// Каждый кусочек текста = своя запись голоса (TAROT_PHRASES из tarot-voice.js; n-<id>/m-<id>-<cat> — карты).
+// Читает карты вместе: старшие арканы, ведущая стихия, тузы/придворные/повторы чисел, связь «сути» и «итога».
+function tarotCardInfo(card) {
+  const m = /^(wands|cups|swords|pentacles)-(.+)$/.exec(card.id);
+  if (!m) return { major: true, suit: null, rank: null, court: false };
+  const r = m[2];
+  const court = ['page', 'knight', 'queen', 'king'].includes(r);
+  return { major: false, suit: m[1], rank: court ? r : Number(r), court };
+}
+
+export function composeTarotReading(cfg, cards) {
+  const n = cards.length;
+  const info = cards.map(tarotCardInfo);
+  const paragraphs = [];
+  const voice = [];
+  // абзац = набор кусочков; ph(key) — готовая фраза, card(i) — «позиция — «Карта»: толкование»
+  let cur = [];
+  const ph = (k) => { cur.push(TAROT_PHRASES[k]); voice.push(k); };
+  const card = (i) => {
+    const pos = cfg.positions[i]; const c = cards[i]; if (!pos || !c) return;
+    const cat = c[pos.cat] ? pos.cat : 'daily';
+    const t = String(c[cat] || '').trim();
+    cur.push(`${TAROT_PHRASES[pos.v] || pos.name + ' —'} «${c.name}»: ${t.charAt(0).toLowerCase()}${t.slice(1)}`);
+    if (pos.v) voice.push(pos.v);
+    voice.push(`n-${c.id}`, `m-${c.id}-${cat}`);
+  };
+  const flush = () => { if (cur.length) paragraphs.push(cur.join(' ')); cur = []; };
+
+  ph(`intro-${cfg.id}`); flush();
+
+  if (cfg.id === 'luck') {
+    for (let i = 0; i < n; i++) { card(i); flush(); }
+    const score = cards.reduce((s, c) => s + tarotCardLuck(c.id), 0);
+    ph(score >= 3 ? 'luck-yes' : score >= 0 ? 'luck-mid' : 'luck-no'); flush();
+    return { paragraphs, voice, luck: score >= 3 ? 'yes' : score >= 0 ? 'mid' : 'no' };
+  }
+
+  const majors = info.filter(x => x.major).length;
+  const minors = info.filter(x => !x.major);
+  const suitCount = {};
+  for (const x of minors) suitCount[x.suit] = (suitCount[x.suit] || 0) + 1;
+  const ss = Object.entries(suitCount).sort((a, b) => b[1] - a[1]);
+  const lead = ss[0] && ss[0][1] >= 2 && (!ss[1] || ss[0][1] > ss[1][1]) ? ss[0][0] : null;
+  const courts = minors.filter(x => x.court).length;
+  const aces = minors.filter(x => x.rank === 1).length;
+  const rankCount = {};
+  for (const x of minors) if (typeof x.rank === 'number' && x.rank >= 2) rankCount[x.rank] = (rankCount[x.rank] || 0) + 1;
+  const repeat = Object.entries(rankCount).filter(([, c]) => c >= 2).sort((a, b) => b[1] - a[1])[0];
+
+  // 1. Сила судьбы
+  const share = majors / n;
+  ph(share >= 0.4 ? 'maj-many' : majors >= 2 ? 'maj-some' : majors === 1 ? 'maj-one' : 'maj-none');
+  // 2. Ведущая стихия
+  if (lead) ph(`el-${lead}`);
+  else if (minors.length >= 3) ph('el-balance');
+  flush();
+  // 3. Особые знаки
+  if (aces === 1) ph('sign-ace'); else if (aces > 1) ph('sign-aces');
+  if (courts >= 2) ph('sign-courts'); else if (courts === 1) ph('sign-court');
+  if (repeat) ph(`rep-${repeat[0]}`);
+  flush();
+  // 4. Сюжет по позициям
+  if (cfg.id === 'small') {
+    for (let i = 0; i < n; i++) card(i);
+    flush();
+  } else {
+    card(0); card(1); flush();
+    card(2); card(3); flush();
+    card(4); card(5); flush();
+    card(6); card(7); card(8); flush();
+    card(9);
+    const core = info[0], out = info[9];
+    if (core && out) {
+      if (!core.major && !out.major && core.suit === out.suit) ph('link-same');
+      else if (!core.major && out.major) ph('link-up');
+      else if (core.major && !out.major) ph('link-down');
+      else if (core.major && out.major) ph('link-fate');
+    }
+    flush();
+  }
+  // 5. Совет гадалки
+  const adviceSuit = lead || (out => out && out.suit)(info[n - 1]);
+  ph(adviceSuit ? `adv-${adviceSuit}` : share >= 0.4 ? 'adv-fate' : 'adv-calm');
+  flush();
+  return { paragraphs, voice };
+}
+
+// Можно ли сейчас бесплатный расклад на удачу (первый за день).
+export function tarotFreeNow(player) {
+  if (!TAROT_FREE_DAILY) return false;
+  const d = player && player.tarotDaily;
+  return !(d && d.date === getTodayKey());
+}
+
+// Для клиента: расклады с ценами (GRAM и голдой по курсу) и доступен ли сегодня бесплатный «на удачу».
+export function getTarotState(telegramId, stage = false) {
+  const p = db.getPlayer(telegramId);
+  const free = tarotFreeNow(p);
+  const spreads = Object.values(TAROT_SPREADS)
+    .filter(s => !s.freeOnly || free)
+    .map(s => ({
+      id: s.id, title: s.title, sub: s.sub, emoji: s.emoji, cards: s.positions.length,
+      positions: s.positions.map(x => x.name),
+      gram: s.gram, gold: s.gram ? tarotGoldCost(s.gram) : 0, freeToday: !!(s.freeDaily && free),
+    }));
+  return { dailyDone: !free, spreads, cost: tarotGoldCost(), costGram: TAROT_FATE_GRAM, gramStub: !!stage, deckSize: TAROT_DECK.length };
+}
+
+// Расклад. spread: luck|small|big (старые daily → luck, fate → small). payWith: free|gold|ton|stub(только стейдж, по env).
+export function drawTarot(telegramId, spreadIn, payWith = 'gold') {
+  const spread = TAROT_SPREAD_ALIAS[spreadIn] || spreadIn;
   const cfg = TAROT_SPREADS[spread];
   if (!cfg) return { error: 'unknown_spread' };
   const player = db.getPlayer(telegramId);
   if (!player) return { error: 'Player not found' };
-
   const pr = player.resources || {};
-
-  // Бесплатный дневной расклад — один на день, потом закреплён (одинаковые карты весь день).
-  if (cfg.free) {
-    const today = getTodayKey();
-    const cached = player.tarotDaily;
-    let cards;
-    if (cached && cached.date === today && Array.isArray(cached.cardIds) && cached.cardIds.length === 3) {
-      cards = cached.cardIds.map(id => TAROT_DECK.find(c => c.id === id)).filter(Boolean);
-    }
-    if (!cards || cards.length !== 3) {
-      cards = pickTarotCards();
-      db.updatePlayer(telegramId, { tarotDaily: { date: today, cardIds: cards.map(c => c.id) } });
-    }
+  const need = cfg.positions.length;
+  const out = (cards, extra) => {
+    const reading = composeTarotReading(cfg, cards);
     return {
-      spread,
-      title: cfg.title,
-      cost: 0,
-      cards: cards.map(c => tarotCardOut(c, spread)),
+      spread, title: cfg.title, sub: cfg.sub,
+      cards: cards.map((c, i) => tarotCardOut(c, cfg, i)),
+      reading, voice: reading.voice,
       gold: Math.floor(pr.gold || 0),
+      ...extra,
     };
+  };
+
+  // Бесплатный расклад на удачу — первый за день (только он, только бесплатно).
+  if (cfg.freeOnly) {
+    if (!tarotFreeNow(player)) return { error: 'free_used' };
+    const cards = pickTarotCards(need);
+    db.updatePlayer(telegramId, { tarotDaily: { date: getTodayKey(), cardIds: cards.map(c => c.id) } });
+    return out(cards, { cost: 0, free: true });
   }
+  // Оплата только явная (критик 20.12): без payWith голду НЕ списываем.
+  if (!['gold', 'ton', 'stub'].includes(payWith)) return { error: 'choose_payment' };
 
-  // Платный расклад — 10000 голд, свежие карты каждый раз.
-  const cost = TAROT_SPREAD_COST;
-  if ((pr.gold || 0) < cost) return { error: 'Недостаточно голда', need: cost };
-
+  // Стейдж (Олег 20.12): GRAM не списываем — заглушка, цена показывается та, что будет на проде.
+  // Сюда попадает только при env STAGE_TAROT_GRAM_STUB=1 (проверка в routes/fair.js).
+  if (payWith === 'stub') {
+    return out(pickTarotCards(need), { cost: cfg.gram, currency: 'ton', stub: true });
+  }
+  if (payWith === 'ton') {
+    const cost = cfg.gram;
+    // Как у Торговца: компенсационный (игровой) TON тратить нельзя — только реальный.
+    const lockedT = Math.max(0, Number(player.lockedTons) || 0);
+    const spendableT = Math.max(0, +(((player.tons || 0) - lockedT)).toFixed(4));
+    if (spendableT < cost) return { error: 'Недостаточно GRAM', need: cost, currency: 'ton' };
+    const tons = Math.max(0, +((player.tons || 0) - cost).toFixed(4));
+    db.updatePlayer(telegramId, { tons, walletHistory: addSpendEntry(player, { type: 'tarot', amount: cost, note: cfg.title }) });
+    creditSystem({ tons: cost, source: `tarot ${spread}` });
+    return out(pickTarotCards(need), { cost, currency: 'ton', tons });
+  }
+  const cost = tarotGoldCost(cfg.gram);
+  if (!(cost > 0)) return { error: 'price_unavailable' };
+  if ((pr.gold || 0) < cost) return { error: 'Недостаточно голда', need: cost, currency: 'gold' };
   const res = { ...pr, gold: +((pr.gold || 0) - cost).toFixed(1) };
   db.updatePlayer(telegramId, { resources: res });
-
-  const cards = pickTarotCards();
-  return {
-    spread,
-    title: cfg.title,
-    cost,
-    cards: cards.map(c => tarotCardOut(c, spread)),
-    gold: Math.floor(res.gold),
-  };
+  creditSystem({ gold: cost, source: `tarot ${spread}` });
+  const r = out(pickTarotCards(need), { cost, currency: 'gold' });
+  r.gold = Math.floor(res.gold);
+  return r;
 }

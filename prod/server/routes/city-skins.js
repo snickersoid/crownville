@@ -16,6 +16,7 @@
 import { Router } from 'express';
 import db from '../db.js';
 import { tapperOwnedSkins, tapperRebought, iceFree } from './tapper.js'; // Royal Tap: скины за очки + бесплатный лёд основателям (релиз 12.12)
+import { notifySkinPurchase } from '../tapper-notify.js'; // 20.12: отбивка в чат «куплен скин»
 import { applyFollow, noMintSkins } from '../nft-skins-follow.js'; // «скин следует за NFT» (12.12, флаг ROYALTAP_FOLLOW)
 
 // Релиз 12.12 (Олег 09.12): лестница цен в TON — лёд 2 (или 40 млн очков Royal Tap; кто в игре до 12.12 — бесплатно),
@@ -149,6 +150,7 @@ export async function grantPaidSkin({ qid, tid, skin, gram, crown, payIn, paid, 
     }
     await c.query('UPDATE skin_purchases SET result = $2 WHERE qid = $1', [qid, result]);
     await c.query('COMMIT');
+    if (result === 'granted') notifySkinPurchase({ key: 'skin:' + qid, tid, skin, pay: payIn === 'crown' ? 'crown' : 'gram', paid: Number(paid) || 0, gram: Number(gram) || 0 });
     return { result, owned: await ownedCitySkins(tid) };
   } catch (e) {
     try { await c.query('ROLLBACK'); } catch { /* ignore */ }

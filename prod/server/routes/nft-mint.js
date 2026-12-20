@@ -63,7 +63,7 @@ router.post('/puzzle', async (req, res) => {
   const { skin, op, answer } = req.body || {};
   if (!ALL.includes(skin) || !['state', 'warm', 'reveal', 'answer'].includes(op)) return res.status(400).json({ ok: false, error: 'bad_request' });
   try {
-    if (op === 'warm') {
+    if (op === 'warm' || op === 'reveal') { // 20.12: у готики нет прогрева - владение проверяем и на reveal
       const st = await earnedSkinState(tid);
       if (!st.unknown && !st.owned.includes(skin)) return res.status(403).json({ ok: false, error: 'skin_not_owned' });
     }

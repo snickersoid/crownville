@@ -75,13 +75,19 @@ export function playMusic(name, loop = true) {
   if (musicName === name && musicAudio && !musicAudio.paused) return;
   stopMusic();
   try {
-    const audio = new Audio(`${SFX_PATH}${name}${SFX_EXT}`);
+    // Полный путь (mp3 из Flow Music) или имя wav из /sounds — Олег 2026-12-19
+    const audio = new Audio(name.startsWith('/') ? name : `${SFX_PATH}${name}${SFX_EXT}`);
     audio.loop = loop;
-    audio.volume = getVolume() * 0.4;
+    audio.volume = musicVol(name);
+    pauseBgMusic(); // ярмарка/экран со своей музыкой — город молчит (Олег 2026-12-19)
     audio.play().catch(() => {});
     musicAudio = audio;
     musicName = name;
   } catch {}
+}
+
+function musicVol(name) {
+  return String(name || '').startsWith('/') ? Math.min(1, getVolume() * 1.6) : getVolume() * 0.4;
 }
 
 export function stopMusic() {
@@ -92,12 +98,13 @@ export function stopMusic() {
     } catch {}
     musicAudio = null;
     musicName = null;
+    if (bgStarted) resumeBgMusic();
   }
 }
 
 export function updateMusicVolume() {
   if (musicAudio) {
-    musicAudio.volume = getVolume() * 0.4;
+    musicAudio.volume = musicVol(musicName);
   }
   if (bgAudio) {
     bgAudio.volume = getVolume() * 0.3;
@@ -106,6 +113,7 @@ export function updateMusicVolume() {
 
 function tryPlayBg() {
   if (!isMusicOn()) return;
+  if (musicAudio && !musicAudio.paused) return; // играет музыка экрана — фон не включаем
   try {
     if (!bgAudio) {
       bgAudio = new Audio('/music/bg.mp3');
@@ -164,5 +172,13 @@ export function toggleBgMusic(on) {
     else tryPlayBg();
   } else {
     pauseBgMusic();
+  }
+}
+
+
+// Приглушить музыку экрана, пока говорит персонаж (гадалка) — Олег 2026-12-19
+export function duckMusic(on) {
+  if (musicAudio) {
+    try { musicAudio.volume = musicVol(musicName) * (on ? 0.3 : 1); } catch {}
   }
 }

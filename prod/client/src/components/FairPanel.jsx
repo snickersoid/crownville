@@ -1,10 +1,11 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import * as api from '../api';
 import { useT } from '../i18n/index.jsx';
 import { tItemName } from '../i18n/translate.js';
 import { ResIcon, UiIcon } from '../contexts/UiIconsContext';
 import GameIcon, { isImageUrl } from './GameIcon';
-import { playSound, playMusic, stopMusic } from '../utils/sound';
+import { playSound, playMusic, stopMusic, duckMusic, updateMusicVolume } from '../utils/sound';
+import FancyWheelVisual, { fancyWheelGeometry } from './FancyWheel';
 import CasinoSection from './GamesPanel';
 import './GamesPanel.css';
 import './TarotPanel.css';
@@ -362,9 +363,10 @@ function WheelTab({ wheel, resources, tons, onResult, onReload, t }) {
   };
 
   const animateToSector = (sectorIndex, fast) => {
-    const cnt = activeSectors.length || 1;
-    const sectorAngle = 360 / cnt;
-    const targetAngle = 360 - (sectorIndex * sectorAngle + sectorAngle / 2);
+    // Новое колесо: клинья по реальному шансу — цель берём из той же геометрии.
+    const wedge = fancyWheelGeometry(activeSectors).byIndex[sectorIndex];
+    const jitter = wedge ? (Math.random() - 0.5) * (wedge.end - wedge.start) * 0.6 : 0;
+    const targetAngle = wedge ? (360 - (wedge.mid + jitter)) % 360 : 0;
     const fullSpins = 360 * (fast ? (3 + Math.floor(Math.random() * 2)) : (8 + Math.floor(Math.random() * 4)));
     const prev = prevRotRef.current[activeKey] || 0;
     const finalRot = prev + fullSpins + targetAngle - (prev % 360);
@@ -413,8 +415,10 @@ function WheelTab({ wheel, resources, tons, onResult, onReload, t }) {
         const r = await api.spinWheel(wheelType, payResource);
         if (r.error) { setError(r.error); setSpinning(false); return; }
         animateToSector(r.sectorIndex, false);
+        const wTot = activeSectors.reduce((s, x) => s + Math.max(0, x.weight || 0), 0) || 1;
+        const bigWin = !!r.reward?.grandPrize || ((activeSectors[r.sectorIndex]?.weight || 0) / wTot) < 0.06;
         setTimeout(() => {
-          playSound('win');
+          playSound(bigWin ? 'fanfare' : 'win');
           setWheelWin(true);
           setPrize(r);
           setSpinning(false);
@@ -543,13 +547,13 @@ function WheelTab({ wheel, resources, tons, onResult, onReload, t }) {
     <div className="fair-game pw-root">
       <div className="pw-sub-tabs">
         <button className={`pw-sub-tab ${sub === 'free' ? 'active' : ''}`} onClick={() => { if (!spinning) setSub('free'); }}>
-          <UiIcon id="spin_free" size={16} /> {t('fair.freeTab')} ({freeSpins})
+          <img className="fx-ico" src="/assets/fair/ic-free.webp" alt="" /> {t('fair.freeTab')} ({freeSpins})
         </button>
         <button className={`pw-sub-tab ${sub === 'paid' ? 'active' : ''}`} onClick={() => { if (!spinning) setSub('paid'); }}>
-          <UiIcon id="spin_paid" size={16} /> {t('fair.resTab')}{paidSpins > 0 ? ` (${paidSpins})` : ''}
+          <img className="fx-ico" src="/assets/fair/ic-res.webp" alt="" /> {t('fair.resTab')}{paidSpins > 0 ? ` (${paidSpins})` : ''}
         </button>
         <button className={`pw-sub-tab ${sub === 'shop' ? 'active' : ''}`} onClick={() => { if (!spinning) setSub('shop'); }}>
-          <UiIcon id="currency_ton" size={14} /> {t('fair.shopTab')}
+          <img className="fx-ico" src="/assets/fair/ic-shop.webp" alt="" /> {t('fair.shopTab')}
         </button>
       </div>
 
@@ -612,7 +616,7 @@ function WheelTab({ wheel, resources, tons, onResult, onReload, t }) {
             </div>
           )}
 
-          <SpinWheelVisual
+          <FancyWheelVisual
             sectors={activeSectors}
             spinning={spinning}
             rotation={rotation[activeKey] || 0}
@@ -2248,116 +2252,195 @@ function FairStatsTab({ stats, history, t }) {
 //  ГАДАЛКА (Таро)
 // ═══════════════════════════════════════
 
-const TAROT_SPREADS_UI = [
-  { key: 'daily',     emoji: '🌟', nameKey: 'fairx.tarotDaily',     cost: 0 },
-  { key: 'love',      emoji: '💞', nameKey: 'fairx.tarotLove',      cost: 10000 },
-  { key: 'wealth',    emoji: '💰', nameKey: 'fairx.tarotWealth',    cost: 10000 },
-  { key: 'happiness', emoji: '🍀', nameKey: 'fairx.tarotHappiness', cost: 10000 },
-];
-const TAROT_DECK_SIZE = 13;
+const TAROT_DECK_SIZE = 13; // (старое) малый расклад
 
-function TarotTab({ gold, onResult, t }) {
-  const [spread, setSpread] = useState('daily');
+// Голос гадалки (ElevenLabs, Олег 2026-12-19): приветствие при входе, затем
+// «Ну-ка, посмотрим…» и толкование каждой открытой карты. Слушается тумблера звуков.
+const TAROT_VOICE_DIR = '/assets/fair/voice/';
+function makeTarotVoice() {
+  let audio = null; let queue = []; let gen = 0;
+  const lsGet = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+  const vol = () => Math.min(1, (lsGet('cv_vol', 20) / 100) * 3.5);
+  const stop = () => {
+    gen++; queue = [];
+    if (audio) { try { audio.pause(); } catch { /* */ } audio = null; }
+    duckMusic(false);
+  };
+  const play = (names) => {
+    stop();
+    if (!lsGet('cv_sfx', true)) return;
+    const my = gen; queue = [...names];
+    duckMusic(true);
+    const next = () => {
+      if (my !== gen) return;
+      const n = queue.shift();
+      if (!n) { audio = null; duckMusic(false); return; }
+      audio = new Audio(`${TAROT_VOICE_DIR}${n}.mp3`);
+      audio.volume = vol();
+      // кусочки толкования (t/…) идут подряд почти без паузы, отдельные фразы — с паузой
+      audio.onended = () => setTimeout(next, n.startsWith('t/') ? (queue[0] && queue[0].startsWith('t/m-') ? 60 : 220) : 450);
+      audio.onerror = () => next();
+      audio.play().catch(() => next());
+    };
+    next();
+  };
+  return { play, stop };
+}
+
+// Расклады (Олег 20.12): «на удачу» — первый за день бесплатно (повезёт ли сегодня на ярмарке),
+// малый «на день» — 3 карты, большой «Кельтский крест» — 10 карт. Цены в GRAM, голдой — по курсу.
+// Толкование всего расклада и порядок голосовых кусочков собирает сервер (composeTarotReading).
+const TAROT_SPREAD_I18N = {
+  luck: ['fairx.tarotLuck', 'fairx.tarotLuckSub'],
+  small: ['fairx.tarotSmall', 'fairx.tarotSmallSub'],
+  big: ['fairx.tarotBig', 'fairx.tarotBigSub'],
+};
+const TAROT_SPREADS_FALLBACK = [
+  { id: 'small', title: 'Малый расклад', sub: 'на день', emoji: '🌙', cards: 3, gram: 0.1, gold: 0, freeToday: false },
+  { id: 'big', title: 'Большой расклад', sub: 'Кельтский крест', emoji: '🔮', cards: 10, gram: 10, gold: 0, freeToday: false },
+];
+
+function TarotTab({ gold, tons = 0, onResult, onRefresh, t, tarotState }) {
+  const voice = useMemo(makeTarotVoice, []);
+  const alive = useRef(true);
+  useEffect(() => {
+    alive.current = true;
+    const tm = setTimeout(() => voice.play([`greet-${1 + Math.floor(Math.random() * 3)}`]), 600);
+    return () => { alive.current = false; clearTimeout(tm); voice.stop(); };
+  }, [voice]);
+  const [usedFree, setUsedFree] = useState(false);
+  const spreads = ((tarotState?.spreads && tarotState.spreads.length) ? tarotState.spreads : TAROT_SPREADS_FALLBACK)
+    .filter(s => s.id !== 'luck' || (s.freeToday && !usedFree));
+  const gramStub = !!tarotState?.gramStub; // стейдж: GRAM не списывается (Олег 20.12)
+  const [spreadId, setSpreadId] = useState('luck');
+  const sp = spreads.find(s => s.id === spreadId) || spreads[0];
+  const free = !!sp.freeToday && !usedFree;
+  const [payWith, setPayWith] = useState('gold');
+  const need = sp.cards || 3;
+  const cost = free ? 0 : (payWith === 'ton' ? sp.gram : sp.gold);
+  const deckSize = need > 3 ? 21 : 13;
   const [picked, setPicked] = useState([]);
   const [result, setResult] = useState(null);
   const [loading, setLoading] = useState(false);
   const [err, setErr] = useState('');
 
-  const activeSpread = TAROT_SPREADS_UI.find(s => s.key === spread) || TAROT_SPREADS_UI[0];
-
-  const reset = useCallback((nextSpread) => {
+  const reset = useCallback(() => {
+    voice.stop();
     setPicked([]);
     setResult(null);
     setErr('');
-    if (nextSpread) setSpread(nextSpread);
-  }, []);
+  }, [voice]);
 
-  const chooseSpread = (key) => {
-    if (key === spread && !result) return;
+  const chooseSpread = (id) => {
+    if (loading || id === spreadId) return;
     playSound('tab');
-    reset(key);
+    reset();
+    setSpreadId(id);
   };
 
-  const doDraw = useCallback(async (spreadKey) => {
+  const doDraw = useCallback(async () => {
     setLoading(true);
     setErr('');
     try {
-      const r = await api.drawTarot(spreadKey);
+      // Оплата всегда явная: бесплатный — 'free', иначе выбранная валюта (сервер без неё не списывает).
+      const pw = free ? 'free' : payWith;
+      const r = await api.drawTarot(sp.id, pw, gramStub && pw === 'ton');
+      if (!alive.current) return;
       if (r?.error) {
-        setErr(r.error);
+        setErr(r.error === 'free_used' || r.error === 'choose_payment' ? t('fairx.tarotPayWith') : r.error);
+        if (r.error === 'free_used') { setUsedFree(true); onRefresh?.(); }
         setPicked([]);
         setLoading(false);
         return;
       }
       setResult(r);
+      if (r.free) setUsedFree(true);
       if (r.gold != null) onResult?.({ gold: r.gold });
+      onRefresh?.(); // свежие tarotState (бесплатный уже потрачен) и балансы с сервера
       playSound('win');
+      // Голос: гадалка проговаривает всё толкование целиком — кусочки в том же порядке, что и текст.
+      voice.play(Array.isArray(r.voice) && r.voice.length ? r.voice.map(k => `t/${k}`) : ['look']);
     } catch (e) {
+      if (!alive.current) return;
       setErr(e.message || t('fairx.errGeneric'));
       setPicked([]);
     }
     setLoading(false);
-  }, [onResult, t]);
+  }, [onResult, onRefresh, t, voice, payWith, free, sp.id, gramStub]);
 
   const handlePick = (idx) => {
     if (result || loading) return;
     if (picked.includes(idx)) return;
-    if (picked.length >= 3) return;
-    // Платный расклад — проверим голд заранее, чтобы не тапать зря.
-    if (activeSpread.cost > 0 && gold < activeSpread.cost) {
-      setErr(t('fairx.tarotNeedGold', { n: activeSpread.cost.toLocaleString() }));
-      return;
+    if (picked.length >= need) return;
+    if (picked.length === 0) {
+      // С включённым CrownPay (кошелёк) баланс не нужен — счёт выставит окно оплаты.
+      if (cost > 0 && payWith === 'ton' && !gramStub && tons < cost && !api.crownPayEnabled?.()) {
+        setErr(t('fairx.tarotNeedGram', { n: cost }));
+        return;
+      }
+      if (!free && payWith !== 'ton' && !(sp.gold > 0)) {
+        setErr(t('fairx.errGeneric'));
+        return;
+      }
+      if (cost > 0 && payWith !== 'ton' && gold < cost) {
+        setErr(t('fairx.tarotNeedGold', { n: cost.toLocaleString() }));
+        return;
+      }
     }
     playSound('tab');
     const next = [...picked, idx];
     setPicked(next);
-    if (next.length === 3) {
-      doDraw(spread);
-    }
+    if (next.length === need) doDraw();
   };
 
-  const readingText = result ? result.cards.map(c => c.meaning).join(' ') : '';
+  const big = result && result.cards && result.cards.length > 3;
 
   return (
     <div className="tarot">
       <video className="tarot__video" src="/assets/tarot-video.mp4" autoPlay loop muted playsInline />
 
-      <div className="tarot__title">🔮 {t('fairx.tarotTitle')}</div>
+      <div className="tarot__title"><img className="fx-ico" src="/assets/fair/ic-tarot.webp" alt="" /> {t('fairx.tarotTitle')}</div>
 
-      <div className="tarot__spreads">
-        {TAROT_SPREADS_UI.map(s => {
-          const unaffordable = s.cost > 0 && gold < s.cost;
-          return (
-            <button
-              key={s.key}
-              className={`tarot-spread-btn ${spread === s.key ? 'active' : ''}`}
-              onClick={() => chooseSpread(s.key)}
-              disabled={unaffordable && spread !== s.key}
-            >
-              <span className="tarot-spread-btn__emoji">{s.emoji}</span>
-              <span className="tarot-spread-btn__name">{t(s.nameKey)}</span>
-              {s.cost > 0
-                ? <span className="tarot-spread-btn__cost"><ResIcon res="gold" size={12} /> {s.cost.toLocaleString()}</span>
-                : <span className="tarot-spread-btn__cost free">{t('fairx.tarotFree')}</span>}
-            </button>
-          );
-        })}
-      </div>
+      {!result && (
+        <div className="tarot__spreads2">
+          {spreads.map(s => {
+            const sFree = !!s.freeToday && !usedFree;
+            return (
+              <button key={s.id} className={`tarot-sp ${s.id === sp.id ? 'on' : ''}`} disabled={loading || (picked.length > 0 && s.id !== sp.id)} onClick={() => chooseSpread(s.id)}>
+                <span className="tarot-sp__emoji">{s.emoji}</span>
+                <span className="tarot-sp__name">{t((TAROT_SPREAD_I18N[s.id] || TAROT_SPREAD_I18N.small)[0])}</span>
+                <span className="tarot-sp__sub">{t((TAROT_SPREAD_I18N[s.id] || TAROT_SPREAD_I18N.small)[1], { n: s.cards })}</span>
+                <span className={`tarot-sp__price ${sFree ? 'free' : ''}`}>{sFree ? t('fairx.tarotFree') : `💎 ${s.gram} GRAM`}</span>
+              </button>
+            );
+          })}
+        </div>
+      )}
+
+      {!result && !free && (
+        <div className="tarot__offer">
+          <span className="tarot__offer-name">{t('fairx.tarotPayWith')}</span>
+          <span className="tarot__pay">
+            <button className={`tarot__pay-btn ${payWith === 'gold' ? 'on' : ''}`} disabled={picked.length > 0} onClick={() => { playSound('tab'); setPayWith('gold'); setErr(''); }}><ResIcon res="gold" size={12} /> {(sp.gold || 0).toLocaleString()}</button>
+            <button className={`tarot__pay-btn ${payWith === 'ton' ? 'on' : ''}`} disabled={picked.length > 0} onClick={() => { playSound('tab'); setPayWith('ton'); setErr(''); }}>💎 {sp.gram} GRAM{gramStub && <span className="tarot__pay-stub">тест</span>}</button>
+          </span>
+        </div>
+      )}
 
       {!result && (
         <>
           <div className="tarot__hint">
-            {loading ? t('fairx.tarotRevealing') : t('fairx.tarotPick3', { n: picked.length })}
+            {loading ? t('fairx.tarotRevealing') : t('fairx.tarotPickN', { n: picked.length, need })}
           </div>
-          <div className="tarot__deck">
-            {Array.from({ length: TAROT_DECK_SIZE }).map((_, i) => (
+          <div className={`tarot__deck ${need > 3 ? 'tarot__deck--big' : ''}`}>
+            {Array.from({ length: deckSize }).map((_, i) => (
               <div
                 key={i}
-                className={`tarot-card ${picked.includes(i) ? 'selected' : ''} ${(picked.length >= 3 && !picked.includes(i)) ? 'disabled' : ''}`}
+                className={`tarot-card ${picked.includes(i) ? 'selected' : ''} ${(picked.length >= need && !picked.includes(i)) ? 'disabled' : ''}`}
                 style={{ animationDelay: `${i * 0.04}s` }}
                 onClick={() => handlePick(i)}
               >
-                <div className="tarot-card__back">🔮</div>
+                <div className="tarot-card__back fx-tback"><img src="/assets/fair/tarot/back.webp" alt="" draggable="false" /></div>
               </div>
             ))}
           </div>
@@ -2368,28 +2451,32 @@ function TarotTab({ gold, onResult, t }) {
 
       {result && (
         <div className="tarot__result">
-          <div className="tarot__result-cards">
+          <div className={`tarot__result-cards ${big ? 'tarot__result-cards--big' : ''}`}>
             {result.cards.map((c, i) => (
-              <div key={c.id} className="tarot-face" style={{ animationDelay: `${i * 0.35}s` }}>
-                <div className="tarot-face__emoji">{c.emoji}</div>
+              <div key={c.id} className="tarot-face" style={{ animationDelay: `${i * (big ? 0.18 : 0.35)}s` }}>
+                {c.posName && <div className="tarot-face__pos">{c.posName}</div>}
+                <div className="tarot-face__art"><img src={`/assets/fair/tarot/${c.id}.webp`} alt={c.name} onError={(ev) => { ev.currentTarget.replaceWith(document.createTextNode(c.emoji || '')); }} /></div>
                 <div className="tarot-face__name">{c.name}</div>
-                <div className="tarot-face__meaning">{c.meaning}</div>
+                {!big && <div className="tarot-face__meaning">{c.meaning}</div>}
               </div>
             ))}
           </div>
           <div className="tarot__reading">
-            <div className="tarot__reading-title">{activeSpread.emoji} {result.title}</div>
-            <div className="tarot__reading-text">{readingText}</div>
+            <div className="tarot__reading-title">🔮 {t('fairx.tarotReading')}</div>
+            {(result.reading?.paragraphs || []).map((txt, i) => (
+              <p key={i} className="tarot__reading-text">{txt}</p>
+            ))}
           </div>
           <div className="tarot__actions">
-            <button className="tarot-btn" onClick={() => reset()}>🔮 {t('fairx.tarotAgain')}</button>
+            <button className="tarot-btn" onClick={() => { playSound('tab'); reset(); }}>
+              🔮 {t('fairx.tarotAgain')}
+            </button>
           </div>
         </div>
       )}
     </div>
   );
 }
-
 // ═══════════════════════════════════════
 //  MAIN PANEL
 // ═══════════════════════════════════════
@@ -2397,7 +2484,8 @@ function TarotTab({ gold, onResult, t }) {
 
 export default function FairPanel({ onClose, onReload, embedded, initialRoomId, gamesEnabled }) {
   const { t } = useT();
-  const [tab, setTab] = useState(initialRoomId ? 'ambRoom' : 'trader');
+  // Гадалка первой (Олег 20.12): зашёл — погадал на удачу — пошёл играть.
+  const [tab, setTab] = useState(initialRoomId ? 'ambRoom' : 'tarot');
   const [rollsSub, setRollsSub] = useState('res');
   const [ambRoomId, setAmbRoomId] = useState(initialRoomId || null);
   const [info, setInfo] = useState(null);
@@ -2422,8 +2510,18 @@ export default function FairPanel({ onClose, onReload, embedded, initialRoomId, 
 
   useEffect(() => { load(); }, [load]);
 
+  // Обновить и ярмарку, и основной баланс города (золото/ресурсы/TON) —
+  // после казино/рулетки/розыгрышей топбар города должен показывать свежие
+  // цифры без перезагрузки приложения (Олег 20.12.2026).
+  const reloadAll = useCallback(() => { load(); onReload?.(); }, [load, onReload]);
+
+  // При закрытии ярмарки подтягиваем основной баланс города: после игры
+  // (казино, рулетка, розыгрыши) топбар не должен оставаться со старыми
+  // числами — иначе игрок перезагружает приложение (Олег 20.12.2026).
+  useEffect(() => () => { onReload?.(); }, [onReload]);
+
   useEffect(() => {
-    playMusic('fair-bg');
+    playMusic('/sounds/fair-music.mp3'); // Flow Music «Twilight Market», было fair-bg.wav
     return () => stopMusic();
   }, []);
 
@@ -2677,7 +2775,7 @@ export default function FairPanel({ onClose, onReload, embedded, initialRoomId, 
       {!embedded && (
         <div className="fair-panel__header">
           <div className="fair-panel__title">
-            <UiIcon id="fair_logo" size={22} /> {t('fair.title')}
+            <img className="fx-tent" src="/assets/fair/ic-tent.webp" alt="" /> <span className="fx-title-txt">{t('fair.title')}</span>
             {countdown && !info?.config?.forceOpen && <span className="fair-countdown">⏳ {countdown}</span>}
           </div>
           <div className="fair-panel__balance">
@@ -2698,18 +2796,17 @@ export default function FairPanel({ onClose, onReload, embedded, initialRoomId, 
 
       {tab !== 'ambRoom' && (
         <div className="fair-tabs">
-          <button className={`fair-tab ${tab === 'trader' ? 'active' : ''}`} onClick={() => switchTab('trader')}><UiIcon id="fair_trader" size={24} /><span className="fair-tab__lbl">{t('fair.traderTab')}</span></button>
-          <button className={`fair-tab ${tab === 'roulette' ? 'active' : ''}`} onClick={() => switchTab('roulette')}><UiIcon id="fair_wheel" size={24} /><span className="fair-tab__lbl">{t('fair.wheelTab')}{!isEntUnlocked('roulette') && <span className="fair-tab__lock">🔒</span>}</span></button>
+          <button className={`fair-tab ${tab === 'tarot' ? 'active' : ''}`} onClick={() => switchTab('tarot')}><img className="fx-tab-ico" src="/assets/fair/ic-tarot.webp" alt="" /><span className="fair-tab__lbl">{t('fairx.tarotTab')}{!isEntUnlocked('tarot') && <span className="fair-tab__lock">🔒</span>}</span></button>
+          <button className={`fair-tab ${tab === 'roulette' ? 'active' : ''}`} onClick={() => switchTab('roulette')}><img className="fx-tab-ico" src="/assets/fair/ic-wheel.webp" alt="" /><span className="fair-tab__lbl">{t('fair.wheelTab')}{!isEntUnlocked('roulette') && <span className="fair-tab__lock">🔒</span>}</span></button>
           {gamesEnabled && (
-            <button className={`fair-tab ${tab === 'casino' ? 'active' : ''}`} onClick={() => switchTab('casino')}><UiIcon id="fair_games" size={24} /><span className="fair-tab__lbl">{t('fairx.gamesTab')}{!isEntUnlocked('casino') && <span className="fair-tab__lock">🔒</span>}</span></button>
+            <button className={`fair-tab ${tab === 'casino' ? 'active' : ''}`} onClick={() => switchTab('casino')}><img className="fx-tab-ico" src="/assets/fair/ic-games.webp" alt="" /><span className="fair-tab__lbl">{t('fairx.gamesTab')}{!isEntUnlocked('casino') && <span className="fair-tab__lock">🔒</span>}</span></button>
           )}
-          <button className={`fair-tab ${tab === 'tarot' ? 'active' : ''}`} onClick={() => switchTab('tarot')}><span style={{ fontSize: 24, lineHeight: '24px' }}>🔮</span><span className="fair-tab__lbl">{t('fairx.tarotTab')}{!isEntUnlocked('tarot') && <span className="fair-tab__lock">🔒</span>}</span></button>
-          <button className={`fair-tab ${tab === 'stats' ? 'active' : ''}`} onClick={() => switchTab('stats')}><UiIcon id="fair_stats" size={24} /><span className="fair-tab__lbl">{t('fairx.statsTab')}</span></button>
+          <button className={`fair-tab ${tab === 'stats' ? 'active' : ''}`} onClick={() => switchTab('stats')}><img className="fx-tab-ico" src="/assets/fair/ic-stats.webp" alt="" /><span className="fair-tab__lbl">{t('fairx.statsTab')}</span></button>
         </div>
       )}
 
       <div className="fair-content">
-        {tab === 'trader' && (
+        {false && tab === 'trader' && (
           <TraderTab trader={info?.trader} gold={resources.gold} tons={tons} onBuy={handleTraderBuy} t={t} />
         )}
         {tab === 'roulette' && (
@@ -2722,18 +2819,18 @@ export default function FairPanel({ onClose, onReload, embedded, initialRoomId, 
             roomId={ambRoomId}
             isAmbassador={isAmbassador}
             telegramId={window.Telegram?.WebApp?.initDataUnsafe?.user?.id}
-            onBack={() => { setAmbRoomId(null); switchTab('trader'); }}
+            onBack={() => { setAmbRoomId(null); switchTab('tarot'); }}
             t={t}
           />
         )}
         {tab === 'casino' && gamesEnabled && (
           isEntUnlocked('casino')
-            ? <CasinoSection onReload={load} />
+            ? <CasinoSection onReload={reloadAll} />
             : <EntLockGate title={t('fairx.gamesTab')} cost={entCost} eggs={myEggs} busy={unlockingEnt === 'casino'} onUnlock={() => handleUnlockEnt('casino')} />
         )}
         {tab === 'tarot' && (
           isEntUnlocked('tarot')
-            ? <TarotTab gold={resources.gold} onResult={handleResult} t={t} />
+            ? <TarotTab gold={resources.gold} tons={tons} onResult={handleResult} onRefresh={load} t={t} tarotState={info?.tarot} />
             : <EntLockGate title={`🔮 ${t('fairx.tarotTitle')}`} cost={costFor('tarot')} eggs={myEggs} busy={unlockingEnt === 'tarot'} onUnlock={() => handleUnlockEnt('tarot')} />
         )}
         {tab === 'stats' && (
@@ -2750,9 +2847,48 @@ export default function FairPanel({ onClose, onReload, embedded, initialRoomId, 
   return (
     <div className="fair-overlay" onClick={onClose}>
       <div className="fair-panel" onClick={e => e.stopPropagation()}>
+        <FairSoundSettings t={t} />
         <button className="fair-panel__close" onClick={onClose}>✕</button>
         {content}
       </div>
     </div>
+  );
+}
+
+// Шестерёнка настроек звука рядом с крестиком (Олег 2026-12-20). Те же ключи,
+// что в профиле игрока (cv_music / cv_sfx / cv_vol), поэтому всё совпадает.
+function FairSoundSettings({ t }) {
+  const ls = (k, d) => { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch { return d; } };
+  const save = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch { /* */ } };
+  const [open, setOpen] = useState(false);
+  const [music, setMusic] = useState(() => ls('cv_music', true));
+  const [sfx, setSfx] = useState(() => ls('cv_sfx', true));
+  const [vol, setVol] = useState(() => ls('cv_vol', 20));
+  const onMusic = (on) => {
+    setMusic(on); save('cv_music', on);
+    if (on) playMusic('/sounds/fair-music.mp3'); else stopMusic();
+  };
+  const onSfx = (on) => { setSfx(on); save('cv_sfx', on); if (on) playSound('tab'); };
+  const onVol = (v) => { setVol(v); save('cv_vol', v); updateMusicVolume(); };
+  return (
+    <>
+      <button type="button" className={`fair-panel__gear ${open ? 'active' : ''}`} onClick={() => setOpen(o => !o)} aria-label={t('topbar.sound')}>⚙</button>
+      {open && (
+        <div className="fair-sound" onClick={e => e.stopPropagation()}>
+          <div className="fair-sound__title">{t('topbar.sound')}</div>
+          <label className="fair-sound__row">
+            <span>{t('topbar.music')}</span>
+            <input type="checkbox" checked={music} onChange={e => onMusic(e.target.checked)} />
+            <span className="fair-sound__switch" />
+          </label>
+          <label className="fair-sound__row">
+            <span>{t('topbar.sfx')}</span>
+            <input type="checkbox" checked={sfx} onChange={e => onSfx(e.target.checked)} />
+            <span className="fair-sound__switch" />
+          </label>
+          <input className="fair-sound__vol" type="range" min="0" max="100" step="5" value={vol} onChange={e => onVol(+e.target.value)} />
+        </div>
+      )}
+    </>
   );
 }

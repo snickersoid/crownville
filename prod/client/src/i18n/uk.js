@@ -1904,7 +1904,7 @@ export default {
   },
   games: {
     tabs: {
-      crash: "Креш",
+      crash: "Креш", slots: "Автомат",
       mines: "Міни",
       plinko: "Плінко",
       ladder: "Драбина"
@@ -1985,6 +1985,7 @@ export default {
       current: "Поточний ×{m}",
       next: "наст. ×{m}"
     },
+    slots: { spinFor: "Смикнути важіль за {amount}" },
     plinko: {
       risk: {
         low: "Низький",
@@ -1994,7 +1995,8 @@ export default {
       dropping: "Кулька летить…",
       dropFor: "Кинути за {amount}",
       winToast: "×{m} → +{amount}",
-      multOnly: "×{m}"
+      multOnly: "×{m}",
+      lossToast: "×{m} → −{amount}"
     },
     ladder: {
       diff: {
@@ -3445,6 +3447,18 @@ export default {
     "tarotRevealing": "Карти розкривають таємницю…",
     "tarotPick3": "Обери 3 карти ({n}/3)",
     "tarotAgain": "Ще розклад",
+    "tarotFate": "Розклад долі: кохання, багатство, удача",
+    "tarotDailyHint": "Безкоштовний розклад на сьогодні — дізнайся, чи пощастить",
+    "tarotLuck": "На удачу",
+    "tarotLuckSub": "чи пощастить сьогодні · {n} карти",
+    "tarotSmall": "Малий розклад",
+    "tarotSmallSub": "на день · {n} карти",
+    "tarotBig": "Великий розклад",
+    "tarotBigSub": "Кельтський хрест · {n} карт",
+    "tarotPickN": "Обери карти: {n} з {need}",
+    "tarotPayWith": "Чим платиш:",
+    "tarotNeedGram": "Бракує GRAM: потрібно {n}",
+    "tarotReading": "Тлумачення розкладу",
     "errGeneric": "Помилка",
     "unlockNeedEggs": "Потрібно {need} 🥚 (є {have})",
     "fairClosed": "Ярмарка закрита",

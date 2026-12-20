@@ -1284,10 +1284,11 @@ export function joinRolls(gold, food, wood, ore, tons = 0) {
 }
 
 // Гадалка (Таро)
-export function drawTarot(spread) {
+export function drawTarot(spread, payWith, stageStub) {
+  // stageStub: на стейдже GRAM не списывается — CrownPay счёт не выставляет (сервер проверяет хост сам).
   return apiRequest(FAIR_BASE, '/tarot/draw', {
     method: 'POST',
-    body: JSON.stringify({ spread }),
+    body: JSON.stringify(payWith ? { spread, payWith, ...(stageStub ? { stageStub: true } : {}) } : { spread }),
   });
 }
 
@@ -1338,6 +1339,7 @@ export function ladderStart(currency, amount, difficulty) { return gamesPost('/l
 export function ladderPick(tile) { return gamesPost('/ladder/pick', { tile }); }
 export function ladderCashout() { return gamesPost('/ladder/cashout'); }
 export function plinkoDrop(currency, amount, risk) { return gamesPost('/plinko/drop', { currency, amount, risk }); }
+export function slotsSpin(currency, amount) { return gamesPost('/slots/spin', { currency, amount }); }
 
 // Витрина королевств (13.12.2026, сервер: server/kingdom.js)
 const kingdomRequest = (path, body) => apiRequest('/api/kingdom', path, body ? { method: 'POST', body: JSON.stringify(body) } : {});

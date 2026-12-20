@@ -8,6 +8,7 @@ import { Router } from 'express';
 import { listFor as taskListFor, markStarted as taskStarted, verifyTask, awardTask } from '../tapper-tasks.js'; // 12.12: задания за очки
 import db, { notifyPlayer } from '../tapper-db.js'; // 09.12: общий db игры или лёгкий слой отдельного процесса
 import { createBoosts, getConfig as boostCfg, payMult, botHoursFor, activeView as boostActive, isOn as boostOn, stockOf, stockTake, passDaily, ensureBoostTables } from '../tapper-boosts.js'; // 12.12: платные бусты (GRAM/CROWN), конфиг server/data/tapper-boosts.json
+import { notifySkinPurchase } from '../tapper-notify.js'; // 20.12: отбивка в чат «куплен скин»
 import { applyFollow, noMintSkins, followEnabled } from '../nft-skins-follow.js'; // 12.12: скин следует за NFT (флаг ROYALTAP_FOLLOW)
 
 const SEASON_END = process.env.TAPPER_SEASON_END || '2027-01-31T21:00:00Z';
@@ -469,6 +470,7 @@ router.post('/buy-skin', (req, res) => tx(req, res, async (p, client) => {
   await client.query('INSERT INTO tapper_skins (tid, skin, price) VALUES ($1,$2,$3) ON CONFLICT (tid, skin) DO NOTHING', [p.tid, id, price]);
   if (rebuy) await client.query('INSERT INTO tapper_skin_rebuy (tid, skin, price) VALUES ($1,$2,$3) ON CONFLICT (tid, skin) DO NOTHING', [p.tid, id, price]);
   console.log('[tapper] скин за очки', p.tid, id, price);
+  { const at = Date.now(); p._after.push(() => notifySkinPurchase({ key: `skinpts:${p.tid}:${id}:${at}`, skin: id, pay: 'taps', paid: price, at, tid: p.tid, name: p.name })); }
   return { boughtSkin: id, skins: await skinShop(client, p.tid), finale: await finaleView(client, p.tid, req) };
 }));
 
