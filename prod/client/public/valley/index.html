@@ -523,8 +523,10 @@ function hud(){
  const types=hs==='A'?TYPES:['infantry','archers','cavalry'],cw=(W-16-8*(types.length-1))/types.length;
  types.forEach((t,i)=>{const x=8+i*(cw+8),y=1112,n=S.cards[t],ok=n>0&&S.energy>=U[t].cost,sel=G.sel&&G.sel.k==='unit'&&G.sel.v===t;
   ctx.fillStyle=sel?'#e9c96a':ok?'#4a3a24':'#2a2218';rr(x,y,cw,78,10);ctx.fill();ctx.fillStyle=n>0?COL[hs]:'#444';rr(x+6,y+6,54,66,8);ctx.fill();icon(t,x+33,y+39,17);
-  ctx.fillStyle=sel?'#1b150e':n>0?'#fff':'#777';ctx.font='bold 17px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(nm(hs,t),x+66,y+22);
-  ctx.font='15px system-ui,sans-serif';ctx.fillText('×'+n+'   цена '+U[t].cost,x+66,y+52);ctx.textAlign='center';
+  ctx.fillStyle=sel?'#1b150e':n>0?'#fff':'#777';ctx.font='bold 16px system-ui,sans-serif';ctx.textAlign='left';ctx.fillText(nm(hs,t),x+66,y+19);
+  const have=Math.max(0,Math.floor(Number(ARMY[hs][t])||0));
+  ctx.fillStyle=sel?'#1b150e':'#ffd98a';ctx.font='13px system-ui,sans-serif';ctx.fillText(have>0?fmt(have)+' войск':'нет войск',x+66,y+40);
+  ctx.fillStyle=sel?'#1b150e':n>0?'#fff':'#777';ctx.font='13px system-ui,sans-serif';ctx.fillText('×'+n+' · цена '+U[t].cost,x+66,y+60);ctx.textAlign='center';
   G.btns.push({x,y,w:cw,h:78,k:'unit',v:t});});
  const ab=hs==='A'?[['volley',HURT.volley,3,1],['rush','Натиск',3,0]]:[['logs','Брёвна ×'+S.logsLeft,2,1],['tar','Смола',3,0],['sortie','Вылазка',2,1],['repair','Ремонт',4,0]];
  const aw=(W-16-8*(ab.length-1))/ab.length;

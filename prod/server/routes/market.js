@@ -484,7 +484,8 @@ router.post('/create-order', (req, res) => {
     return res.status(400).json({ error: 'Build a Market!' });
   }
 
-  const activeOrders = db.getPlayerOrders(telegram_id).filter(o => o.status === 'active');
+  // Лимит считаем только по лотам на продажу: заявки на покупку (bid) не ограничиваются.
+  const activeOrders = db.getPlayerOrders(telegram_id).filter(o => o.status === 'active' && o.side !== 'buy');
   // Билеты на рынок (Дрон 20.12): лимит лотов = победы ЗА СУТКИ / 30, потолок 10.
   const maxSellLots = getMaxSellLots(player);
   const winsForLot = getDailyWins(player);
@@ -496,8 +497,8 @@ router.post('/create-order', (req, res) => {
   }
   if (activeOrders.length >= maxSellLots) {
     return res.status(400).json({
-      error: `Лимит лотов на продажу — ${maxSellLots} (за ${winsForLot} побед за сутки). Побеждай в боях: 30 побед за сутки = 1 лот, до 10 лотов.`,
-      code: 'market_ticket', maxLots: maxSellLots, wins: winsForLot,
+      error: `У тебя уже ${activeOrders.length} активных лотов на продаже, а лимит сейчас — ${maxSellLots} (за ${winsForLot} побед за сутки). Сними старый лот во вкладке «Мои заявки» или набери больше побед: 30 побед за сутки = 1 лот, до 10 лотов.`,
+      code: 'market_ticket', maxLots: maxSellLots, wins: winsForLot, active: activeOrders.length,
     });
   }
 

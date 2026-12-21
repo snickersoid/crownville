@@ -2779,7 +2779,8 @@ export function isFairDisabled() { return FAIR_DISABLED; }
 export const FAIR_PAID_ONLY = false;
 // Продажа суточного пропуска за яйца выключена (вход только бесплатный, по
 // воскресеньям). Уже купленные пропуска доживают свои 24 часа.
-export const FAIR_PASS_SALE_ENABLED = false;
+// Олег 21.12.2026: «включи ярмарку за оплату 10000 зелёных яиц» — продажа пропуска включена.
+export const FAIR_PASS_SALE_ENABLED = true;
 
 // Еженедельное бесплатное окно: каждое воскресенье 00:00–24:00 МСК.
 const FAIR_DAY_MS = 24 * 60 * 60 * 1000;
@@ -2808,7 +2809,8 @@ export function isFairScheduledOpen() {
 // Платный вход на ярмарку в любой момент за яйца Василиска (Oleg 2026-08-12):
 // доступ на 24 часа за FAIR_PASS_EGG_COST яиц. Olegka 2026-09-21: «подними плату
 // за яйца Василиска в 2000 яиц за заход в ярмарку» — 1000 → 2000 🥚.
-export const FAIR_PASS_EGG_COST = 2000;
+// Олег 21.12.2026: 2000 → 10000 🥚 за вход на 24 ч.
+export const FAIR_PASS_EGG_COST = 10000;
 export const FAIR_PASS_DURATION_MS = 24 * 60 * 60 * 1000;
 
 export function hasFairPass(tidOrPlayer) {
