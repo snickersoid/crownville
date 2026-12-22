@@ -1141,13 +1141,22 @@ function chargeBasiliskEggs(player, fee) {
 // Оба ресурса сжигаются, золотые копятся в player.goldenEggs.
 const GOLDEN_EGG_COST_EGGS = 2000; // EGGPRICE-1212, Олег 13.12.2026 (было 1000)
 const GOLDEN_EGG_COST_GOLD = 2000; // EGGPRICE-1212, Олег 13.12.2026 (было 10000)
-const GOLDEN_EGG_PER_DAY = 0; // GOLDNOLIMIT-1612: 0 = без суточного лимита, крафт сколько хватает яиц и золота (Олег 16.12.2026; было 1 с EGGPRICE-1212)
+// LABGOLD-2212 (Олег 22.12.2026): суточный лимит крафта золотых яиц — по уровню лаборатории (сутки МСК).
+// Индекс = уровень: нет лаборатории — 0, ур.1 — 2, ур.2 — 3, ур.3 — 4, ур.4 — 7, ур.5 — 10.
+// Было без лимита (GOLDNOLIMIT-1612, Олег 16.12.2026).
+const GOLDEN_EGG_PER_DAY_BY_LAB = [0, 2, 3, 4, 7, 10];
 const goldenCraftDay = () => new Date(Date.now() + 3 * 3600000).toISOString().slice(0, 10);
-function goldenCraftLeft(player) {
-  if (!GOLDEN_EGG_PER_DAY) return Infinity; // GOLDNOLIMIT-1612 (в JSON уйдёт null — клиент читает как «без лимита»)
-  const d = player.goldenCraftDay;
-  return Math.max(0, GOLDEN_EGG_PER_DAY - (d && d.day === goldenCraftDay() ? Math.floor(d.n || 0) : 0));
+function goldenLabLevel(player) {
+  const list = db.getPlayerBuildings(String(player.id || player.telegramId)) || [];
+  const lvl = list.reduce((m, b) => (b.type === 'laboratory' ? Math.max(m, Math.floor(b.level || 0)) : m), 0);
+  return Math.min(GOLDEN_EGG_PER_DAY_BY_LAB.length - 1, Math.max(0, lvl));
 }
+const goldenPerDay = (player) => GOLDEN_EGG_PER_DAY_BY_LAB[goldenLabLevel(player)];
+function goldenCraftUsed(player) {
+  const d = player.goldenCraftDay;
+  return d && d.day === goldenCraftDay() ? Math.max(0, Math.floor(d.n || 0)) : 0;
+}
+const goldenCraftLeft = (player) => Math.max(0, goldenPerDay(player) - goldenCraftUsed(player));
 
 // Возврат за крафт золотых яиц (Олег 17.10.2026): цену снизили до 10 000 — разовый возврат разницы:
 // 10 000 за яйцо, сваренное по 20 000 (21:33–22:52 МСК), 90 000 за яйцо по 100 000 (до 21:33). Отметка — settings.goldenRefund20k.
@@ -1209,7 +1218,9 @@ function goldenEggState(player) {
     gold: Math.floor((player.resources && player.resources.gold) || 0),
     costEggs: GOLDEN_EGG_COST_EGGS,
     costGold: GOLDEN_EGG_COST_GOLD,
-    craftPerDay: GOLDEN_EGG_PER_DAY,
+    craftPerDay: goldenPerDay(player),
+    labLevel: goldenLabLevel(player),
+    craftByLab: GOLDEN_EGG_PER_DAY_BY_LAB,
     craftLeft: goldenCraftLeft(player),
     minerEnabled: !!MINER_KEY,
     bskEnabled: !!(BSK_URL && BSK_SECRET),
@@ -1352,7 +1363,9 @@ router.post('/golden-eggs/convert', (req, res) => {
   if (!(count >= 1 && count <= 10000)) return res.status(400).json({ error: 'Некорректное количество', code: 'BAD_COUNT' });
   const craftLeft = goldenCraftLeft(player);
   if (count > craftLeft) {
-    return res.status(400).json({ error: `Лимит: ${GOLDEN_EGG_PER_DAY} золотое яйцо в сутки (сегодня осталось ${craftLeft})`, code: 'GOLDEN_DAY_LIMIT', left: craftLeft });
+    const labLevel = goldenLabLevel(player);
+    if (!labLevel) return res.status(400).json({ error: 'Сначала построй лабораторию', code: 'LAB_REQUIRED', left: 0 });
+    return res.status(400).json({ error: `Лаборатория ур. ${labLevel}: до ${goldenPerDay(player)} золотых яиц в сутки (сегодня осталось ${craftLeft})`, code: 'GOLDEN_DAY_LIMIT', left: craftLeft });
   }
   const needEggs = count * GOLDEN_EGG_COST_EGGS;
   const needGold = count * GOLDEN_EGG_COST_GOLD;
@@ -1370,7 +1383,7 @@ router.post('/golden-eggs/convert', (req, res) => {
   player.basiliskEggs = eggs - needEggs;
   player.resources.gold = +((Number(player.resources.gold) || 0) - needGold).toFixed(1);
   player.goldenEggs = Math.floor(player.goldenEggs || 0) + count;
-  if (GOLDEN_EGG_PER_DAY) player.goldenCraftDay = { day: goldenCraftDay(), n: GOLDEN_EGG_PER_DAY - craftLeft + count };
+  player.goldenCraftDay = { day: goldenCraftDay(), n: goldenCraftUsed(player) + count };
   console.log(`[golden-eggs] ${tid} +${count} golden, -${needEggs} eggs, -${needGold} gold (golden=${player.goldenEggs})`);
   db._writePlayer(tid);
   res.json({ ok: true, converted: count, ...goldenEggState(player), resources: player.resources });

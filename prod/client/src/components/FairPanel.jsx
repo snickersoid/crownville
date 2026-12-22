@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import * as api from '../api';
 import { useT } from '../i18n/index.jsx';
@@ -304,7 +305,7 @@ function sectorLabel(s, t, rewardOverride) {
   if (rw.grandPrize || rw.giftPrize || s.grandPrize) {
     if (rw.name) return rw.name;
     if (rw.kind) return t(`artifactNames.${rw.kind}`, { defaultValue: s.label });
-    return t('fair.telegramGiftTitle', { defaultValue: 'Паладин' });
+    return trx("Паладин");
   }
   if (rw.type === 'resource') return `${rw.amount.toLocaleString()} ${t('res.' + rw.resource)}`;
   if (rw.type === 'tons') return `${rw.amount} GRAM`;
@@ -1932,7 +1933,7 @@ function AmbRollsRoom({ roomId, isAmbassador, telegramId, onBack, t }) {
                   {[0.1, 0.5, 1].map(v => (
                     <button key={v} className="amb-preset-btn" onClick={() => setBet(prev => ({...prev, tons: String(Math.min(v, tons || 0))}))}>{v} 💎</button>
                   ))}
-                  <button className="amb-preset-btn amb-preset-btn--max" onClick={() => setBet(prev => ({...prev, tons: String(+(tons || 0).toFixed(2))}))}>ALL</button>
+                  <button className="amb-preset-btn amb-preset-btn--max" onClick={() => setBet(prev => ({...prev, tons: String(+(tons || 0).toFixed(2))}))}>{trx('ALL')}</button>
                 </>
               ) : (
                 <>
@@ -1954,7 +1955,7 @@ function AmbRollsRoom({ roomId, isAmbassador, telegramId, onBack, t }) {
                 <input type="number" className="rolls-bet-input" min={0.1} step={0.1}
                   value={bet.tons || ''} placeholder="0.1"
                   onChange={e => setBet(prev => ({ ...prev, tons: e.target.value }))} />
-                <span style={{fontSize:11,color:'#888'}}>bal: {(tons || 0).toFixed(2)}</span>
+                <span style={{fontSize:11,color:'#888'}}>{trx('bal: {0}', [(tons || 0).toFixed(2)])}</span>
               </div>
             ) : (
               ['gold', 'food', 'wood', 'ore'].map(res => (
@@ -2296,8 +2297,8 @@ const TAROT_SPREAD_I18N = {
   big: ['fairx.tarotBig', 'fairx.tarotBigSub'],
 };
 const TAROT_SPREADS_FALLBACK = [
-  { id: 'small', title: 'Малый расклад', sub: 'на день', emoji: '🌙', cards: 3, gram: 0.1, gold: 0, freeToday: false },
-  { id: 'big', title: 'Большой расклад', sub: 'Кельтский крест', emoji: '🔮', cards: 10, gram: 10, gold: 0, freeToday: false },
+  { id: 'small', get title() { return trx("Малый расклад"); }, get sub() { return trx("на день"); }, emoji: '🌙', cards: 3, gram: 0.1, gold: 0, freeToday: false },
+  { id: 'big', get title() { return trx("Большой расклад"); }, get sub() { return trx("Кельтский крест"); }, emoji: '🔮', cards: 10, gram: 10, gold: 0, freeToday: false },
 ];
 
 function TarotTab({ gold, tons = 0, onResult, onRefresh, t, tarotState }) {
@@ -2422,7 +2423,7 @@ function TarotTab({ gold, tons = 0, onResult, onRefresh, t, tarotState }) {
           <span className="tarot__offer-name">{t('fairx.tarotPayWith')}</span>
           <span className="tarot__pay">
             <button className={`tarot__pay-btn ${payWith === 'gold' ? 'on' : ''}`} disabled={picked.length > 0} onClick={() => { playSound('tab'); setPayWith('gold'); setErr(''); }}><ResIcon res="gold" size={12} /> {(sp.gold || 0).toLocaleString()}</button>
-            <button className={`tarot__pay-btn ${payWith === 'ton' ? 'on' : ''}`} disabled={picked.length > 0} onClick={() => { playSound('tab'); setPayWith('ton'); setErr(''); }}>💎 {sp.gram} GRAM{gramStub && <span className="tarot__pay-stub">тест</span>}</button>
+            <button className={`tarot__pay-btn ${payWith === 'ton' ? 'on' : ''}`} disabled={picked.length > 0} onClick={() => { playSound('tab'); setPayWith('ton'); setErr(''); }}>💎 {sp.gram} GRAM{gramStub && <span className="tarot__pay-stub">{trx("тест")}</span>}</button>
           </span>
         </div>
       )}
@@ -2696,12 +2697,12 @@ export default function FairPanel({ onClose, onReload, embedded, initialRoomId, 
         const r = await api.buyFairPass();
         if (r?.error) {
           const em = r.error === 'not_enough_eggs'
-            ? (t('fair.passNoEggs') || `Нужно ${passEggCost} 🥚 (у вас ${r.have ?? eggBal})`)
+            ? (t('fair.passNoEggs') || trx("Нужно {0} 🥚 (у вас {1})", [passEggCost, r.have ?? eggBal]))
             : (r.message || r.error);
           setMsg({ type: 'lose', text: em });
           setTimeout(() => setMsg(null), 2800);
         } else {
-          setMsg({ type: 'win', text: `✅ ${t('fair.passBought') || 'Вход открыт на'} ${passHours}ч` });
+          setMsg({ type: 'win', text: trx("✅ {0} {1}ч", [t('fair.passBought') || trx("Вход открыт на"), passHours]) });
           onReload?.();
           await load();
           setTimeout(() => setMsg(null), 2500);
@@ -2732,20 +2733,20 @@ export default function FairPanel({ onClose, onReload, embedded, initialRoomId, 
             бесплатная, каждое воскресенье. */}
         {info?.config?.passSaleEnabled && <div style={{ background: 'rgba(106,170,64,0.12)', border: '1px solid rgba(106,170,64,0.4)', borderRadius: 14, padding: '16px 20px', marginBottom: 16, width: '100%', maxWidth: 340 }}>
           <div style={{ fontSize: 15, fontWeight: 700, color: '#cde9a6', marginBottom: 6 }}>
-            🥚 {t('fair.passTitle') || 'Открыть ярмарку сейчас'}
+            🥚 {t('fair.passTitle') || trx("Открыть ярмарку сейчас")}
           </div>
           <div style={{ fontSize: 13, color: '#aaa', marginBottom: 12, lineHeight: 1.4 }}>
-            {(t('fair.passDesc') || 'Вход на {h} ч за {n} яиц Василиска').replace('{h}', passHours).replace('{n}', passEggCost.toLocaleString())}
+            {(t('fair.passDesc') || trx("Вход на {h} ч за {n} яиц Василиска")).replace('{h}', passHours).replace('{n}', passEggCost.toLocaleString())}
           </div>
           <div style={{ fontSize: 12, color: canPay ? '#8fce55' : '#e08a8a', marginBottom: 12 }}>
-            {t('fair.passBalance') || 'У вас'}: {eggBal.toLocaleString()} 🥚
+            {t('fair.passBalance') || trx("У вас")}: {eggBal.toLocaleString()} 🥚
           </div>
           <button
             onClick={buyPass}
             disabled={buyingPass || !canPay}
             style={{ width: '100%', padding: '12px 20px', borderRadius: 12, border: 'none', background: canPay ? 'linear-gradient(135deg,#6aaa40,#8fce55)' : 'rgba(255,255,255,0.08)', color: canPay ? '#12240a' : '#888', fontSize: 15, fontWeight: 800, cursor: canPay && !buyingPass ? 'pointer' : 'not-allowed' }}
           >
-            {buyingPass ? '…' : `${t('fair.passBuy') || 'Войти'} · ${passEggCost.toLocaleString()} 🥚`}
+            {buyingPass ? '…' : `${t('fair.passBuy') || trx("Войти")} · ${passEggCost.toLocaleString()} 🥚`}
           </button>
         </div>}
         {reopenCountdown && (

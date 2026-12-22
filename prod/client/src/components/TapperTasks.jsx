@@ -218,7 +218,7 @@ export default function TapperTasks({ data, reload, lang, api, flush, applyServe
       if (j && j.ok) ticket = j.ticket;
     } catch { /* ниже сообщение */ }
     if (!ticket) { setNote({ id: 'nft', text: T.e.unavailable }); return; }
-    openUrl(`${window.location.origin}/nft-mint/?bind=1&from=tasks&lang=${lang === 'ru' || lang === 'uk' ? 'ru' : 'en'}&t=${encodeURIComponent(ticket)}`);
+    openUrl(`${window.location.origin}/nft-mint/?bind=1&from=tasks&lang=${lang}&t=${encodeURIComponent(ticket)}`);
   };
   const go = async (t) => {
     haptic('medium');

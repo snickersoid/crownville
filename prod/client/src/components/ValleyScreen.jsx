@@ -3,6 +3,7 @@
 // сторон с /api/td3. Тест стейджа: без потерь, добычи и рейтинга.
 // 15.12 вечер (Олег): открывается прямо с кнопок 🏹 (штурм) и 🏰 (оборона) на главном экране вместо старых
 // режимов Дрона; внутри боя можно переключиться «Штурм ↔ Оборона» и взять другого соперника.
+import { trx, trResponse } from '../i18n/tx.js';
 import { useEffect, useRef, useState } from 'react';
 
 function hdr() {
@@ -12,21 +13,21 @@ function hdr() {
 }
 async function api(path, body) {
   const r = await fetch('/api/td3' + path, { method: body ? 'POST' : 'GET', headers: hdr(), cache: 'no-store', body: body ? JSON.stringify(body) : undefined });
-  const j = await r.json().catch(() => null);
+  const j = await trResponse(await r.json().catch(() => null));
   if (!r.ok) throw new Error((j && (j.message || j.error)) || `HTTP ${r.status}`);
   return j;
 }
 // Живая оборона (17.12): вход в идущий бой как защитник.
 async function liveJoin(id) {
   const r = await fetch('/api/td3live/join', { method: 'POST', headers: hdr(), cache: 'no-store', body: JSON.stringify({ id }) });
-  const j = await r.json().catch(() => null);
+  const j = await trResponse(await r.json().catch(() => null));
   if (!r.ok) throw new Error((j && j.error) || `HTTP ${r.status}`);
   return j;
 }
 const ERR = {
-  live_gone: 'Бой уже закончился',
-  td_disabled: 'Битва за долину временно закрыта', td_not_allowed: 'Режим пока закрыт',
-  no_targets: 'Нет соперников для штурма', target_not_found: 'Соперник не найден',
+  get live_gone() { return trx("Бой уже закончился"); },
+  get td_disabled() { return trx("Битва за долину временно закрыта"); }, get td_not_allowed() { return trx("Режим пока закрыт"); },
+  get no_targets() { return trx("Нет соперников для штурма"); }, get target_not_found() { return trx("Соперник не найден"); },
 };
 
 export default function ValleyScreen({ target, mode: mode0 = 'attack', onClose, onAttack, liveId }) {
@@ -67,8 +68,8 @@ export default function ValleyScreen({ target, mode: mode0 = 'attack', onClose, 
       {ready
         ? <iframe key={mode + ':' + nonce} title="valley" src="/valley/index.html" style={{ border: 0, width: '100%', height: '100%' }} />
         : <div style={{ color: '#f3ead6', textAlign: 'center', padding: 24 }}>
-            <div style={{ fontSize: 18, marginBottom: 16 }}>{err ? `⚠ ${err}` : 'Загрузка…'}</div>
-            <button onClick={onClose} style={{ padding: '10px 28px', borderRadius: 12, border: '1px solid #c9a24a', background: '#2a2116', color: '#f3ead6', fontSize: 16 }}>{err ? 'OK' : 'Закрыть'}</button>
+            <div style={{ fontSize: 18, marginBottom: 16 }}>{err ? `⚠ ${err}` : trx("Загрузка…")}</div>
+            <button onClick={onClose} style={{ padding: '10px 28px', borderRadius: 12, border: '1px solid #c9a24a', background: '#2a2116', color: '#f3ead6', fontSize: 16 }}>{err ? 'OK' : trx("Закрыть")}</button>
           </div>}
     </div>
   );

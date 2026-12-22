@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useEffect } from 'react';
 
 // Полноэкранный просмотр картинки предмета / скина / NFT (Olegka 2026-08-30):
@@ -14,7 +15,7 @@ export default function ImageLightbox({ src, alt = '', caption = '', onClose }) 
   if (!src) return null;
   return (
     <div className="img-lightbox" onClick={onClose}>
-      <button className="img-lightbox__close" onClick={onClose} aria-label="close">✕</button>
+      <button className="img-lightbox__close" onClick={onClose} aria-label={trx("Закрыть")}>✕</button>
       <img
         className="img-lightbox__img"
         src={src}

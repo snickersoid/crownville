@@ -1,3 +1,4 @@
+import { trx, trResponse } from './i18n/tx.js';
 import { useState, useEffect, useRef, useCallback, cloneElement, lazy, Suspense, memo } from 'react';
 import { createPortal } from 'react-dom';
 import { useFloatDrag, resetFloatLayout, forgetFloatZ } from './hooks/useFloatDrag';
@@ -121,7 +122,7 @@ function PanelFallback() {
             background: 'linear-gradient(135deg, #d4a017, #b8860b)',
             color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer',
           }}
-        >🔄 Обновить</button>
+        >{trx("🔄 Обновить")}</button>
       )}
       <style>{'@keyframes cvSpin{to{transform:rotate(360deg)}}'}</style>
     </div>
@@ -591,7 +592,7 @@ function GardenFloatButton({ onOpenShop, onEnterGarden }) {
     <button
       ref={dragRef}
       className="garden-float-btn"
-      title="Садоводство (удержи — режим сада)"
+      title={trx("Садоводство (удержи — режим сада)")}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={clearTimer}
@@ -642,10 +643,10 @@ function LoadingBody({ children }) {
       <div className="loading-crown">👑</div>
       <h1 className="loading-title">Crownville</h1>
       <p className="error-text" style={{ marginBottom: 16, maxWidth: 320, textAlign: 'center', color: '#fff', fontSize: 17, fontWeight: 600, textShadow: '0 1px 8px rgba(0,0,0,.75)' }}>
-        {ru ? 'Игра открывается в Telegram' : 'The game runs inside Telegram'}
+        {trx("Игра открывается в Telegram")}
       </p>
       <a href={BOT_LINK} style={{ display: 'inline-block', marginTop: 8, padding: '12px 32px', borderRadius: 12, background: 'var(--gold, #d4a017)', color: '#111', fontWeight: 700, fontSize: 16, textDecoration: 'none' }}>
-        🏰 {ru ? 'Открыть' : 'Open'} {BOT_HANDLE}
+        🏰 {trx("Открыть")} {BOT_HANDLE}
       </a>
       <GameLinks variant="splash" />
     </>
@@ -822,16 +823,16 @@ function TreasuryBanner() {
   if (!b || !b.active) return null;
   const fmt = (n) => {
     const v = Math.floor(Number(n) || 0);
-    if (v >= 1e9) return (v / 1e9).toFixed(2).replace(/\.00$/, '') + ' млрд';
-    if (v >= 1e6) return (v / 1e6).toFixed(2).replace(/\.00$/, '') + ' млн';
-    if (v >= 1e3) return (v / 1e3).toFixed(1).replace(/\.0$/, '') + 'к';
+    if (v >= 1e9) return (v / 1e9).toFixed(2).replace(/\.00$/, '') + (" " + trx("млрд"));
+    if (v >= 1e6) return (v / 1e6).toFixed(2).replace(/\.00$/, '') + (" " + trx("млн"));
+    if (v >= 1e3) return (v / 1e3).toFixed(1).replace(/\.0$/, '') + trx("к");
     return String(v);
   };
   const acts = Array.isArray(b.actions) ? b.actions : [];
   const label = (a) => {
-    if (a.action === 'bank_deposit') return `внёс ${fmt(a.amount)} в банк`;
-    if (a.action === 'bank_withdraw') return `забрал ${fmt(a.amount)} из банка`;
-    if (a.action === 'loan') return `выдал кредит ${fmt(a.amount)}${a.targetName ? ' → ' + a.targetName : ''}`;
+    if (a.action === 'bank_deposit') return trx("внёс {0} в банк", [fmt(a.amount)]);
+    if (a.action === 'bank_withdraw') return trx("забрал {0} из банка", [fmt(a.amount)]);
+    if (a.action === 'loan') return trx("выдал кредит {0}{1}", [fmt(a.amount), a.targetName ? ' → ' + a.targetName : '']);
     return `${a.action} ${fmt(a.amount)}`;
   };
   // Показываем только ПОСЛЕДНИЕ действия держателя (лог приходит новыми вперёд),
@@ -840,7 +841,7 @@ function TreasuryBanner() {
   const recent = acts.slice(0, RECENT_ACTS);
   const todayText = recent.length
     ? recent.map(label).join('; ') + (acts.length > recent.length ? ' …' : '')
-    : `сегодня без движений · 🪙 ${fmt(b.balance)} · 🏦 ${fmt(b.bank)} · 💳 ${fmt(b.onLoan)}`;
+    : trx("сегодня без движений · 🪙 {0} · 🏦 {1} · 💳 {2}", [fmt(b.balance), fmt(b.bank), fmt(b.onLoan)]);
   const sig = `${b.holderName}|${todayText}`;
   if (dismissedSig === sig) return null;
 
@@ -864,7 +865,7 @@ function TreasuryBanner() {
   return (
     <div
       className="treasury-banner"
-      title="Нажми и удержи, чтобы убрать"
+      title={trx("Нажми и удержи, чтобы убрать")}
       onPointerDown={onDown}
       onPointerMove={onMove}
       onPointerUp={clearTimer}
@@ -873,7 +874,7 @@ function TreasuryBanner() {
     >
       <span className="treasury-banner__icon">🐉</span>
       <div className="treasury-banner__text">
-        <div className="treasury-banner__title">Казна Амулета · держатель {b.holderName}</div>
+        <div className="treasury-banner__title">{trx("Казна Амулета · держатель {0}", [b.holderName])}</div>
         <div className="treasury-banner__body">{todayText}</div>
       </div>
       <button className="treasury-banner__close" onClick={(e) => { e.stopPropagation(); dismiss(); }}>✕</button>
@@ -1052,10 +1053,10 @@ function FloatTimer({ targetAt, variant = 'ends', label, prefix, compact = false
       const h = Math.floor((diff % 86400000) / 3600000);
       const m = Math.floor((diff % 3600000) / 60000);
       const s = Math.floor((diff % 60000) / 1000);
-      if (d > 0) setText(`${d}д ${h}ч`);
-      else if (h > 0) setText(`${h}ч ${m}м`);
-      else if (m > 0) setText(compact ? `${m}м` : `${m}м ${String(s).padStart(2, '0')}с`);
-      else setText(`${s}с`);
+      if (d > 0) setText(trx("{0}д {1}ч", [d, h]));
+      else if (h > 0) setText(trx("{0}ч {1}м", [h, m]));
+      else if (m > 0) setText(compact ? trx("{0}м", [m]) : trx("{0}м {1}с", [m, String(s).padStart(2, '0')]));
+      else setText(trx("{0}с", [s]));
     };
     tick();
     const iv = setInterval(tick, 1000);
@@ -1074,15 +1075,15 @@ function FloatTimer({ targetAt, variant = 'ends', label, prefix, compact = false
 function TournamentFloatBtn({ active, endAt, startsAt, pendingCount, onClick }) {
   const dragRef = useFloatDrag('tournament');
   const cls = 'tournament-float-btn' + (active ? '' : ' tournament-float-btn--inactive');
-  const title = active ? 'PvP-турнир' : (startsAt ? 'Турнир скоро начнётся — открой и почитай' : 'PvP-турнир (скоро)');
+  const title = active ? trx("PvP-турнир") : (startsAt ? trx("Турнир скоро начнётся — открой и почитай") : trx("PvP-турнир (скоро)"));
   return (
     <button ref={dragRef} className={cls} onClick={onClick} title={title}>
       <span className="tournament-float-btn__icon">🏆</span>
       {active
-        ? <FloatTimer targetAt={endAt} variant="ends" prefix="до конца" compact />
+        ? <FloatTimer targetAt={endAt} variant="ends" prefix={trx("до конца")} compact />
         : (startsAt
-            ? <FloatTimer targetAt={startsAt} variant="starts" prefix="старт" compact />
-            : <FloatTimer label="Скоро" variant="starts" prefix="старт" />)}
+            ? <FloatTimer targetAt={startsAt} variant="starts" prefix={trx("старт")} compact />
+            : <FloatTimer label={trx("Скоро")} variant="starts" prefix={trx("старт")} />)}
       {active && pendingCount > 0 && (
         <span className="tournament-float-btn__badge">{pendingCount}</span>
       )}
@@ -1165,11 +1166,11 @@ function CSPortal() {
   };
   return (
     <button ref={dragRef} className="bas-portal cs-portal" onClick={open} type="button">
-      <span className="bas-portal__badge cs-portal__badge">● НОВИНКА</span>
+      <span className="bas-portal__badge cs-portal__badge">{trx("● НОВИНКА")}</span>
       <SkinImg className="bas-portal__emblem cs-portal__emblem" src="/cs-logo.png" alt="Crownville Survivors" />
       <span className="bas-portal__body">
         <span className="bas-portal__title">SURVIVORS</span>
-        <span className="bas-portal__cta cs-portal__cta">Играть →</span>
+        <span className="bas-portal__cta cs-portal__cta">{trx("Играть →")}</span>
       </span>
     </button>
   );
@@ -1180,8 +1181,8 @@ function CSPortal() {
 function BinarkaBanner({ onOpen }) {
   const dragRef = useFloatDrag('binarka-banner', 'translateX(-50%)');
   return (
-    <button ref={dragRef} className="binarka-banner" onClick={onOpen} type="button" title="Бинарка ОТС">
-      <SkinImg className="binarka-banner__img" src="/binarka-banner.png" alt="Дневной выигрыш в Бинарке повышен до 10 млн gold" />
+    <button ref={dragRef} className="binarka-banner" onClick={onOpen} type="button" title={trx("Бинарка ОТС")}>
+      <SkinImg className="binarka-banner__img" src="/binarka-banner.png" alt={trx("Дневной выигрыш в Бинарке повышен до 10 млн gold")} />
     </button>
   );
 }
@@ -1194,7 +1195,7 @@ function ResetLayoutBtn() {
       className="float-reset-btn"
       onClick={resetFloatLayout}
       type="button"
-      title="Вернуть кнопки, баннеры и декор"
+      title={trx("Вернуть кнопки, баннеры и декор")}
     >
       🔄
     </button>
@@ -1306,7 +1307,7 @@ export default function App() {
           headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': window.Telegram?.WebApp?.initData || '' },
           body: JSON.stringify({ token: sp }),
         });
-        const d = await res.json().catch(() => ({}));
+        const d = await trResponse(await res.json().catch(() => ({})));
         if (d.activated) {
           // Hard reload so demo mode fully clears (soft refetch can race the
           // initial state load and leave the "activate for 2 TON" banner up).
@@ -1336,7 +1337,7 @@ export default function App() {
           headers: { 'Content-Type': 'application/json', 'X-Telegram-Init-Data': window.Telegram?.WebApp?.initData || '' },
           body: '{}',
         });
-        const d = await res.json().catch(() => ({}));
+        const d = await trResponse(await res.json().catch(() => ({})));
         if (d.activated) {
           try { sessionStorage.setItem('crv_free_granted', '1'); } catch { /* ignore */ }
           window.location.reload();
@@ -1425,12 +1426,20 @@ export default function App() {
   // открывается ТОЛЬКО вручную из панели Стены — авто-показа нет (реальная осада
   // наступает зимой по календарю walkers.js, не на каждом входе).
   const [showWalkers, setShowWalkers] = useState(false);
+  // WALLREBUILD-2212: «!» на кнопке Ходоков, пока игрок ни разу не открыл окно обветшавшей Стены
+  const [wallSeen, setWallSeen] = useState(() => { try { return localStorage.getItem('cv.wall.seen2212') === '1'; } catch { return false; } });
   const [showWalkersSiege, setShowWalkersSiege] = useState(false);
   // Осада (Баталия года) — публичное состояние Ходоков для баннера/страницы Осады
   // (задача Olegka 2026-09-16). Лёгкий фоновый опрос /api/walkers/state, чтобы
   // обратный отсчёт и появление баннера совпадали с разделом «Ходоки».
   const [showSiege, setShowSiege] = useState(false);
   const [walkersPub, setWalkersPub] = useState(null);
+  const wallRebuild = !!walkersPub?.wall?.rebuild;
+  useEffect(() => {
+    if (!showWalkers || !wallRebuild || wallSeen) return;
+    setWallSeen(true);
+    try { localStorage.setItem('cv.wall.seen2212', '1'); } catch { /* приватный режим */ }
+  }, [showWalkers, wallRebuild, wallSeen]);
   useEffect(() => {
     let alive = true;
     const pull = async () => {
@@ -1920,10 +1929,10 @@ export default function App() {
           ) : (
             <>
               <p className="error-text" style={{ marginBottom: 16, maxWidth: 320, textAlign: 'center', color: '#fff', fontSize: 17, fontWeight: 600, textShadow: '0 1px 8px rgba(0,0,0,.75)' }}>
-                {/^(ru|uk|be|kk)/i.test(navigator.language || '') ? 'Игра открывается в Telegram' : 'The game runs inside Telegram'}
+                {trx("Игра открывается в Telegram")}
               </p>
               <a href={BOT_LINK} style={{ display:'inline-block', marginTop:8, padding:'12px 32px', borderRadius:12, background:'var(--gold, #d4a017)', color:'#111', fontWeight:700, fontSize:16, textDecoration:'none' }}>
-                🏰 {/^(ru|uk|be|kk)/i.test(navigator.language || '') ? 'Открыть' : 'Open'} {BOT_HANDLE}
+                🏰 {trx("Открыть")} {BOT_HANDLE}
               </a>
               <GameLinks variant="splash" />
             </>
@@ -2163,6 +2172,7 @@ export default function App() {
       {isMainView && (
         <Drag id="walkers-fab">
           <button className="walkers-fab" onClick={() => setShowWalkers(true)} type="button" title={fabT('walkers')}>
+            {walkersPub?.wall?.rebuild && !walkersPub.walkersPaused && !wallSeen && <b className="walkers-fab__alert" aria-hidden="true">!</b>}
             <SkinImg src="/assets/city-wall.png" alt={fabT('walkers')} />
             <span>{fabT('walkers')}</span>
           </button>
@@ -2420,7 +2430,7 @@ export default function App() {
                 onClick={() => setMilitarySubType('exchange')}
               >
                 <span style={{ fontSize: 18, lineHeight: '20px' }}>🔁</span>
-                <span>Обмен</span>
+                <span>{trx("Обмен")}</span>
               </button>
             </div>
 
@@ -2692,10 +2702,10 @@ export default function App() {
       {liveAlert && !showValley && createPortal(
         <div style={{ position: 'fixed', inset: 0, zIndex: 7000, background: 'rgba(0,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: 'linear-gradient(#2b2218,#1b150e)', border: '2px solid #b9924a', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', color: '#f3ead6' }}>
-            <div style={{ fontSize: 22, fontWeight: 800, color: '#ffd98a', marginBottom: 8 }}>⚔️ На твой замок напали!</div>
-            <div style={{ marginBottom: 16, lineHeight: 1.4 }}>Лорд <b>{liveAlert.attackerName}</b> штурмует твою крепость прямо сейчас. Встань на стены — брёвна, смола и гарнизон в твоих руках.</div>
-            <button onClick={() => { liveSkipRef.current.add(liveAlert.id); setShowValley({ live: liveAlert.id }); setLiveAlert(null); }} style={{ width: '100%', padding: '13px 10px', marginBottom: 8, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 18, color: '#fff', background: 'linear-gradient(#3f7fe9,#1d4aa5)' }}>🛡 Защищаться</button>
-            <button onClick={() => { liveSkipRef.current.add(liveAlert.id); setLiveAlert(null); }} style={{ width: '100%', padding: '11px 10px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 15, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>Пусть гарнизон бьётся сам</button>
+            <div style={{ fontSize: 22, fontWeight: 800, color: '#ffd98a', marginBottom: 8 }}>{trx("⚔️ На твой замок напали!")}</div>
+            <div style={{ marginBottom: 16, lineHeight: 1.4 }}>{trx("Лорд")}{' '}<b>{liveAlert.attackerName}</b>{' '}{trx("штурмует твою крепость прямо сейчас. Встань на стены — брёвна, смола и гарнизон в твоих руках.")}</div>
+            <button onClick={() => { liveSkipRef.current.add(liveAlert.id); setShowValley({ live: liveAlert.id }); setLiveAlert(null); }} style={{ width: '100%', padding: '13px 10px', marginBottom: 8, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 18, color: '#fff', background: 'linear-gradient(#3f7fe9,#1d4aa5)' }}>{trx("🛡 Защищаться")}</button>
+            <button onClick={() => { liveSkipRef.current.add(liveAlert.id); setLiveAlert(null); }} style={{ width: '100%', padding: '11px 10px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 15, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>{trx("Пусть гарнизон бьётся сам")}</button>
           </div>
         </div>, document.body)}
       {showBattle && (
@@ -2913,11 +2923,11 @@ export default function App() {
                 <button className="battle-float-btn" onClick={() => setShowBattle(true)} title={t('battle.title')}>
                   <SkinImg className="rail-ic" src="/ui-icons/ic-battle.png" alt="" />
                   {state.dome?.active && (
-                    <span className="battle-float-btn__dome" style={{ cursor: 'pointer' }} title="Снять купол" onClick={async (ev) => {
+                    <span className="battle-float-btn__dome" style={{ cursor: 'pointer' }} title={trx("Снять купол")} onClick={async (ev) => {
                       // dome-remove-1712 (Олег 17.12): купол снимается по желанию.
                       ev.stopPropagation(); ev.preventDefault();
                       const ask = (msg) => new Promise((ok) => { const W = window.Telegram?.WebApp; if (W?.showConfirm) { try { W.showConfirm(msg, (y) => ok(!!y)); return; } catch { /* */ } } ok(window.confirm(msg)); });
-                      if (!(await ask('🛡️ Снять купол? Тебя снова смогут атаковать.'))) return;
+                      if (!(await ask(trx("🛡️ Снять купол? Тебя снова смогут атаковать.")))) return;
                       try {
                         const h = { 'Content-Type': 'application/json' }; const d = window.Telegram?.WebApp?.initData; if (d) h['X-Telegram-Init-Data'] = d;
                         await fetch('/api/battle/dome/remove', { method: 'POST', headers: h, body: '{}' });
@@ -2935,7 +2945,7 @@ export default function App() {
               {!onboardStep && (
               <div className="float-rail__slot">
                 <Drag id="valley-defense">
-                <button className="battle-float-btn" onClick={() => setShowValley('defense')} title="Тренировка обороны">
+                <button className="battle-float-btn" onClick={() => setShowValley('defense')} title={trx("Тренировка обороны")}>
                   <span className="rail-ic" style={{ fontSize: 26, lineHeight: 1 }}>🏰</span>
                 </button>
                 </Drag>
@@ -3104,7 +3114,7 @@ export default function App() {
             alt=""
             style={{ maxWidth: '92%', maxHeight: '78%', borderRadius: 16, boxShadow: '0 12px 40px rgba(0,0,0,0.6)' }}
           />
-          <div style={{ marginTop: 16, color: '#fff', fontSize: 14, opacity: 0.8 }}>нажми, чтобы закрыть</div>
+          <div style={{ marginTop: 16, color: '#fff', fontSize: 14, opacity: 0.8 }}>{trx("нажми, чтобы закрыть")}</div>
         </div>
       )}
     </div>

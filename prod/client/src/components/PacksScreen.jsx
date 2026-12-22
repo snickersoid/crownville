@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback } from 'react';
 import { useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import { beginCell, Address } from '@ton/core';
@@ -535,12 +536,12 @@ export default function PacksScreen({ packs, tons, onReload, referralInfo, teleg
                   <div className="ps-amb-welcome__rewards">
                     <span className="ps-amb-welcome__tag">🦸 {t('ref.ambBonusHero') || 'Hero: Harvest Keeper'}</span>
                     <span className="ps-amb-welcome__tag">🏠 {t('ref.ambBonusHouse') || 'Hero House'}</span>
-                    <span className="ps-amb-welcome__tag">🪙 +200 Gold</span>
-                    <span className="ps-amb-welcome__tag">🍖 +500 Food</span>
-                    <span className="ps-amb-welcome__tag">🪵 +300 Wood</span>
-                    <span className="ps-amb-welcome__tag">⛏️ +200 Ore</span>
-                    <span className="ps-amb-welcome__tag">🛡️ ×2 Dome</span>
-                    <span className="ps-amb-welcome__tag">⚡ ×3 Boost</span>
+                    <span className="ps-amb-welcome__tag">{trx('🪙 +200 Gold')}</span>
+                    <span className="ps-amb-welcome__tag">{trx('🍖 +500 Food')}</span>
+                    <span className="ps-amb-welcome__tag">{trx('🪵 +300 Wood')}</span>
+                    <span className="ps-amb-welcome__tag">{trx('⛏️ +200 Ore')}</span>
+                    <span className="ps-amb-welcome__tag">{trx('🛡️ ×2 Dome')}</span>
+                    <span className="ps-amb-welcome__tag">{trx('⚡ ×3 Boost')}</span>
                   </div>
                   <div className="ps-amb-welcome__cta">👇 {t('ref.ambBuyCta', { price: ambPrice }) || `Connect wallet and buy the Starter Pack below for ${ambPrice} GRAM — all bonuses are granted right after purchase!`}</div>
                 </div>

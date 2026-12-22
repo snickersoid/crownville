@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ackBirthday } from '../api';
@@ -74,13 +75,13 @@ export default function BirthdayScreen({ birthday, telegramId }) {
       >
         <img
           src="/assets/birthday-banner.jpg"
-          alt="С Днём Рождения!"
+          alt={trx("С Днём Рождения!")}
           style={{ display: 'block', width: '100%', height: 'auto', maxHeight: '90vh', objectFit: 'contain' }}
         />
         <button
           type="button"
           onClick={close}
-          aria-label="Закрыть"
+          aria-label={trx("Закрыть")}
           style={{
             position: 'absolute', top: 10, right: 10,
             width: 42, height: 42, borderRadius: '50%',

@@ -1,4 +1,5 @@
 // LAMPFUND-1912: подраздел «Лампа джина» в разделе «Король» (Олег 19.12.2026). Данные: GET /api/lamp-fund/state (server/routes/lamp-fund.js).
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useT } from '../i18n';
 
@@ -227,7 +228,7 @@ export default function LampFund() {
 
       {open && d && (
         <div style={{ marginTop: 10 }}>
-          {d.demo && <div style={{ marginBottom: 6, fontSize: 10, color: '#ffab91', textAlign: 'center' }}>STAGE · заглушка</div>}
+          {d.demo && <div style={{ marginBottom: 6, fontSize: 10, color: '#ffab91', textAlign: 'center' }}>{trx("STAGE · заглушка")}</div>}
           <div style={{ display: 'flex', gap: 6, marginBottom: 4 }}>
             <div style={stat}><div style={{ fontSize: 10, color: '#e8d3a8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{L.total}</div><div style={{ color: '#fff', fontWeight: 800, fontSize: 16, textShadow: ts }}>{fmt(d.total)}</div></div>
             <div style={stat}><div style={{ fontSize: 10, color: '#e8d3a8', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>{L.pool}</div>

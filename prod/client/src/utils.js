@@ -1,3 +1,4 @@
+import { trx } from './i18n/tx.js';
 export function formatNumber(n) {
   const abs = Math.abs(n);
   if (abs >= 1_000_000) {
@@ -16,10 +17,10 @@ export function formatNumber(n) {
 
 export function timeAgo(ts) {
   const diff = Math.floor(Date.now() / 1000) - ts;
-  if (diff < 60) return 'just now';
-  if (diff < 3600) return `${Math.floor(diff / 60)} min ago`;
-  if (diff < 86400) return `${Math.floor(diff / 3600)} hr ago`;
-  return `${Math.floor(diff / 86400)} d ago`;
+  if (diff < 60) return trx("только что");
+  if (diff < 3600) return trx("{0} мин назад", [Math.floor(diff / 60)]);
+  if (diff < 86400) return trx("{0} ч назад", [Math.floor(diff / 3600)]);
+  return trx("{0} д назад", [Math.floor(diff / 86400)]);
 }
 
 export function formatTime(seconds, t) {

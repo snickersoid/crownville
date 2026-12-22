@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useRef, memo, useSyncExternalStore } from 'react';
 import { formatNumber } from '../utils';
 import { useT } from '../i18n/index.jsx';
@@ -251,9 +252,9 @@ function ResourcePopup({ resKey, breakdown, productionPerMinute, boosts, rebalan
               {season && typeof season.prodPct === 'number' && season.prodPct < 100 && (
                 <BoostBadge
                   icon="🌦️"
-                  label={t('boost.season') || 'Сезон'}
+                  label={t('boost.season') || trx("Сезон")}
                   value={`×${(season.prodPct / 100).toFixed(2)}`}
-                  sub={t('boost.seasonDesc') || 'Сезонный штраф к добыче (уже в цифрах)'}
+                  sub={t('boost.seasonDesc') || trx("Сезонный штраф к добыче (уже в цифрах)")}
                   color="#cc8844"
                 />
               )}

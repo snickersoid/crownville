@@ -1,3 +1,4 @@
+import { trx, dloc } from '../i18n/tx.js';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 
@@ -80,7 +81,7 @@ export default function WinterHearth({ winter, eggs = 0, onEat, onEatUnemployed,
   };
 
   const endStr = (() => {
-    try { return new Date(winter.endsAt).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); }
+    try { return new Date(winter.endsAt).toLocaleString(dloc(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }); }
     catch { return ''; }
   })();
 

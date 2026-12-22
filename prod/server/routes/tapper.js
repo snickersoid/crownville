@@ -4,6 +4,7 @@
 // решение Олега: «очки + обмен потом», курс объявляется отдельно до конца сезона.
 // Всё считает сервер: клиент только присылает число тапов, сервер режет его по
 // энергии и по скорости (MAX_TPS), криты и золото решает сервер.
+import { trMsg } from '../tr-msg.js';
 import { Router } from 'express';
 import { listFor as taskListFor, markStarted as taskStarted, verifyTask, awardTask } from '../tapper-tasks.js'; // 12.12: задания за очки
 import db, { notifyPlayer } from '../tapper-db.js'; // 09.12: общий db игры или лёгкий слой отдельного процесса
@@ -781,26 +782,24 @@ router.post('/invite-msg', async (req, res) => {
   if (!tid) return res.status(401).json({ ok: false, error: 'no_auth' });
   const kind = req.body && req.body.kind === 'squad' ? 'squad' : 'friend';
   const lang = req.body && req.body.lang === 'ru' ? 'ru' : 'en';
+  const wantLang = String((req.body && req.body.lang) || 'en').slice(0, 2);
+  const byLang = (ruText, enText) => { const r = lang === 'ru' ? ruText : trMsg(ruText, wantLang); return r === ruText && lang !== 'ru' ? enText : r; }; // приглашение на языке игрока
   const token = (req.isStageBot ? process.env.BOT_TOKEN : (process.env.PUBLIC_BOT_TOKEN || process.env.BOT_TOKEN)) || '';
   if (!token) return res.json({ ok: false, error: 'no_bot' });
   let url, caption, btn;
   if (kind === 'friend') {
     url = await tapLink(tid);
     const b = REF_BONUS_FRIEND.toLocaleString(lang === 'ru' ? 'ru-RU' : 'en-US');
-    caption = lang === 'ru'
-      ? `👑 Royal Tap в Кроунвиле — тапай со мной!\nБонус +${b} очков на старте. Только не разбей шар 😉`
-      : `👑 Royal Tap in Crownville — tap with me!\n+${b} points bonus to start. Just don’t shatter the ornament 😉`;
-    btn = lang === 'ru' ? '👑 Играть' : '👑 Play';
+    caption = byLang(`👑 Royal Tap в Кроунвиле — тапай со мной!\nБонус +${b} очков на старте. Только не разбей шар 😉`, `👑 Royal Tap in Crownville — tap with me!\n+${b} points bonus to start. Just don’t shatter the ornament 😉`);
+    btn = byLang('👑 Играть', '👑 Play');
   } else {
     const meta = playerMeta(tid, req.telegramUser);
     let c = null; try { c = meta.clanId && db.getClan ? db.getClan(meta.clanId) : null; } catch { /* */ }
     if (!c || !c.inviteCode) return res.json({ ok: false, error: 'no_clan' });
     url = `https://t.me/${BOT_NAME()}?startapp=clan_${c.inviteCode}`;
     const name = String(meta.clanName || c.name || '').slice(0, 40);
-    caption = lang === 'ru'
-      ? `🏰 Вступай в наш клан «${name}» в Кроунвиле!\nВместе берём приз недели в Royal Tap — до 1 000 000 очков каждому, кто тапает.`
-      : `🏰 Join our clan “${name}” in Crownville!\nLet’s win the weekly Royal Tap prize together — up to 1,000,000 points each.`;
-    btn = lang === 'ru' ? '🏰 Вступить' : '🏰 Join';
+    caption = byLang(`🏰 Вступай в наш клан «${name}» в Кроунвиле!\nВместе берём приз недели в Royal Tap — до 1 000 000 очков каждому, кто тапает.`, `🏰 Join our clan “${name}” in Crownville!\nLet’s win the weekly Royal Tap prize together — up to 1,000,000 points each.`);
+    btn = byLang('🏰 Вступить', '🏰 Join');
   }
   // публичный адрес картинки: домен, с которого открыта игра (Origin), только наш *.crownville.online;
   // иначе TAPPER_PUBLIC_URL / Host (nginx передаёт настоящий домен). localhost Telegram не скачает.

@@ -1,3 +1,4 @@
+import { trx, trResponse } from './i18n/tx.js';
 import { withResultHaptic } from './utils/haptic';
 const API_BASE = '/api/game';
 
@@ -36,19 +37,22 @@ async function _singleAttempt(base, path, options, timeoutMs) {
     });
     const contentType = res.headers.get('content-type') || '';
     if (!contentType.includes('application/json')) {
-      const err = new Error(res.status >= 500 ? 'Server temporarily unavailable. Try again.' : `Unexpected response (${res.status})`);
+      const err = new Error(res.status >= 500 ? trx('Server temporarily unavailable. Try again.') : trx("Неожиданный ответ ({0})", [res.status]));
       err.status = res.status;
       err.retryable = res.status >= 500 || res.status === 0;
       throw err;
     }
     const data = await res.json();
+    const rawError = data && data.error;
+    await trResponse(data); // готовые тексты сервера → язык игрока
     if (!res.ok) {
+      if (data && typeof data === 'object') data.rawError = rawError;
       if (res.status === 403 && data && data.error === 'demo_locked') {
         try {
           window.dispatchEvent(new CustomEvent('crownville:demo-locked', { detail: { path } }));
         } catch { /* ignore */ }
       }
-      const err = new Error(data.error || 'Server error');
+      const err = new Error(data.error || trx('Server error'));
       err.status = res.status;
       err.data = data;
       err.retryable = res.status >= 500;
@@ -86,11 +90,11 @@ async function crownPayFlow(base, path, options) {
   // CROWN — с кошелька). Если задан — окно «GRAM / CROWN» пропускаем.
   const payOnly = (options.__cpPay === 'crown' || options.__cpPay === 'gram') ? options.__cpPay : null;
   const choice = payOnly || await host.prompt({ title: price.title, gram: price.gram, crown: price.crown, rate: price.rate });
-  if (!choice) { const e = new Error('Покупка отменена'); e.cancelled = true; throw e; }
+  if (!choice) { const e = new Error(trx("Покупка отменена")); e.cancelled = true; throw e; }
   const wallet = host.wallet();
-  if (!wallet) { host.needWallet(); const e = new Error('Подключите кошелёк для оплаты'); e.cancelled = true; throw e; }
+  if (!wallet) { host.needWallet(); const e = new Error(trx("Подключите кошелёк для оплаты")); e.cancelled = true; throw e; }
   const q = await _singleAttempt('/api/crownpay', '/quote', { method: 'POST', body: JSON.stringify({ path: fullPath, body, pay: choice, wallet }), __cp: true }, 20000);
-  try { await host.send(q); } catch (e) { host.done(false, 'Оплата отменена в кошельке'); const err = new Error('Оплата отменена'); err.cancelled = true; throw err; }
+  try { await host.send(q); } catch (e) { host.done(false, trx("Оплата отменена в кошельке")); const err = new Error(trx("Оплата отменена")); err.cancelled = true; throw err; }
   host.waiting(q);
   const t0 = Date.now();
   while (Date.now() - t0 < 6 * 60000) {
@@ -99,13 +103,13 @@ async function crownPayFlow(base, path, options) {
     try { st = await _singleAttempt('/api/crownpay', `/status/${q.qid}`, { method: 'GET', __cp: true }, 10000); } catch { st = null; }
     if (st && st.paid && st.replayed && st.result) {
       const ok = st.result.status >= 200 && st.result.status < 300;
-      host.done(ok, ok ? 'Оплата подтверждена, покупка выдана' : ('Оплата прошла, но покупка не выполнена: ' + ((st.result.body && st.result.body.error) || st.result.status)));
-      if (!ok) { const err = new Error((st.result.body && st.result.body.error) || 'Server error'); err.status = st.result.status; err.data = st.result.body; throw err; }
+      host.done(ok, ok ? trx("Оплата подтверждена, покупка выдана") : ((trx("Оплата прошла, но покупка не выполнена:") + " ") + ((st.result.body && st.result.body.error) || st.result.status)));
+      if (!ok) { const err = new Error((st.result.body && st.result.body.error) || trx('Server error')); err.status = st.result.status; err.data = st.result.body; throw err; }
       return st.result.body;
     }
   }
-  host.done(false, 'Сеть ещё не подтвердила оплату. Покупка выдастся автоматически после подтверждения.');
-  const e = new Error('Ожидание подтверждения истекло'); e.cancelled = true; throw e;
+  host.done(false, trx("Сеть ещё не подтвердила оплату. Покупка выдастся автоматически после подтверждения."));
+  const e = new Error(trx("Ожидание подтверждения истекло")); e.cancelled = true; throw e;
 }
 if (typeof window !== 'undefined' && window.Telegram && window.Telegram.WebApp && window.Telegram.WebApp.initData) setTimeout(crownPayPreload, 1500);
 
@@ -149,11 +153,11 @@ async function apiRequest(base, path, options = {}) {
       try {
         return await _singleAttempt(base, path, options, timeoutMs);
       } catch (e2) {
-        if (e2.name === 'AbortError') throw new Error('Server not responding. Check your connection.');
+        if (e2.name === 'AbortError') throw new Error(trx('Server not responding. Check your connection.'));
         throw e2;
       }
     }
-    if (isAbort) throw new Error('Server not responding. Check your connection.');
+    if (isAbort) throw new Error(trx('Server not responding. Check your connection.'));
     throw e;
   }
 }
@@ -335,10 +339,10 @@ export async function changeAvatar(telegramId, file) {
       signal: controller.signal,
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Server error');
+    if (!res.ok) throw new Error(data.error || trx('Server error'));
     return data;
   } catch (e) {
-    if (e.name === 'AbortError') throw new Error('Server not responding.');
+    if (e.name === 'AbortError') throw new Error(trx('Server not responding.'));
     throw e;
   } finally {
     clearTimeout(timeout);
@@ -713,7 +717,7 @@ export function saveWalletAddress(address) {
       const tg = window.Telegram?.WebApp;
       const ru = /^(ru|uk|be|kk)/.test(tg?.initDataUnsafe?.user?.language_code || 'ru');
       const parts = String(e.data.message || '').split(' / ');
-      const text = (ru ? parts[0] : parts[1]) || e.message;
+      const text = (parts.length < 2 || ru ? parts[0] : parts[1]) || e.message; // parts.length < 2 — уже переведено
       try { if (tg?.showAlert) tg.showAlert(text); else window.alert(text); } catch (_) { /* окно уже открыто */ }
     }
     throw e;
@@ -963,10 +967,10 @@ export async function changeClanAvatar(clanId, file) {
       signal: controller.signal,
     });
     const data = await res.json();
-    if (!res.ok) throw new Error(data.error || 'Server error');
+    if (!res.ok) throw new Error(data.error || trx('Server error'));
     return data;
   } catch (e) {
-    if (e.name === 'AbortError') throw new Error('Server not responding.');
+    if (e.name === 'AbortError') throw new Error(trx('Server not responding.'));
     throw e;
   } finally {
     clearTimeout(timeout);

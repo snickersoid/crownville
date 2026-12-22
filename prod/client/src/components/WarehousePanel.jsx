@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useRef } from 'react';
 import { formatNumber } from '../utils';
 import { useT } from '../i18n/index.jsx';
@@ -659,7 +660,7 @@ export default function WarehousePanel({
                 {gemItem.key === 'staff'
                   ? <Froststaff3D />
                   : <img className="wh-amulet__img" src={gemItem.img} alt={gemItem.title} draggable="false" />}
-                {gemItem.key === 'staff' && <div className="wh-turn3d-hint">👆 3D · крути пальцем</div>}
+                {gemItem.key === 'staff' && <div className="wh-turn3d-hint">{trx("👆 3D · крути пальцем")}</div>}
                 <div className="wh-amulet__name">{gemItem.title}</div>
                 <div className="wh-amulet__desc">{gemItem.desc}</div>
               </div>
@@ -830,8 +831,8 @@ export default function WarehousePanel({
                     <img src={hydraDetail.gradation ? `/assets/hydra/${hydraDetail.gradation}.png` : '/assets/hydranft.jpg'} onError={(e) => { e.currentTarget.src = '/assets/hydranft.jpg'; }} alt="" draggable="false" onClick={() => setZoomImg({ src: hydraDetail.gradation ? `/assets/hydra/${hydraDetail.gradation}.png` : '/assets/hydranft.jpg', alt: 'HydraNFT', caption: (() => { const k = `artifactNames.${hydraDetail.gradation}`; const tr = t(k); return tr && tr !== k ? tr : (hydraDetail.gradation || 'HydraNFT'); })() })} style={{ width: 120, height: 120, objectFit: 'contain', borderRadius: 10, cursor: 'zoom-in' }} />
                     <div style={{ fontWeight: 800, fontSize: 17, marginTop: 10 }}>{(() => { const k = `artifactNames.${hydraDetail.gradation}`; const tr = t(k); return tr && tr !== k ? tr : (hydraDetail.gradation || 'HydraNFT'); })()}</div>
                     {hydraDetail.index != null && <div style={{ opacity: 0.7, fontSize: 13, marginTop: 3 }}>HydraNFT #{hydraDetail.index}</div>}
-                    <div style={{ marginTop: 10, fontSize: 14, color: '#5ad663' }}>🐉 Легендарка этого типа работает на 100%</div>
-                    <button onClick={() => setHydraDetail(null)} style={{ marginTop: 14, padding: '9px 26px', borderRadius: 999, border: 'none', background: 'linear-gradient(90deg,#34e2ff,#7ad9ff)', color: '#05070f', fontWeight: 800, cursor: 'pointer' }}>Закрыть</button>
+                    <div style={{ marginTop: 10, fontSize: 14, color: '#5ad663' }}>{trx("🐉 Легендарка этого типа работает на 100%")}</div>
+                    <button onClick={() => setHydraDetail(null)} style={{ marginTop: 14, padding: '9px 26px', borderRadius: 999, border: 'none', background: 'linear-gradient(90deg,#34e2ff,#7ad9ff)', color: '#05070f', fontWeight: 800, cursor: 'pointer' }}>{trx("Закрыть")}</button>
                   </div>
                 </div>
               )}

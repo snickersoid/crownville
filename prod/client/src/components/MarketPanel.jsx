@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { formatNumber, timeAgo } from '../utils';
 import { getMarketOrders, createMarketOrder, buyMarketOrder, cancelMarketOrder, getMarketHistory, getMarketStats, createBuyMarketOrder, fillBuyMarketOrder } from '../api';
@@ -64,8 +65,7 @@ function fmtFull(n, maxFrac = 0) {
 function fmtBig(n) {
   const v = Math.floor(Number(n) || 0);
   const a = Math.abs(v);
-  const ru = /^(ru|uk|be|kk)/.test(_mpLang());
-  const units = ru ? { b: ' млрд', m: ' млн', k: ' тыс' } : { b: 'B', m: 'M', k: 'k' };
+  const units = { b: ' ' + trx('млрд'), m: ' ' + trx('млн'), k: ' ' + trx('тыс') };
   const full = fmtFull(v);
   if (a >= 1e9) return { short: fmtFull(v / 1e9, 2) + units.b, full, abbr: true };
   if (a >= 1e6) return { short: fmtFull(v / 1e6, 2) + units.m, full, abbr: true };
@@ -88,14 +88,10 @@ function cleanDec(v, prev) {
 }
 function cleanInt(v) { return String(v).replace(/\D/g, ''); }
 function lotCheckText({ bid, amt, total, ppu, res, quote }) {
-  const ru = /^(ru|uk|be|kk)/.test(_mpLang());
   const a = fmtFull(amt); const tt = fmtFull(total, total < 100 ? 7 : 2); const p = fmtPpuView(ppu);
-  if (ru) return bid
-    ? `Проверь: покупаешь ${a} ${res}, платишь за всё ${tt} ${quote} (за 1 — ${p} ${quote}). Нажми кнопку ещё раз.`
-    : `Проверь: продаёшь ${a} ${res}, цена за всё ${tt} ${quote} (за 1 — ${p} ${quote}). Нажми кнопку ещё раз.`;
   return bid
-    ? `Check: you buy ${a} ${res} and pay ${tt} ${quote} in total (${p} ${quote} each). Press the button again.`
-    : `Check: you sell ${a} ${res} for ${tt} ${quote} in total (${p} ${quote} each). Press the button again.`;
+    ? trx("Проверь: покупаешь {0} {1}, платишь за всё {2} {3} (за 1 — {4} {5}). Нажми кнопку ещё раз.", [a, res, tt, quote, p, quote])
+    : trx("Проверь: продаёшь {0} {1}, цена за всё {2} {3} (за 1 — {4} {5}). Нажми кнопку ещё раз.", [a, res, tt, quote, p, quote]);
 }
 
 // Итого из цены за 1 ед. (M I через Olegka 2026-10-26: вводить цену/шт, сумму считать от объёма).
@@ -390,7 +386,7 @@ function getSortLabel(sortBy, pairInfo, t) {
   switch (sortBy) {
     case 'amount': return resName;
     case 'value': return t('market.price');
-    case 'date': return t('market.byDate') || 'По дате';
+    case 'date': return t('market.byDate') || trx("По дате");
     case 'ppu': return `${t('market.price')}/${resName}`;
     default: return `${t('market.price')}/${resName}`;
   }
@@ -887,7 +883,7 @@ export default function MarketPanel({
     { id: 'amount', label: pairInfo?.sellName || t('market.qty') },
     { id: 'value', label: t('market.price') },
     { id: 'ppu', label: `${t('market.price')}/${pairInfo?.sellName || t('market.qty')}` },
-    { id: 'date', label: t('market.byDate') || 'По дате' },
+    { id: 'date', label: t('market.byDate') || trx("По дате") },
   ];
 
   return (
@@ -901,7 +897,7 @@ export default function MarketPanel({
       )}
 
       <div className="mp-main-tabs">
-        <button className={`mp-main-tab ${mainTab === 'trade' ? 'mp-main-tab--active' : ''}`} onClick={() => { setMainTab('trade'); setError(null); setBuySuccess(null); }}>{t('market.exchangeTab') || 'Биржа'}</button>
+        <button className={`mp-main-tab ${mainTab === 'trade' ? 'mp-main-tab--active' : ''}`} onClick={() => { setMainTab('trade'); setError(null); setBuySuccess(null); }}>{t('market.exchangeTab') || trx("Биржа")}</button>
         {itemMarketEnabled && <button className={`mp-main-tab ${mainTab === 'items' ? 'mp-main-tab--active' : ''}`} onClick={() => { setMainTab('items'); setError(null); setBuySuccess(null); }}>{t('market.itemsTab')}</button>}
         <button className={`mp-main-tab ${mainTab === 'stats' ? 'mp-main-tab--active' : ''}`} onClick={() => { setMainTab('stats'); setError(null); setBuySuccess(null); }}>{t('market.statsTab')}</button>
         <button className={`mp-main-tab ${mainTab === 'history' ? 'mp-main-tab--active' : ''}`} onClick={() => { setMainTab('history'); setError(null); setBuySuccess(null); }}>{t('market.history')}</button>
@@ -937,7 +933,7 @@ export default function MarketPanel({
           <div className="mp-stats">
             {pairStats.mmPrice > 0 && (
               <div className="mp-stat" title={pairStats.mmBandMin > 0 ? `${fmtPpuView(pairStats.mmBandMin)} – ${fmtPpuView(pairStats.mmBandMax)}` : undefined}>
-                <span className="mp-stat__label">{t('market.mmRate') || 'Курс ММ'}</span>
+                <span className="mp-stat__label">{t('market.mmRate') || trx("Курс ММ")}</span>
                 <span className="mp-stat__value">{fmtPpuView(pairStats.mmPrice)}</span>
               </div>
             )}
@@ -978,7 +974,7 @@ export default function MarketPanel({
           <div className="mp-filter-bar">
             <div className="mp-view-tabs">
               <button className={`mp-view-tab ${viewTab === 'all' ? 'mp-view-tab--active' : ''}`} onClick={() => setViewTab('all')}>{t('market.all')}</button>
-              <button className={`mp-view-tab ${viewTab === 'bids' ? 'mp-view-tab--active' : ''}`} onClick={() => setViewTab('bids')}>{t('market.bidsTab') || 'Ордеры'}{buyOrders.length > 0 && ` (${buyOrders.length})`}</button>
+              <button className={`mp-view-tab ${viewTab === 'bids' ? 'mp-view-tab--active' : ''}`} onClick={() => setViewTab('bids')}>{t('market.bidsTab') || trx("Ордеры")}{buyOrders.length > 0 && ` (${buyOrders.length})`}</button>
               <button className={`mp-view-tab ${viewTab === 'yours' ? 'mp-view-tab--active' : ''}`} onClick={() => setViewTab('yours')}>{t('market.myOrders')}{myOrdersTotal > 0 && ` (${myOrdersTotal})`}</button>
             </div>
 
@@ -1006,7 +1002,7 @@ export default function MarketPanel({
 
           <div className="mp-action-row">
             <button className="mp-bid-btn" onClick={() => { setError(null); setBidAmount(''); setBidTotal(''); resetPpuInputs(); setShowBidModal(true); }}>
-              {t('market.createBid') || 'Ордер'}
+              {t('market.createBid') || trx("Ордер")}
             </button>
             <button className="mp-create-btn" onClick={() => { setError(null); setAmount(''); setTotalPrice(''); resetPpuInputs(); setUnderpricedConfirmed(false); setShowCreateModal(true); }}>
               {t('market.createOrder')}
@@ -1056,7 +1052,7 @@ export default function MarketPanel({
                       <input type="checkbox" checked={isChecked} onChange={() => toggleSelectBuy(o.id)} />
                     </label>
                   )}
-                  {isBid && <div className="mp-card__bid-badge">{t('market.bidBadge') || '📥 ЗАЯВКА'}</div>}
+                  {isBid && <div className="mp-card__bid-badge">{t('market.bidBadge') || trx("📥 ЗАЯВКА")}</div>}
                   <div className="mp-card__res-row">
                     <span className="mp-card__res-label">{orderPairInfo?.sellName?.toUpperCase()}</span>
                   </div>
@@ -1073,7 +1069,7 @@ export default function MarketPanel({
                           {amtP.abbr && <div className="mp-card__full">{amtP.full}</div>}
                         </div>
                         <div className="mp-card__price-row">
-                          <span className="mp-card__price-label">{(isBid ? (t('market.bidPays') || 'ПЛАТИТ') : t('market.price')).toUpperCase()}</span>
+                          <span className="mp-card__price-label">{(isBid ? (t('market.bidPays') || trx("ПЛАТИТ")) : t('market.price')).toUpperCase()}</span>
                         </div>
                         <div className="mp-card__price">
                           <div className="mp-card__price-main">
@@ -1085,7 +1081,7 @@ export default function MarketPanel({
                         <div className="mp-card__ppu" title={`${fmtPpuView(o.pricePerUnit)} ${orderPairInfo?.quoteName}/${orderPairInfo?.sellName}`}>
                           <span className="mp-card__ppu-val">{fmtPpuView(o.pricePerUnit)}</span>
                           <GameIcon icon={orderPairInfo?.quoteIcon} size={18} />
-                          <span className="mp-card__ppu-per">{_mpLang().startsWith('ru') || _mpLang() === 'uk' ? 'за 1' : 'per 1'}</span>
+                          <span className="mp-card__ppu-per">{trx("за 1")}</span>
                           <GameIcon icon={orderPairInfo?.sellIcon} size={18} />
                         </div>
                       </>
@@ -1114,7 +1110,7 @@ export default function MarketPanel({
                       disabled={!canFill || fillingIds.has(o.id)}
                       title={canFill ? '' : (t('market.bidNoResource') || 'Not enough resource to sell')}
                     >
-                      {fillingIds.has(o.id) ? '⏳' : `${t('market.sellToBid') || 'Продать'}${canFill && sendable < o.amount ? ` ${fmtBig(sendable).short}` : ''}`}
+                      {fillingIds.has(o.id) ? '⏳' : `${t('market.sellToBid') || trx("Продать")}${canFill && sendable < o.amount ? ` ${fmtBig(sendable).short}` : ''}`}
                     </button>
                   ) : (
                     <button
@@ -1313,7 +1309,7 @@ export default function MarketPanel({
         <div className="mp-modal-overlay" onClick={() => setShowBidModal(false)}>
           <div className="mp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="mp-modal__header">
-              <h4 className="mp-modal__title">{t('market.bidTitle') || 'Ордер на покупку'}</h4>
+              <h4 className="mp-modal__title">{t('market.bidTitle') || trx("Ордер на покупку")}</h4>
               <button className="mp-modal__close" onClick={() => setShowBidModal(false)}>✕</button>
             </div>
 
@@ -1327,7 +1323,7 @@ export default function MarketPanel({
 
             <div className="mp-modal__field">
               <div className="mp-modal__field-header">
-                <span className="mp-modal__field-label">{t('market.bidWantQty') || 'Хочу купить'} {pairInfo?.sellName}</span>
+                <span className="mp-modal__field-label">{t('market.bidWantQty') || trx("Хочу купить")} {pairInfo?.sellName}</span>
                 <span className="mp-modal__field-hint">{t('market.min100')}</span>
               </div>
               <input
@@ -1361,7 +1357,7 @@ export default function MarketPanel({
 
             <div className="mp-modal__field">
               <div className="mp-modal__field-header">
-                <span className="mp-modal__field-label">{t('market.bidPayTotal') || 'Готов заплатить'} ({quoteLabel})</span>
+                <span className="mp-modal__field-label">{t('market.bidPayTotal') || trx("Готов заплатить")} ({quoteLabel})</span>
               </div>
               <input
                 type="text"
@@ -1381,20 +1377,20 @@ export default function MarketPanel({
 
             <div className="mp-modal__summary">
               <div className="mp-modal__summary-row mp-modal__summary-row--highlight">
-                <span>{t('market.bidEscrowLabel') || 'Заморозим'}</span>
+                <span>{t('market.bidEscrowLabel') || trx("Заморозим")}</span>
                 <span>{bidEscrow > 0 ? (bidQuoteIsTon ? bidEscrow.toFixed(4) : formatNumber(Math.floor(bidEscrow))) : '—'} {quoteLabel}</span>
               </div>
             </div>
 
             <div className="mp-modal__hint-note">
-              {t('market.bidHint') || 'Оплата замораживается. Когда продавцы выполнят ордер — вы получите ресурс. Ордер можно отменить в любой момент (возврат остатка).'}
+              {t('market.bidHint') || trx("Оплата замораживается. Когда продавцы выполнят ордер — вы получите ресурс. Ордер можно отменить в любой момент (возврат остатка).")}
             </div>
 
             {error && <div className="mp-error">{error}</div>}
 
             {lotCheck.key.startsWith('bid|') && <div className="mp-error">⚠️ {lotCheck.text}</div>}
             <button className="mp-modal__submit" onClick={handleCreateBid} disabled={loading}>
-              {t('market.bidTitle') || 'Создать ордер'}
+              {t('market.bidTitle') || trx("Создать ордер")}
             </button>
           </div>
         </div>

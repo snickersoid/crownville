@@ -78,7 +78,8 @@ export default {
       cannot_buy_own: "Kendi listelemenizi satın alamazsınız.",
       order_unavailable: "Listeleme kullanılamıyor.",
       busy: "Lütfen bekleyin…",
-      order_busy: "Listeleme işleniyor."
+      order_busy: "Listeleme işleniyor.",
+    "insufficient_tons_comp": "Yeterli GRAM yok: {need} gerekli, mevcut: {have}. Telafi GRAM'ı pazarda harcanamaz (yalnızca kahraman geliştirme ve hızlandırmalarda)."
     }
   },
   info: {
@@ -87,71 +88,88 @@ export default {
     empty: "Açıklama yakında.",
     fair: {
       title: "Panayır",
-      body: ["Çarkı çevir: ücretsiz çevirmeler her gün yenilenir, ücretli çevirmeler kaynağa mal olur.","Ödüller: altın, kaynaklar, ekstra çevirmeler, artefaktlar ve Basilisk yumurtaları.","Yumurtalar Depoda birikir (Mücevherler sekmesi) — Basilisk'e oradan gönder.","Tüm mevcut çevirmeleri tek seferde çevirmek için MAKS kullan."]
+      body: ["Çarkı çevir: ücretsiz çevirmeler her gün yenilenir, ücretli çevirmeler kaynağa mal olur.","Ödüller: altın, kaynaklar, ekstra çevirmeler, artefaktlar ve Basilisk yumurtaları.","Yumurtalar Depoda birikir (Mücevherler sekmesi) — Basilisk'e oradan gönder.","Tüm mevcut çevirmeleri tek seferde çevirmek için MAKS kullan."],
+    "body": { "4": "Çıkan eşyalar Kahramanın envanterine düşer; onları takabilir, Demircide geliştirebilir veya Eşya Pazarında satabilirsin." }
     },
     market: {
       title: "Kaynak pazarı",
-      body: ["Kaynakları (yiyecek, odun, cevher, altın) ve altını GRAM karşılığında takas et.","Bir satış veya alış emri oluştur ve birim fiyatını belirle.","Satın alma en uygun eşleşen emirleri doldurur. Pazar komisyonu %10'dur.","«Eşyalar» sekmesi artışları, kalkanları ve artefaktları takas eder."]
+      body: ["Kaynakları (yiyecek, odun, cevher, altın) ve altını GRAM karşılığında takas et.","Bir satış veya alış emri oluştur ve birim fiyatını belirle.","Satın alma en uygun eşleşen emirleri doldurur. Pazar komisyonu %10'dur.","«Eşyalar» sekmesi artışları, kalkanları ve artefaktları takas eder."],
+    "body": { "4": "«Eşyalar» sekmesi hızlandırma, kubbe ve eşyalar için ayrı bir pazardır." }
     },
     itemMarket: {
       title: "Eşya pazarı",
-      body: ["Epik ALTI artefaktlar altınla; epik ve üstü GRAM ile satılır.","Herhangi bir artefaktı listelemek 1000 altın ücrete mal olur.","Pazar satış komisyonu %10'dur.","Listelemelerinizi «Benim» sekmesinde iptal edin — eşya envantere geri döner."]
+      body: ["Epik ALTI artefaktlar altınla; epik ve üstü GRAM ile satılır.","Herhangi bir artefaktı listelemek 1000 altın ücrete mal olur.","Pazar satış komisyonu %10'dur.","Listelemelerinizi «Benim» sekmesinde iptal edin — eşya envantere geri döner."],
+    "body": { "4": "İlanlarını «Benim» sekmesinden kaldırabilirsin: eşya envanterine döner (ilan komisyonu iade edilmez)." }
     },
     shop: {
       title: "Dükkân",
-      body: ["Kalkan (koruma) ve hızlandırma satın al — altınla, saat başına ödenir.","Özel bir saat sayısı girebilirsin. Her eşyanın haftalık bir limiti var.","Satın alınan kalkanlar ve hızlandırmalar ortak havuzlara gider (Depoya bak)."]
+      body: ["Kalkan (koruma) ve hızlandırma satın al — altınla, saat başına ödenir.","Özel bir saat sayısı girebilirsin. Her eşyanın haftalık bir limiti var.","Satın alınan kalkanlar ve hızlandırmalar ortak havuzlara gider (Depoya bak)."],
+    "body": { "3": "Alınan kubbe ve hızlandırmalar ortak havuzlarda birikir ve süre olarak otomatik harcanır (bkz. Depo → «Hızlandırmalar» sekmesi)." }
     },
     bank: {
       title: "Banka",
-      body: ["Kaynak/GRAM yatır ve zamanla getiri kazan.","Onaylamadan önce yatırım koşullarını kontrol et."]
+      body: ["Kaynak/GRAM yatır ve zamanla getiri kazan.","Onaylamadan önce yatırım koşullarını kontrol et."],
+    "body": { "2": "Onaylamadan önce mevduatın koşullarına ve faiz oranına dikkatle bak." }
     },
     clan: {
       title: "Klan",
-      body: ["Bir klana katıl veya klan kur ve ortak hazineye katkıda bulun.","Klan araştırması her üyeyi güçlendirir.","Ödüller için klan savaşlarına katıl."]
+      body: ["Bir klana katıl veya klan kur ve ortak hazineye katkıda bulun.","Klan araştırması her üyeyi güçlendirir.","Ödüller için klan savaşlarına katıl."],
+    "body": { "3": "Klan savaşlarına katıl: zaferler ödül ve klan sıralamasında yer kazandırır." }
     },
     hero: {
       title: "Kahramanlar",
-      body: ["Kahramanlara yuvaya göre artefakt tak — üretimi ve savaşı güçlendirirler.","Savaş ve kaynak kahramanları farklı artefakt türleri kullanır.","Artefaktları Demirci'de (döv) yükselt ve pazarda sat."]
+      body: ["Kahramanlara yuvaya göre artefakt tak — üretimi ve savaşı güçlendirirler.","Savaş ve kaynak kahramanları farklı artefakt türleri kullanır.","Artefaktları Demirci'de (döv) yükselt ve pazarda sat."],
+    "body": { "3": "Eşyalar Demircide geliştirilebilir (birleştirilip daha nadir yapılabilir) ve Eşya Pazarında satılabilir." }
     },
     tournament: {
       title: "Turnuva",
-      body: ["Liderlik tablosu sıraları için diğer oyuncularla yarış.","Ödüller her sezon nihai sıralamana bağlıdır."]
+      body: ["Liderlik tablosu sıraları için diğer oyuncularla yarış.","Ödüller her sezon nihai sıralamana bağlıdır."],
+    "body": { "2": "Ödüller sezon sonunda verilir ve aldığın sıraya bağlıdır: ne kadar yukarıdaysan ödül o kadar değerli." }
     },
     quests: {
       title: "Görevler",
-      body: ["Görevleri tamamla ve «Al» butonuyla ödülleri topla.","Görevler yenilenir — düzenli olarak kontrol et."]
+      body: ["Görevleri tamamla ve «Al» butonuyla ödülleri topla.","Görevler yenilenir — düzenli olarak kontrol et."],
+    "body": { "2": "Görevler düzenli olarak yenilenir: ödülleri kaçırmamak için sık sık uğra." }
     },
     tasks: {
       title: "İşler",
-      body: ["Günlük ve tek seferlik işler kaynak, altın ve başka ödüller verir.","Koşul yerine getirilince ödül açılır."]
+      body: ["Günlük ve tek seferlik işler kaynak, altın ve başka ödüller verir.","Koşul yerine getirilince ödül açılır."],
+    "body": { "2": "Günlük görevler her gün sıfırlanır, yeni ödüller için geri gel." }
     },
     packs: {
       title: "Paketler",
-      body: ["Paketler kaynak, kalkan, hızlandırma ve başka bonuslar verir.","Paketlerdeki kalkanlar ve hızlandırmalar ortak havuzlara gider (Depoya bak)."]
+      body: ["Paketler kaynak, kalkan, hızlandırma ve başka bonuslar verir.","Paketlerdeki kalkanlar ve hızlandırmalar ortak havuzlara gider (Depoya bak)."],
+    "body": { "2": "Paketlerdeki kubbe ve hızlandırmalar ortak havuzlara gider ve süre olarak harcanır (bkz. Depo)." }
     },
     games: {
       title: "Mini oyunlar",
-      body: ["Bahis koy ve oyna. Ödeme ve risk oyuna bağlıdır.","Sorumlu oyna — kasa her zaman matematiksel bir avantaja sahiptir."]
+      body: ["Bahis koy ve oyna. Ödeme ve risk oyuna bağlıdır.","Sorumlu oyna — kasa her zaman matematiksel bir avantaja sahiptir."],
+    "body": { "2": "Sorumlu oyna: kasanın her zaman küçük bir matematiksel üstünlüğü vardır." }
     },
     rankings: {
       title: "Sıralama",
-      body: ["Çeşitli ölçütlere göre en iyi oyuncuların liderlik tabloları.","Şehrini, ordunu ve üretimini büyüterek daha yükseğe tırman."]
+      body: ["Çeşitli ölçütlere göre en iyi oyuncuların liderlik tabloları.","Şehrini, ordunu ve üretimini büyüterek daha yükseğe tırman."],
+    "body": { "2": "Şehrini, ordunu ve kaynak üretimini geliştirerek yukarı tırman." }
     },
     king: {
       title: "Kral",
-      body: ["Yeterli birlik toplayarak kralı tahttan indir ve tahtı ele geçir.","Kral komisyon kazanır ama saldırıya uğrayabilir.","Ortak saldırı havuzuna takviye gönderebilirsin."]
+      body: ["Yeterli birlik toplayarak kralı tahttan indir ve tahtı ele geçir.","Kral komisyon kazanır ama saldırıya uğrayabilir.","Ortak saldırı havuzuna takviye gönderebilirsin."],
+    "body": { "3": "Tahtı elde tutmak kolay değil: karşılık olarak seni hızla devirmeye çalışacaklarına hazır ol." }
     },
     research: {
       title: "Araştırma",
-      body: ["Kalıcı bonuslar için kaynakları araştırmaya yatır.","Aynı anda tek bir araştırma çalışır; zamanlayıcıyı izle."]
+      body: ["Kalıcı bonuslar için kaynakları araştırmaya yatır.","Aynı anda tek bir araştırma çalışır; zamanlayıcıyı izle."],
+    "body": { "2": "Araştırma seviyesi yükseldikçe sonraki daha pahalı ve uzun olur, ama etkisi de daha güçlüdür." }
     },
     crafting: {
       title: "Demirci",
-      body: ["Daha nadir bir artefakt dövmek için birkaç artefaktı birleştir.","Girdi sayısı nadirliğe bağlıdır."]
+      body: ["Daha nadir bir artefakt dövmek için birkaç artefaktı birleştir.","Girdi sayısı nadirliğe bağlıdır."],
+    "body": { "2": "İhtiyacın olmayan düşük nadirlikteki eşyaları satmak yerine üretimde kullanmak pratiktir." }
     },
     warehouse: {
       title: "Depo",
-      body: ["Eşyaları, artefaktları, kalkan/hızlandırma havuzlarını ve mücevherleri saklar.","«Mücevherler» sekmesi Basilisk yumurtalarını ve NFT'leri tutar.","Kalkan ve hızlandırma havuzları zamanla otomatik olarak harcanır."]
+      body: ["Eşyaları, artefaktları, kalkan/hızlandırma havuzlarını ve mücevherleri saklar.","«Mücevherler» sekmesi Basilisk yumurtalarını ve NFT'leri tutar.","Kalkan ve hızlandırma havuzları zamanla otomatik olarak harcanır."],
+    "body": { "3": "Depodaki eşyalar Kahramana takılabilir, Demircide geliştirilebilir veya pazara konulabilir." }
     },
     battle: {
       title: "Savaş",
@@ -159,7 +177,8 @@ export default {
     },
     build: {
       title: "İnşaat",
-      body: ["Binaları inşa et ve yükselt — üretimi ve limitleri artırırlar.","Yükseltmeler zaman alır ve hızlandırılabilir."]
+      body: ["Binaları inşa et ve yükselt — üretimi ve limitleri artırırlar.","Yükseltmeler zaman alır ve hızlandırılabilir."],
+    "body": { "2": "Sıranı planla: güçlü binalar daha çok kaynak ve süre ister, ama getirisi de daha yüksektir." }
     }
   },
   demo: {
@@ -186,9 +205,9 @@ export default {
   },
   goldRise: {
     title: "İlkbaharda altın pahalanıyor",
-    today: "Bugün mevcut fiyattaki son gün. Yarından itibaren yükseltmelerin altın fiyatı her gün +{perDay} gold artıyor. Ucuzken şimdi al!",
-    rising: "Yükseltmelerin altın fiyatı artıyor: her gün +{perDay} gold. Ne kadar geç, o kadar pahalı.",
-    now: "Şu an 1 💎GRAM = {rate} gold",
+    today: "Bugün mevcut fiyattaki son gün. Yarından itibaren yükseltmelerin altın fiyatı her gün +{perDay} altın artıyor. Ucuzken şimdi al!",
+    rising: "Yükseltmelerin altın fiyatı artıyor: her gün +{perDay} altın. Ne kadar geç, o kadar pahalı.",
+    now: "Şu an 1 💎GRAM = {rate} altın",
     until: "zam gelene kadar {hh}s {mm}dk",
   },
   titleBld: {
@@ -233,7 +252,8 @@ export default {
     no: "Hayır",
     noData: "Veri yok",
     collect: "Topla",
-    accruing: "Kaynaklar birikiyor..."
+    accruing: "Kaynaklar birikiyor...",
+    "refresh": "Yenile", "hourShort": "sa", "minuteShort": "dk"
   },
   res: {
     tons: "GRAM",
@@ -302,7 +322,8 @@ export default {
     totalPerHour: "Saat başı toplam",
     baseUpkeep: "Temel bakım",
     graceReduction: "Geçiş dönemi",
-    garrisonLow: "üretim azaldı"
+    garrisonLow: "üretim azaldı",
+    "leftToFull": "Dolmasına kalan"
   },
   bld: {
     starter_income: 'Başlangıç geliri',
@@ -376,7 +397,8 @@ export default {
     soon: "yakında",
     collapse: "Daralt",
     expand: "Genişlet",
-    contributeLocked: "9 Mayıs'ta ordu sınırı etkinleştirildiğinden beri havuzlara birlik göndermek (kral / klan kuşatması) kilitli — bu, eserlerin yayılması ve PvP yeniden dengelemesinin bir parçasıdır. Havuzdaki birlikler «Geri Al» düğmesiyle çekilebilir."
+    contributeLocked: "9 Mayıs'ta ordu sınırı etkinleştirildiğinden beri havuzlara birlik göndermek (kral / klan kuşatması) kilitli — bu, eserlerin yayılması ve PvP yeniden dengelemesinin bir parçasıdır. Havuzdaki birlikler «Geri Al» düğmesiyle çekilebilir.",
+    "openExchange": "Orduyu eşyayla takas et", "notEnoughForItem": "Bir eşya için puan yetmiyor", "exchangeOk": "{units} {unit} yakıldı → {items} {item}", "panelTitle": "Ordu takası", "pickUnit": "Birlik türü", "pickItem": "Eşya", "unitsToBurn": "Yakılacak asker sayısı", "owned": "mevcut", "needMore": "En az 1 eşya için daha fazla asker seç", "confirm": "Yak ve al"
   },
   crafting: {
     title: "⚒ Üretim",
@@ -567,7 +589,8 @@ export default {
     volume: "Ses seviyesi",
     exit: "🚪 Çıkış",
     language: "Dil",
-    connectHint: "Yatırma ve çekme için GRAM cüzdanı bağlayın"
+    connectHint: "Yatırma ve çekme için GRAM cüzdanı bağlayın",
+    "armyShort": "ordu", "armyPowerTip": "Ordu gücü = temel birlikler + araştırma + kahramanlar + klan. Sıralamalar ve liglerdeki sayı da budur. Savaşta buna kale de eklenir.", "history": "Geçmiş", "walletLoading": "Cüzdan yükleniyor…"
   },
   city: {
     stats: "Şehir İstatistikleri",
@@ -809,7 +832,8 @@ export default {
     targetPairCooldown: "⏳ Bu oyuncuya zaten saldırdın. {hours}s {mins}dk sonra tekrar dene.",
     statAtk: "SLD",
     statHp: "CAN",
-    statDef: "SVN"
+    statDef: "SVN",
+    "forecast": "Savaş formülü", "forecastWin": "zafer", "forecastLose": "yenilgi", "forecastGrey": "gri bölge, sonucu simülasyon belirler", "continuePvp": "PvP'ye devam et"
   },
   rankings: {
     tab_season: "Sezon 1",
@@ -830,7 +854,8 @@ export default {
     tab_battles: "Savaşlar",
     tab_economy: "Ekonomi",
     tab_referrals: "Referanslar",
-    tab_clans: "Klanlar"
+    tab_clans: "Klanlar",
+    "brBase": "temel", "brResearch": "araştırma", "brHeroes": "kahramanlar", "brClan": "klan"
   },
   battleStats: {
     title: "📊 Savaş İstatistikleri",
@@ -970,7 +995,8 @@ export default {
     medianPrice: "Medyan",
     priceChart: "Fiyat Grafiği",
     noChartData: "Grafik verisi yok",
-    recentTrades: "Son İşlemler"
+    recentTrades: "Son İşlemler",
+    "byDate": "Tarihe göre"
   },
   research: {
     title: "Araştırma",
@@ -1200,7 +1226,8 @@ export default {
       priceTon: "GRAM",
       confirmBuy: "{{name}} için {{price}} ödenecek, onaylıyor musun?",
       notEnoughResources: "Kaynak yetmiyor",
-      notEnoughTon: "GRAM yetmiyor"
+      notEnoughTon: "GRAM yetmiyor",
+    "forgeUnknown": "Dövme başarısız, tekrar dene", "chooseFor": "Yuva için eşya seç", "nothingCompatible": "Envanterde uygun eşya yok."
     }
   },
   artifactSets: {
@@ -1356,7 +1383,8 @@ export default {
     buToBasilisk: "↩️ Basilisk'e geri gönder",
     buSending: "Gönderiliyor…",
     buError: "Başarısız. Sonra tekrar dene.",
-    eggsSending: "Gönderiliyor…"
+    eggsSending: "Gönderiliyor…",
+    "feedTitle": "🐍 Basilisk Yemi", "feedHint": "Yiyecek, odun ve cevheri Basilisk hesabına aktar: orada yem stoğun olurlar. Kaynaklar Crownville'den kalıcı olarak düşülür.", "feedOpen": "Yemi Basilisk'e aktar", "feedModalTitle": "Basilisk'e yem aktarımı", "feedSendBtn": "Basilisk'e gönder", "feedSending": "Gönderiliyor…", "feedDone": "Yem Basilisk'e ulaştı ✅", "feedPending": "Aktarım yolda, biraz sonra ulaşacak", "feedHave": "{n} mevcut"
   },
   inventory: {
     tabDomes: "🛡️ Kubbeler",
@@ -1661,7 +1689,8 @@ export default {
     noPacks: "Paket yok",
     overlapAll: "Bu paketteki tüm binalara zaten sahipsiniz. Yalnızca kaynaklar ve eşyalar verilecektir. İade yapılmaz.",
     overlapPartial: "{total} binadan {owned} tanesine zaten sahipsiniz. Tekrarlar eklenmez. İade yapılmaz.",
-    starterNotice: "Başlangıç paketleri yeni oyuncular içindir. Zaten binalarınız varsa yalnızca kaynak ve eşya alırsınız. İade yapılmaz."
+    starterNotice: "Başlangıç paketleri yeni oyuncular içindir. Zaten binalarınız varsa yalnızca kaynak ve eşya alırsınız. İade yapılmaz.",
+    "buyWallet": "Cüzdandan öde", "confirmBalance": "{price} GRAM onaylansın mı?", "buyBalance": "Bakiyeden al"
   },
   countdown: {
     days: "gün",
@@ -1928,7 +1957,8 @@ export default {
       minBet: "Minimum bahis: {n}",
       maxBet: "Maksimum bahis: {n}",
       dailyCap: "Günlük GRAM bahis limiti: {n}",
-      generic: "Hata"
+      generic: "Hata",
+    "tooFast": "Çok hızlı. GRAM bahisleri arasında en az yarım saniye geçmeli.", "groupInRound": "Bu turda bağlantılı bir hesabın bahsi zaten var. Tur ortak olduğu için grup başına tek bahis kabul edilir.", "groupCap": "Bağlantılı hesapların ortak günlük limiti: {n} GRAM. Birden fazla hesap birden fazla limit vermez."
     },
     hints: {
       crash: {
@@ -1992,7 +2022,8 @@ export default {
       wrongDoor: "Yanlış kapı! Bahis yandı",
       summit: "Zirve! {amount} kazandın",
       cashoutBtn: "Çek ×{m} = {amount}"
-    }
+    },
+    "abuseNote": "Limitleri aşmak için birden fazla hesap kullanmak yasaktır. Bağlantılı hesapların bahisleri birlikte sayılır ve çekimleri elle kontrol edilir."
   },
   lite: {
     buildCity: "Şehrini Kur"
@@ -2251,7 +2282,8 @@ export default {
     rallyShieldActive: "Kralın aktif kalkanı var. Beklerken asker gönderin!",
     rallyGlobalCooldown: "Son kuşatmadan sonra bekleme",
     rallyPrevKingClan: "Önceki kral klanı yeni Krala saldıramaz",
-    rallySiegeQueue: "Kuşatma sırası (klan gücüne göre)"
+    rallySiegeQueue: "Kuşatma sırası (klan gücüne göre)",
+    "noHistory": "Geçmiş henüz boş", "logJoined": "katıldı", "logLeft": "ayrıldı", "logKicked": "çıkarıldı", "logNewLeader": "lider oldu"
   },
   bank: {
     landTitle: 'Arazi kumbarası — Crownville 2.0',
@@ -2436,7 +2468,8 @@ export default {
     sendReinforce: "Takviye gönder",
     reinforceHint: "Birlikler Kralı saldırılardan korur. Hüküm sona erdiğinde geri döner. Kayıplar orantılı dağıtılır.",
     globalCooldown: "Son kuşatmadan sonra bekleme",
-    prevKingClan: "Önceki kral klanı yeni Krala saldıramaz"
+    prevKingClan: "Önceki kral klanı yeni Krala saldıramaz",
+    "aboutKing": "Kral, Crownville'in en güçlü hükümdarıdır. Tüm oyuncuların etkinliğinden pay alır ve hazinesinde büyük bir ikramiye birikir.", "soonJackpot": "Kral henüz oyunda değil, şimdilik ona saldırılamıyor. Yakında klan ordu toplayıp Krala saldırabilecek ve hazinedeki ikramiyeyi alabilecek."
   },
   tonConfirm: {
     balance: "Bakiyeniz",
@@ -2575,7 +2608,8 @@ export default {
     dropArtifact: "{rarity} artefakt"
   },
   clanWar: {
-    openBtn: "Klan Savaşı"
+    openBtn: "Klan Savaşı",
+    "endingNow": "Bitiyor…", "title": "Klan Savaşı", "disabled": "Klan Savaşı yakında beta sürümünde başlıyor. Haberleri takip et.", "season": "Sezon", "endsIn": "Bitişe", "pool": "Ödül havuzu", "yourClan": "Bu sezon klanın", "points": "puan", "joinAClan": "Klan Savaşı'na katılmak için bir klana gir", "leaderboard": "Liderlik tablosu", "noScores": "Henüz puan yok: tabloya girmek için Krala karşı bir savaş kazan.", "lastWinners": "Geçen sezonun kazananları"
   },
   autoTrain: {
     title: "Otomatik eğitim",
@@ -2603,7 +2637,8 @@ export default {
     perTypeNeedSub: "yukarıdaki abonelik gerekir",
     plateTitle: "Ordu otomatik eğitimi",
     plateTitleShort: "Otomatik eğitim",
-    plateActive: "Otomatik eğitim aktif"
+    plateActive: "Otomatik eğitim aktif",
+    "armyFull": "Ordun zaten dolu, otomatik eğitilecek bir şey yok. Satın almaya gerek yok, ücret alınmadı."
   },
   captcha: {
     title: "Bot olmadığını doğrula",
@@ -3209,6 +3244,7 @@ export default {
     "tipClanDef": "Klan savunma/HP bonusu",
     "tipGarrisonArchers": "Kale kulelerindeki okçular",
     "tipGarrisonCatapults": "Kale kulelerindeki mancınıklar",
+    "spearArmyTitle": "🔱 Mızrak orduyu besliyor", "spearArmyText": "Yürüyen Mızrağı ocağa saplı: birliklerini ({n}) besliyor ve ısıtıyor. Ordu tok ve sıcak: tayın gerekmez, tüm kış savaşa hazır.",
   },
   boux: {
     "errLoad": "Borsa yüklenemedi",
@@ -3482,7 +3518,7 @@ export default {
     "rating": "puan",
     "techOutcome": "Teknik sonuç:",
     "noBattle": "savaşsız",
-    "techWinNote": "Puan verildi. W-L tablosunda bu bir walkover (savaş zaferi değil). Birlikler ve kaynaklar etkilenmedi.",
+    "techWinNote": "Puan verildi. W-L tablosunda bu bir hükmen galibiyet (savaş zaferi değil). Birlikler ve kaynaklar etkilenmedi.",
     "techLossNote": "Puan düşürüldü. Birlikler ve kaynaklar etkilenmedi.",
     "powerHeader": "Ordu gücü karşılaştırması",
     "myBasePower": "Temel gücün: {base} → şarjla:",
@@ -3812,14 +3848,14 @@ export default {
     "battlesWl": "Savaşlar (G/M)",
     "techWins": "Teknik galibiyet",
     "power": "Güç",
-    "powerWithBoost": "Güç (power ×{mul} ile)",
+    "powerWithBoost": "Güç (güç ×{mul} ile)",
     "powerWithCharge": "Güç (şarj +{pct}% ile)",
     "youHave": "Elinde",
     "chargeOne": "şarj",
     "chargeFew": "şarj",
     "chargeMany": "şarj",
-    "chargeMixed": "(power ×{mul} + paket +{pct}%)",
-    "chargePowerOnly1": "— power-boost ",
+    "chargeMixed": "(güç ×{mul} + paket +{pct}%)",
+    "chargePowerOnly1": "— güç takviyesi ",
     "chargePowerOnly2": " sonraki savaş için",
     "chargePackOnly": "— sonraki bir savaş için +{atk}% saldırı ve +{def}% savunma (\"Kabul et\"e bastığında ya da rakip meydan okumanı kabul ettiğinde)",
     "yourCurrentPrize": "Mevcut ödülün:",
@@ -3873,7 +3909,7 @@ export default {
     "timerTitleOutgoing": "Rakip 1 saatte yanıt vermedi — yakında sana teknik galibiyet sayılacak (puan, savaşsız)",
     "timerTitleIncoming": "Yanıt süresi doldu — yakında teknik mağlubiyet gelecek. Sunucu meydan okumayı kapatana kadar hâlâ savaşı kabul edebilirsin",
     "timerTitleActive": "{time} içinde yanıt vermelisin (meydan okumadan itibaren 1 saat limiti)",
-    "expiredHintOutgoing": "Rakip yanıt vermedi — meydan okuma otomatik kapanır, sana puan verilir (walkover).",
+    "expiredHintOutgoing": "Rakip yanıt vermedi — meydan okuma otomatik kapanır, sana puan verilir (hükmen galibiyet).",
     "expiredHintIncoming": "Acilen \"Kabul et\" yoksa teknik mağlubiyet olur (−3 puan, birlik kaybı yok).",
     "acceptUrgent": "Hemen kabul et",
     "accept": "Kabul et",
@@ -3893,9 +3929,9 @@ export default {
     "ratingWord": "puan",
     "noPacksData": "Paket verisi yok.",
     "chargesLabel": "Şarj",
-    "chargesSub": "power: {power} · kullanılan: {used}",
+    "chargesSub": "güç: {power} · kullanılan: {used}",
     "armyPower": "Ordu gücü",
-    "powerBoostSub": "power-boost: ×{mul} · paket: +{atk}% saldırı",
+    "powerBoostSub": "güç takviyesi: ×{mul} · paket: +{atk}% saldırı",
     "powerBoostCardSub": "1 saldırı için ×2 ordu gücü · {n}/gün (MSK)",
     "buyTon": "{price} GRAM satın al",
     "limitToday": "Bugünkü limit",
@@ -3914,7 +3950,7 @@ export default {
     "tonPriceWarn": "Fiyat ({price} GRAM) 1. sıra için maksimum ödülü ({top} GRAM) aşıyor. Bu bir güçlendirme, yatırım değil — masrafını çıkaramayabilirsin.",
     "packsHint1": "Her paket ",
     "packsHintCharge": "1 şarj",
-    "packsHint2": " ekler (+{atk}% saldırı / +{def}% savunma). Power-boost — ",
+    "packsHint2": " ekler (+{atk}% saldırı / +{def}% savunma). Güç takviyesi — ",
     "packsHintBoost": "×2",
     "packsHint3": " güç (1 GRAM, 3/gün). Şarj, ",
     "packsHintYouStart": "sen savaşı başlattığında",
@@ -3954,8 +3990,8 @@ export default {
     "toastChallengeAdded": "Yeni meydan okuma eklendi",
     "toastResourcePackBought": "Kaynak paketi #{n} alındı! +1 şarj",
     "toastTonPackBought": "GRAM paketi #{n} alındı! +1 şarj",
-    "toastPowerBoostLimit": "Bugünkü power-boost limiti doldu (3/gün MSK)",
-    "toastPowerBoostBought": "Power-boost alındı! 1 saldırı için ×2 güç (bugün kalan: {left})",
+    "toastPowerBoostLimit": "Bugünkü güç takviyesi limiti doldu (3/gün MSK)",
+    "toastPowerBoostBought": "Güç takviyesi alındı! 1 saldırı için ×2 güç (bugün kalan: {left})",
     "toastChallengeRejected": "Meydan okuma reddedildi",
     "toastChallengeCancelled": "Meydan okuma iptal edildi",
     "unitD": "g",
@@ -4011,6 +4047,18 @@ export default {
     "prepareLocked": "🔒 Hazırlık kapandı — Yürüyenlerin gelişinden bir gün önce şehir artık Sur'u güçlendiremez veya Tılsım'ı satın alamaz. Yürüyenleri toplayabildiğimizle karşılıyoruz.",
     "prepareClosedBtn": "🔒 Hazırlık kapandı",
     "winterLore": "❄️ Gelen kış çok sert olacak gibi görünüyor. Büyük olasılıkla her şehir sakininin hayatta kalmak için günde 2, hatta 3 🥚 yumurtaya ihtiyacı olacak. Yoksun ve aç kalan herkes Yürüyenlerin ordusuna katılacak.",
+    "ruinTitle_ruin": "🏚️ Duvar harap oldu",
+    "ruinLore_ruin": "Yürüyenler birkaç kış gelmedi ve şehir Duvarı unuttu. Taşları sobalara gitti, iskeleler çürüdü, gediklere kar doldu. Eski kaleden geriye onda biri kaldı.\nŞimdi kuzeyde yine mavi ateşler yanıyor. Böyle bir Duvarı yıkmak kolay. Yiyecek, odun ve cevher getir: çok geç olmadan yeniden kuruyoruz!",
+    "ruinTitle_repair": "🏗️ Duvar yükseliyor",
+    "ruinLore_repair": "Gedikler kapatılıyor, kulelerde yine ateşler yanıyor. Ustalar gece gündüz çalışıyor ama hâlâ boşluklar var ve Yürüyenler onları bulur. Durmak yok!",
+    "ruinTitle_strong": "🏰 Duvar onarıldı",
+    "ruinLore_strong": "Şehir başardı: Duvar eski günlerdeki gibi ayakta. Gelsinler. Fazladan bir taşın zararı olmaz.",
+    "lossHeld": "🛡️ Duvar dayanırsa:",
+    "lossFell": "💀 Duvar düşerse:",
+    "lossRow": "vergiyi ödeyen kaynaklarının %{paid} kadarını, ödemeyen %{unpaid} kadarını kaybeder",
+    "ruinPaidTail": "Duvar dayanırsa Yürüyenler sana dokunmaz. Pazar açık.",
+    "ruinClan": "👁️ Her klanın Duvarda kendi bölümü var. Kimin bölümü daha sağlam, herkes görür.",
+    "ruinNeedTail": "Kıştan önce ödemezsen Yürüyenler kaynaklarının %{held} kadarını, Duvar düşerse %{fell} kadarını alır ve Pazarı kapatır.",
     "wallTitle": "Krallık Duvarı",
     "wallPower": "Güç:",
     "wallYourContrib": "katkın:",
@@ -4141,6 +4189,7 @@ export default {
     "sendAll": "Tüm boşları gönder ({n})",
     "laborFooter": "👷 İşçiler için ödeme ve krediler iptal edildi — bu, Duvar savunmasına gönüllü bir katkıdır. İnsanlar evlerinden inşaata gider.",
     "progressCap": "🏗️ Krallık Duvarı inşaatı — ilerleme. Ne kadar tuhaf da olsa, görünüşe göre Duvar yine de tamamlanacak ve Yürüyenler geldiğinde askerlerle donatılmış olacak — Crownville'in savunması dayanacak. Ama bu kesin değil.",
+    "bhSub": "Basilisk'i dondur ve %{pct} şansla Dracarys Muskasını kazan. Yıl boyu, haftada bir, rastgele günün geldiğinde.", "bhToday": "🐉 Bugün senin günün! Basilisk'i dondurup Muskayı almayı deneyebilirsin.", "bhHuntBtn": "Basilisk'i dondur (%{pct})", "bhWon": "🎉 Basilisk'i dondurdun ve {amulet} KAZANDIN! Artık kaleni koruyor.", "bhLost": "❄️ Basilisk'i dondurdun ama Muska çıkmadı. Gelecek hafta kendi gününde tekrar dene.", "bhWonPast": "🐉 Bu hafta {amulet} zaten kazandın!", "bhUsed": "Bu haftaki şansını zaten kullandın. Yenisi gelecek hafta rastgele gününde.", "bhNextDay": "Bu haftaki av günün: {day}. Denemek için o gün gel.", "bhIHold": "🐉 {amulet} zaten sende, Basilisk kaleni koruyor.", "bhTaken": "Dracarys Muskası şu an {name} adlı oyuncuda, Basilisk'te değil.", "bhRented": "🪄 Asa sende kirada: kira sürdüğü sürece av şansın geçerli.", "bhLendTitle": "🪄 Asayı bir oyuncuya ödünç ver (ona av şansı verir)", "bhLendDaysPh": "gün", "bhLendBtn": "Ödünç ver", "bhLendDone": "🪄 Asa {name} adlı oyuncuya {days} günlüğüne ödünç verildi.", "bhBannerTitle": "🐉 Bugün {name} alabilirsin!", "bhBannerSub": "Av günün: Basilisk'i dondur ve Muskayı kazanmayı dene (%{pct})", "dowMon": "Pzt", "dowTue": "Sal", "dowWed": "Çar", "dowThu": "Per", "dowFri": "Cum", "dowSat": "Cmt", "dowSun": "Paz", "feedTitle": "📜 Klan akışı", "feedRes": "Duvar'a {amt} kaynak koydu", "feedGold": "Duvar'a {amt} 🪙 koydu", "feedWorkers": "Duvar'a {amt} işçi gönderdi", "feedTreasury": "klan hazinesine ekledi: {amt}", "feedEmpty": "Şimdilik sessiz, henüz katkı yok.", "feedPausedNote": "Duvar duraklatıldı: akışta klan hazinesini kimin doldurduğu görünür.", "feedGoalLeft": "Klan hedefine {left} kaldı (%{pct})", "feedGoalDone": "Klan hedefine ulaşıldı 🛡️", "feedAgoNow": "az önce", "feedAgoMin": "{n} dk önce", "feedAgoHour": "{n} sa önce", "feedAgoDay": "{n} gün önce",
   },
   whx: {
     "weeklyTransfer": "🔄 Haftada bir kez kasanın içeriği ana bakiyene aktarılır — kasada %10 kalır.",
@@ -4226,4 +4275,6 @@ export default {
     castleRemoved: "Şato ekrandan kaldırıldı",
     castleOne: "Ekranda bir şato durabilir: «Yerleştir» onu değiştirir.",
   },
+    "crownTreasury": { "title": "Taç Hazinesi: kalan altın", "body": "Taç, oyunculardan kaynak ve yumurta satın alıyor ve hazine eriyor. Tükendiğinde alım yükü yalnızca Yeni Topraklar'dan arazi almak isteyenlerin omzuna kalacak.", "empty": "Hazine tükendi. Bundan sonra gereken her şeyi yalnızca lordlar alıp satabilir.", "cta": "Yeni Topraklar" },
+    "profile": { "changeName": "Adı değiştir" },
 };

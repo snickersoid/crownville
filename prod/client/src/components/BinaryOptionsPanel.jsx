@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import * as api from '../api';
 import { useT } from '../i18n/index.jsx';
@@ -13,21 +14,21 @@ import './BinaryOptionsPanel.css';
 // Olegka 2026-08-31: короткие 5/10 сек убраны (легко «поймать» цену при малой ликвидности),
 // минимальная ставка — 15 сек.
 const DURATIONS = [
-  { sec: 15, label: '15 сек', tk: 'tf15s' },
-  { sec: 30, label: '30 сек', tk: 'tf30s' },
-  { sec: 60, label: '1 мин', tk: 'tf1m' },
+  { sec: 15, get label() { return trx("15 сек"); }, tk: 'tf15s' },
+  { sec: 30, get label() { return trx("30 сек"); }, tk: 'tf30s' },
+  { sec: 60, get label() { return trx("1 мин"); }, tk: 'tf1m' },
 ];
 // Таймфрейм свечи — какой отрезок времени умещается в ОДНУ свечу графика.
 // Свеча теперь закрывается по РЕАЛЬНОМУ времени: 5 сек → каждые 5 сек, 1 мин → раз в минуту.
 const CANDLE_TFS = [
-  { sec: 5, label: '5 сек', tk: 'tf5s' },
-  { sec: 15, label: '15 сек', tk: 'tf15s' },
-  { sec: 30, label: '30 сек', tk: 'tf30s' },
-  { sec: 60, label: '1 мин', tk: 'tf1m' },
-  { sec: 180, label: '3 мин', tk: 'tf3m' },
-  { sec: 900, label: '15 мин', tk: 'tf15m' },
-  { sec: 1800, label: '30 мин', tk: 'tf30m' },
-  { sec: 3600, label: '1 час', tk: 'tf1h' },
+  { sec: 5, get label() { return trx("5 сек"); }, tk: 'tf5s' },
+  { sec: 15, get label() { return trx("15 сек"); }, tk: 'tf15s' },
+  { sec: 30, get label() { return trx("30 сек"); }, tk: 'tf30s' },
+  { sec: 60, get label() { return trx("1 мин"); }, tk: 'tf1m' },
+  { sec: 180, get label() { return trx("3 мин"); }, tk: 'tf3m' },
+  { sec: 900, get label() { return trx("15 мин"); }, tk: 'tf15m' },
+  { sec: 1800, get label() { return trx("30 мин"); }, tk: 'tf30m' },
+  { sec: 3600, get label() { return trx("1 час"); }, tk: 'tf1h' },
 ];
 const GREEN = '#26a69a';
 const RED = '#ef5350';
@@ -41,10 +42,10 @@ const RED = '#ef5350';
 // dec — знаков после запятой на осях/ценнике (GOLD/GRAM ~1e-6 → нужно 8).
 // Пара GOLD/GRAM доступна с 1-го тира отдела, ресурс-пары — с 2-го (pairsUnlocked).
 const PAIRS = [
-  { key: 'gold_ton', label: 'GOLD / GRAM', sim: true, dec: 8 },
-  { key: 'wood_gold', label: 'WOOD / GOLD 🪵', sim: true, dec: 4 },
-  { key: 'food_gold', label: 'FOOD / GOLD 🍖', sim: true, dec: 4 },
-  { key: 'ore_gold', label: 'ORE / GOLD ⛏️', sim: true, dec: 4 },
+  { key: 'gold_ton', get label() { return trx("Голд / GRAM"); }, sim: true, dec: 8 },
+  { key: 'wood_gold', get label() { return trx("Дерево / Голд") + ' 🪵'; }, sim: true, dec: 4 },
+  { key: 'food_gold', get label() { return trx("Еда / Голд") + ' 🍖'; }, sim: true, dec: 4 },
+  { key: 'ore_gold', get label() { return trx("Руда / Голд") + ' ⛏️'; }, sim: true, dec: 4 },
 ];
 const FLOOR = 0; // Olegka 2026-08-14: минимум-остаток снят, можно ставить в 0
 const MAX_CANDLES = 46;
@@ -620,7 +621,7 @@ export default function BinaryOptionsPanel({ player, onClose, onReload }) {
                       border: `1px solid ${h.push ? 'rgba(158,158,158,.4)' : h.win ? 'rgba(38,166,154,.4)' : 'rgba(239,83,80,.4)'}`,
                       background: h.push ? 'rgba(158,158,158,.08)' : h.win ? 'rgba(38,166,154,.08)' : 'rgba(239,83,80,.08)' }}>
                       <span style={{ fontSize: 12, color: '#cfd6e0' }}>
-                        {h.direction === 'sell' ? '▼ SELL' : '▲ BUY'} · {fmt(h.amount)} · {h.durationSec}{t('binx.secSuffix')}
+                        {h.direction === 'sell' ? "▼ " + trx("ПРОДАТЬ") : "▲ " + trx("КУПИТЬ")} · {fmt(h.amount)} · {h.durationSec}{t('binx.secSuffix')}
                       </span>
                       <span style={{ fontSize: 13, fontWeight: 700, color: h.push ? '#b0b0b0' : h.win ? '#26a69a' : '#ef5350' }}>
                         {h.push ? `🔄 ±0 (${t('binx.pushLabel')})` : h.win ? `✅ +${fmt((h.payout || 0) - h.amount)}` : `❌ −${fmt(h.amount)}`}
@@ -641,7 +642,7 @@ export default function BinaryOptionsPanel({ player, onClose, onReload }) {
               {pairCfg.label} <span className="bo-pair__caret">▾</span>
             </button>
           ) : (
-            <span className="bo-pair__name">GOLD / GRAM</span>
+            <span className="bo-pair__name">{trx("Голд / GRAM")}</span>
           )}
           <span className="bo-pair__bal">{isTon ? <>💎 {fmtTon(tons)}</> : <>💰 {fmt(gold)}</>}</span>
           {historyUnlocked && (
@@ -674,7 +675,7 @@ export default function BinaryOptionsPanel({ player, onClose, onReload }) {
             type="button"
             className={`bo-curr__btn ${!isTon ? 'active' : ''}`}
             onClick={() => setCurrency('gold')}
-          >💰 GOLD</button>
+          >💰 {trx("Голд")}</button>
           {/* Олег 09.12: ставки в GRAM убраны, бинарка только на голду (сервер отдаёт config.tonDisabled) */}
           {!tonCfg.disabledTon && (
           <button
@@ -795,10 +796,10 @@ export default function BinaryOptionsPanel({ player, onClose, onReload }) {
 
         <div className="bo-actions">
           <button className="bo-btn bo-btn--sell" onClick={() => placeBet('sell')}>
-            <span className="bo-btn__arrow">▼</span> SELL
+            <span className="bo-btn__arrow">▼</span> {trx("ПРОДАТЬ")}
           </button>
           <button className="bo-btn bo-btn--buy" onClick={() => placeBet('buy')}>
-            <span className="bo-btn__arrow">▲</span> BUY
+            <span className="bo-btn__arrow">▲</span> {trx("КУПИТЬ")}
           </button>
         </div>
       </div>

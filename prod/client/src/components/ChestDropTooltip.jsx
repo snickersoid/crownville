@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useT } from '../i18n/index.jsx';
 
 // Compact "what can drop from this chest" popover.
@@ -118,7 +119,7 @@ export default function ChestDropTooltip({ tier, onClose }) {
           </div>
           <button
             onClick={onClose}
-            aria-label="close"
+            aria-label={trx("Закрыть")}
             style={{
               background: 'rgba(255,255,255,0.08)', border: 'none',
               borderRadius: 6, color: '#fff', cursor: 'pointer',

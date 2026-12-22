@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useRef, useCallback } from 'react';
 
 // Перетаскивание плавающих кнопок/зданий титульной страницы (как иконки
@@ -263,7 +264,7 @@ export function useFloatDrag(id, baseTransform = '', opts = {}) {
     const x = document.createElement('span');
     x.className = 'float-remove-x';
     x.textContent = '✕';
-    x.setAttribute('title', 'Убрать');
+    x.setAttribute('title', trx("Убрать"));
     const onX = (e) => {
       e.preventDefault();
       e.stopPropagation();

@@ -1,6 +1,7 @@
 // «Royal Tap» (было «Королевский тап», переименовал Олег 08.12) — тапалка Кроунвиля (задача Олега 07.12.2026, СТЕЙДЖ).
 // Сервер: /api/tapper (server/routes/tapper.js). Клиент показывает тапы сразу,
 // а пачкой раз в секунду отправляет их серверу; окончательный счёт — серверный.
+import { trx, trResponse, dloc } from '../i18n/tx.js';
 import { useEffect, useMemo, useRef, useState, useCallback, forwardRef } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../i18n';
@@ -8,6 +9,7 @@ import { useSkin, SKINS, skinPreview, setOwnedSkins, skinBonusLabel } from '../s
 import './tapper.css';
 import MintGate from './NftPuzzle'; // 14.12: минт NFT только после головоломки
 import TapperTasks, { TasksButton } from './TapperTasks'; // 12.12: задания за очки
+import { TAPPER_MORE } from './tapperMoreText';
 import { BOOST_TXT, BoostShop, BoostBadges, ShieldRing, boostLeft } from './TapperBoosts';
 
 const TXT = {
@@ -299,8 +301,8 @@ const TXT_MORE = {
     squadPrize: 'حلّ فريق «{c}» في المركز #{p} هذا الأسبوع! +{n} لك', dh: '{d} ي {h} س', hm: '{h} س {m} د',
   },
 };
-const TXT_ALL = { ru: TXT.ru, en: TXT.en, uk: { ...TXT.ru, ...TXT_MORE.uk } };
-for (const l of ['es', 'pt', 'tr', 'ar']) TXT_ALL[l] = { ...TXT.en, ...TXT_MORE[l] };
+const TXT_ALL = { ru: TXT.ru, en: TXT.en, uk: { ...TXT.ru, ...TXT_MORE.uk, ...TAPPER_MORE.uk } };
+for (const l of ['es', 'pt', 'tr', 'ar']) TXT_ALL[l] = { ...TXT.en, ...TXT_MORE[l], ...TAPPER_MORE[l] };
 const pickTxt = (lang) => TXT_ALL[lang] || TXT.en;
 const fill = (s, v) => s.replace(/\{(\w+)\}/g, (_, k) => (v[k] ?? ''));
 
@@ -355,7 +357,7 @@ async function api(path, body) {
   const r = await fetch('/api/tapper' + path, {
     method: body ? 'POST' : 'GET', headers: h, cache: 'no-store', body: body ? JSON.stringify(body) : undefined,
   });
-  const j = await r.json().catch(() => ({ ok: false, error: 'bad_response' }));
+  const j = await trResponse(await r.json().catch(() => ({ ok: false, error: 'bad_response' })));
   if (!r.ok && j.ok !== false) j.ok = false;
   return j;
 }
@@ -991,7 +993,7 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
         if (j.regenRefund) P.regen = j.regenRefund;
       }
       if (dead) return;
-      if (j.ok === false) { if (open) say(j.error === 'season_over' ? T.over : 'Server error', 'bad'); return; }
+      if (j.ok === false) { if (open) say(j.error === 'season_over' ? T.over : trx('Server error'), 'bad'); return; }
       applyServer(j);
       force((x) => x + 1);
     });
@@ -1445,7 +1447,7 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
     haptic('heavy');
     await flushRef.current?.();
     const j = await api('/rub', {}).catch(() => null);
-    if (!j || j.ok === false) { say(j && j.error === 'need_all' ? T.needAll : 'Server error', 'bad'); return; }
+    if (!j || j.ok === false) { say(j && j.error === 'need_all' ? T.needAll : trx('Server error'), 'bad'); return; }
     applyServer(j);
     // Олег 08.12: никаких обещаний и призов на экране — джинн только загадочно «запоминает» догадливого
     const again = !!(j.rub && j.rub.again);
@@ -1481,7 +1483,7 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
   const doFinaleTest = async (kind) => {
     await flush();
     const j = await api('/finale-test', { kind }).catch(() => null);
-    if (!j || j.ok === false) { say((j && j.error) || 'Server error', 'bad'); return; }
+    if (!j || j.ok === false) { say((j && j.error) || trx('Server error'), 'bad'); return; }
     applyServer(j); say(kind === 'grant' ? T.testGrant + ' ✓' : T.testReset + ' ✓', 'good');
   };
   const rubOk = objKind === 'istanbul' && !!finale && finale.all;
@@ -1584,7 +1586,7 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
     for (const x of s.leagues) { if (pts >= x.min) cur = x; else { nxt = x; break; } }
     return { cur, nxt, pct: nxt ? Math.min(100, ((pts - cur.min) / (nxt.min - cur.min)) * 100) : 100 };
   }, [s, L.points]);
-  const seasonDate = s ? new Intl.DateTimeFormat((T === TXT.ru || T === TXT_ALL.uk) ? 'ru' : 'en', { day: 'numeric', month: 'long' }).format(new Date(s.seasonEnd)) : '';
+  const seasonDate = s ? new Intl.DateTimeFormat(dloc(), { day: 'numeric', month: 'long' }).format(new Date(s.seasonEnd)) : '';
   const turboOn = s && s.turboMs > 0 && Date.now() - L.sAt < s.turboMs;
   const brokenLeft = L.brokenUntil ? Math.max(0, Math.ceil((L.brokenUntil - Date.now()) / 1000)) : 0;
 
@@ -1635,7 +1637,7 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
       {[['tap', 'nav-tap', T.tapTab], ['boost', 'nav-boost', T.boostTab], ['friends', 'gift', T.friendsTab], ['top', 'nav-top', T.topTab]].map(([k, ic, n]) => (
         <button key={k} type="button" className={tab === k ? 'on' : ''} onClick={() => setTab(k)}><span><Ic n={ic} cls="tp-ic--nav" /></span>{n}</button>
       ))}
-      {dock && <button type="button" className="tp-tabs-close" onClick={closeDock} aria-label="close"><span>✕</span>{T.back}</button>}
+      {dock && <button type="button" className="tp-tabs-close" onClick={closeDock} aria-label={trx("Закрыть")}><span>✕</span>{T.back}</button>}
     </nav>
   );
 
@@ -1713,7 +1715,7 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
   const medal = (i) => (i < 3 ? <Ic n={'medal-' + (i + 1)} cls="tp-ic--medal" /> : i + 1);
   const friendsMain = s && (
     <main className="tp-main tp-scroll">
-      {!friends ? <div className="tp-loading">✦</div> : friends.ok === false ? <div className="tp-hint">Server error</div> : (
+      {!friends ? <div className="tp-loading">✦</div> : friends.ok === false ? <div className="tp-hint">{trx('Server error')}</div> : (
         <>
           <div className="tp-promo">
             <Ic n="gift" cls="tp-promo-ic" />
@@ -1861,7 +1863,7 @@ export default function TapperModal({ onClose, dock = false, onOpenClan }) {
   const rootCls = `tp-root ${winter ? 'tp-winter' : 'tp-gold'} ${winter && xmas ? 'tp-xmas' : ''} ${turboOn ? 'tp-turbo' : ''}`;
   const sheetHead = (onX) => (
     <header className="tp-head">
-      <button className="tp-close" onClick={onX} type="button" aria-label="close">✕</button>
+      <button className="tp-close" onClick={onX} type="button" aria-label={trx("Закрыть")}>✕</button>
       <div className="tp-title">{T.title}</div>
       {s && <div className="tp-season">{fill(T.season, { d: seasonDate })}</div>}
       {s && tab !== 'tasks' && <TasksButton data={tasks} lang={uiLang} onClick={() => setTab('tasks')} className="tpt-btn--head" />}

@@ -1,3 +1,4 @@
+import { trx, dloc } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useRef, memo } from 'react';
 import { useTonConnectUI, useTonWallet, useIsConnectionRestored } from '@tonconnect/ui-react';
 import { toUserFriendlyAddress } from '@tonconnect/sdk';
@@ -691,7 +692,7 @@ function TopBar({ tons, username, displayName, avatarUrl, eliteFrame, shieldFram
 
                 {xferCfg?.enabled && (
                   <div className="wallet-popup__section">
-                    <div className="wallet-popup__section-title">🔄 Transfer to Basilisk</div>
+                    <div className="wallet-popup__section-title">{trx('🔄 Transfer to Basilisk')}</div>
                     <div className="wallet-popup__row">
                       <input className="wallet-popup__input" type="number" inputMode="decimal" min={xferCfg.min} step="0.1"
                         placeholder={`${xferCfg.min}\u2013${xferCfg.max} GRAM`} value={xferAmount} onChange={e => setXferAmount(e.target.value)} />
@@ -702,13 +703,13 @@ function TopBar({ tons, username, displayName, avatarUrl, eliteFrame, shieldFram
                       </button>
                     </div>
                     {parseFloat(xferAmount) > 0 && (
-                      <p className="wallet-popup__terms">Fee {Math.round((xferCfg.feePct || 0.01) * 100)}% · Basilisk gets {(parseFloat(xferAmount) * (1 - (xferCfg.feePct || 0.01))).toFixed(3)} GRAM</p>
+                      <p className="wallet-popup__terms">{trx('Fee {0}% · Basilisk gets {1} GRAM', [Math.round((xferCfg.feePct || 0.01) * 100), (parseFloat(xferAmount) * (1 - (xferCfg.feePct || 0.01))).toFixed(3)])}</p>
                     )}
                     {parseFloat(xferAmount) > withdrawTons && (
-                      <p className="wallet-popup__status wallet-popup__status--err">⚠️ Not enough GRAM — your balance is {(withdrawTons).toFixed(2)} GRAM</p>
+                      <p className="wallet-popup__status wallet-popup__status--err">{trx('⚠️ Not enough GRAM — your balance is {0} GRAM', [(withdrawTons).toFixed(2)])}</p>
                     )}
-                    {xferStatus === 'completed' && <p className="wallet-popup__status wallet-popup__status--ok">Sent to Basilisk ✅</p>}
-                    {xferStatus === 'pending' && <p className="wallet-popup__status wallet-popup__status--ok">Processing…</p>}
+                    {xferStatus === 'completed' && <p className="wallet-popup__status wallet-popup__status--ok">{trx('Sent to Basilisk ✅')}</p>}
+                    {xferStatus === 'pending' && <p className="wallet-popup__status wallet-popup__status--ok">{trx('Processing…')}</p>}
                     {xferStatus && xferStatus.startsWith('error') && <p className="wallet-popup__status wallet-popup__status--err">{xferStatus.replace('error: ', '')}</p>}
                   </div>
                 )}
@@ -1460,7 +1461,7 @@ function TopBar({ tons, username, displayName, avatarUrl, eliteFrame, shieldFram
                         {!referralInfo.canChangeReferrer && referralInfo.referrerChangeCooldownUntil > Date.now() && (
                           <div className="ref-mine__hint">
                             ⏳ {t('ref.cooldownHint') || 'Available again on'}{' '}
-                            {new Date(referralInfo.referrerChangeCooldownUntil).toLocaleDateString()}
+                            {new Date(referralInfo.referrerChangeCooldownUntil).toLocaleDateString(dloc())}
                           </div>
                         )}
                         {referralInfo.canChangeReferrer && (
@@ -1503,7 +1504,7 @@ function TopBar({ tons, username, displayName, avatarUrl, eliteFrame, shieldFram
                             <div className="ref-card__body">
                               <div className="ref-card__name">{r.name || '???'}</div>
                               <div className="ref-card__date">
-                                {r.date ? new Date(r.date * 1000).toLocaleDateString('en-US', { day: '2-digit', month: 'short', year: '2-digit' }) : '—'}
+                                {r.date ? new Date(r.date * 1000).toLocaleDateString(dloc(), { day: '2-digit', month: 'short', year: '2-digit' }) : '—'}
                               </div>
                             </div>
                             <div className="ref-card__earnings">

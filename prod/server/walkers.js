@@ -96,6 +96,14 @@ const WALKERS_SKIP_WINTER_STARTS = new Set([
 // работники, выкуп/призыв Амулета и докидка войск закрыты. Казна Амулета, артефакты,
 // охота на Александрину работают как раньше. Откат: WALKERS_PAUSED=0 или false здесь.
 export const WALKERS_PAUSED = process.env.WALKERS_PAUSED !== '0';
+// WALLREBUILD-2212 (Олег 22.12.2026): пока Ходоки не приходили, Стена обветшала - от неё осталась десятая часть, город
+// восстанавливает её заново. Включается env WALKERS_REBUILD=1: цель 80 млн, оброк по лигам = 2-3 дня добычи, грабёж ОДИН раз
+// (без банка и клановых надбавок), принудительный выкуп Амулета не действует - исход решает только мощь Стены.
+export const WALL_REBUILD = process.env.WALKERS_REBUILD === '1';
+const REBUILD_GOAL = 80_000_000;
+const REBUILD_REMAINS_FRAC = 0.1;                       // что осталось от старой Стены (доля новой цели)
+const REBUILD_TRIBUTE = [15000, 75000, 350000, 900000, 1000000, 1100000, 4000000]; // Нищая ... Феникс
+const REBUILD_LOSS = { held: { paid: 0, unpaid: 0.25 }, fell: { paid: 0.1, unpaid: 0.4 } };
 function isSkippedWinterStart(ms) {
   return WALKERS_PAUSED || WALKERS_SKIP_WINTER_STARTS.has(ms);
 }
@@ -121,7 +129,7 @@ export const DRAKARIS_KILL_FRAC = Math.min(1, Math.max(0, Number(process.env.WAL
 // 3 сезона с запасом. На стейдже совокупно доступно ~2 млрд еды+дерева+руды →
 // цель 1 млрд оставляет городу ~половину ресурсов в запасе. С каждой пережитой
 // зимой угроза +50%.
-export const WALKER_BASE_POWER = Number(process.env.WALKERS_BASE_POWER) || 1_000_000_000;
+export const WALKER_BASE_POWER = Number(process.env.WALKERS_BASE_POWER) || (WALL_REBUILD ? REBUILD_GOAL : 1_000_000_000);
 // Число самих Ходоков в орде (визуальный счётчик орды = HORDE_TOTAL на клиенте).
 // Olegka 2026-09-17: «ходоков поставь 220000 и в предпросмотр мне тоже».
 export const WALKER_HORDE_COUNT = Number(process.env.WALKERS_HORDE_COUNT) || 300000;
@@ -201,6 +209,7 @@ export const TRIBUTE_PAID_PLUNDER_FRAC = Math.min(TRIBUTE_PLUNDER_FRAC, Math.max
 export const TRIBUTE_LEAGUE_MULT = [1, 3, 10, 60, 120, 240, 480];
 // Оброк для конкретного индекса лиги (округляем до целого ресурса).
 export function tributeRequiredForLeague(idx) {
+  if (WALL_REBUILD) return REBUILD_TRIBUTE[Math.max(0, Math.min(REBUILD_TRIBUTE.length - 1, Math.floor(Number(idx) || 0)))];
   const n = TRIBUTE_LEAGUE_MULT.length;
   const i = Math.max(0, Math.min(n - 1, Math.floor(Number(idx) || 0)));
   return Math.round(TRIBUTE_PER_PLAYER * TRIBUTE_LEAGUE_MULT[i]);
@@ -229,7 +238,7 @@ const TRIBUTE_PLUNDER_RES = ['gold', 'food', 'wood', 'ore'];
 // gold/food/wood/ore на руках + такие же вклады в банке; ТОН-вклады и tons НЕ
 // трогаются. Килл-свитч env WALKERS_BREACH_PLUNDER_DISABLED=1.
 export const WALKERS_BREACH_PLUNDER_FRAC = Math.min(0.95, Math.max(0, Number(process.env.WALKERS_BREACH_PLUNDER_FRAC) || 0.5));
-export const WALKERS_BREACH_PLUNDER_DISABLED = String(process.env.WALKERS_BREACH_PLUNDER_DISABLED || '') === '1';
+export const WALKERS_BREACH_PLUNDER_DISABLED = WALL_REBUILD || String(process.env.WALKERS_BREACH_PLUNDER_DISABLED || '') === '1';
 
 // ── Стена поделена между КЛАНАМИ (ЗАДАЧА ОЛЕГА 2026-08-26) ────────────────────
 // «Корона видит всех». Стена условно делится на участки между всеми кланами: у
@@ -243,9 +252,9 @@ export const WALKERS_BREACH_PLUNDER_DISABLED = String(process.env.WALKERS_BREACH
 //   • Худшему клану — дополнительный флэт WORST_CLAN_BONUS (строго «больше всех»).
 //   • Бесклановому неплательщику — CLANLESS_NODONATE_EXTRA сверх личного грабежа.
 //   • Итоговая доля грабежа с игрока капается MAX_TOTAL_PLUNDER.
-export const CLAN_RAID_MAX_EXTRA = Math.min(0.9, Math.max(0, Number(process.env.WALKERS_CLAN_RAID_MAX_EXTRA) || 0.4));
-export const WORST_CLAN_BONUS = Math.min(0.5, Math.max(0, Number(process.env.WALKERS_WORST_CLAN_BONUS) || 0.15));
-export const CLANLESS_NODONATE_EXTRA = Math.min(0.9, Math.max(0, Number(process.env.WALKERS_CLANLESS_EXTRA) || 0.25));
+export const CLAN_RAID_MAX_EXTRA = WALL_REBUILD ? 0 : Math.min(0.9, Math.max(0, Number(process.env.WALKERS_CLAN_RAID_MAX_EXTRA) || 0.4));
+export const WORST_CLAN_BONUS = WALL_REBUILD ? 0 : Math.min(0.5, Math.max(0, Number(process.env.WALKERS_WORST_CLAN_BONUS) || 0.15));
+export const CLANLESS_NODONATE_EXTRA = WALL_REBUILD ? 0 : Math.min(0.9, Math.max(0, Number(process.env.WALKERS_CLANLESS_EXTRA) || 0.25));
 export const MAX_TOTAL_PLUNDER = Math.min(0.95, Math.max(TRIBUTE_PLUNDER_FRAC, Number(process.env.WALKERS_MAX_TOTAL_PLUNDER) || 0.9));
 
 // Считаем, как каждый клан закрыл СВОЮ часть Стены (в процентах от квоты).
@@ -356,9 +365,10 @@ function buildClanFeed(state, clanId) {
 
 // Доля грабежа Ходоками с конкретного игрока следующей Зимой с учётом:
 // личного оброка + того, как его КЛАН закрыл свою часть Стены + бесклановости.
-function raidPlunderFracFor(p, paidMap, standings, now = Date.now()) {
+function raidPlunderFracFor(p, paidMap, standings, now = Date.now(), wallHeld = false) {
   const tid = String(p.id || p.telegramId || '');
   const paidEnough = (Number(paidMap[tid]) || 0) >= tributeRequiredFor(tid);
+  if (WALL_REBUILD) return REBUILD_LOSS[wallHeld ? 'held' : 'fell'][paidEnough ? 'paid' : 'unpaid'];
   // Стена не готова → грабят всех: набрал квоту → 20% (укрепился лучше), не набрал → 50%.
   let frac = paidEnough ? TRIBUTE_PAID_PLUNDER_FRAC : TRIBUTE_PLUNDER_FRAC;
   const clanId = p.clanId ? String(p.clanId) : null;
@@ -547,6 +557,16 @@ function loadState() {
   // назначают владельца. Уже выданные кредиты возвращаются В КАЗНУ ИГРЫ как обычно.
   // Флаг форсится на каждой загрузке ⇒ клоббер-устойчив.
   if (st.drakaris) st.drakaris.treasuryGameOwned = true;
+  // Разово: старая Стена обветшала. Прежняя мощь и имена строителей сохраняются в wall.legacy.
+  if (WALL_REBUILD && !st.wall.rebuild2212) {
+    st.wall.legacy = { power: st.wall.power || 0, contributions: st.wall.contributions || {}, at: Date.now() };
+    st.wall.power = Math.round(WALKER_BASE_POWER * REBUILD_REMAINS_FRAC);
+    st.wall.contributions = {};
+    st.tribute.paid = {}; st.tribute.score = {}; st.tribute.top3 = []; st.tribute.top3Key = null;
+    if (st.drakaris) { st.drakaris.purchased = false; st.drakaris.contributions = {}; st.drakaris.pool = 0; }
+    st.wall.rebuild2212 = true;
+    console.log(`[walkers] Стена обветшала: ${st.wall.legacy.power} → ${st.wall.power}`);
+  }
   // ── Рычаг «Амулет выкуплен» (Olegka 2026-09-17: «исход должен зависеть от
   // Александрина»). При WALKERS_FORCE_PURCHASED=1 Амулет считается ВЫКУПЛЕННЫМ,
   // даже если пул < 1 млрд: кнопка «Дракарис» становится активной у держателя
@@ -554,7 +574,7 @@ function loadState() {
   // детерминированно ⇒ судьба Стены целиком в руках держателя Амулета: нажал —
   // Василиск спасает город, не нажал — Стену пробивают (см. tickWalkers).
   // Форсится на каждой загрузке ⇒ клоббер-устойчив; откат = снять env.
-  if (process.env.WALKERS_FORCE_PURCHASED === '1' && st.drakaris) {
+  if (process.env.WALKERS_FORCE_PURCHASED === '1' && !WALL_REBUILD && st.drakaris) {
     st.drakaris.purchased = true;
   }
   return st;
@@ -865,6 +885,7 @@ function siegeAmuletHolder(state, now = Date.now()) {
 //     PvP-защита (guardActiveFrom) стартует только с прихода Ходоков — «завтра после
 //     ночной битвы». Идемпотентно на зиму.
 function grantAmuletEarlyIfLocked(state, now = Date.now()) {
+  if (WALL_REBUILD) return false; // Амулет даёт только охота на Александрину, нынешний держатель остаётся
   if (!isPrepareLocked(now)) return false;         // сбор ещё идёт — Амулет не «выкован»
   const d = state.drakaris;
   if (d.summoned) return false;
@@ -1731,6 +1752,7 @@ export function getLaborInfo(telegramId, now = Date.now()) {
 // Житель списывается из населения; Дом платит золото из КАЗНЫ (не эмиссия);
 // стройка прибавляет мощь Стене. Лимит — WALL_LABOR_DAILY_CAP работников/сутки.
 export function contributeLabor(telegramId, workers) {
+  if (WALL_REBUILD) return { error: 'wall_resources_only' }; // восстановление Стены: только еда, дерево, руда
   if (!WALKERS_ENABLED) return { error: 'walkers_disabled' };
   if (WALKERS_PAUSED) return { error: 'walkers_paused' };
   // Постройка Стены закрывается за сутки до прихода Ходоков (Olegka 2026-09-14).
@@ -1839,6 +1861,7 @@ export function claimDrakaris(telegramId, name) {
 
 // ── Амулет Дракариса: скинуться золотом ──────────────────────────────────────
 export function contributeDrakaris(telegramId, gold) {
+  if (WALL_REBUILD) return { error: 'wall_resources_only' }; // восстановление Стены: только еда, дерево, руда
   if (!WALKERS_ENABLED) return { error: 'walkers_disabled' };
   if (WALKERS_PAUSED) return { error: 'walkers_paused' };
   // Выкуп Амулета закрывается за сутки до прихода Ходоков (Olegka 2026-09-14).
@@ -2426,6 +2449,14 @@ function eligibleForTribute(p, now) {
 // Идемпотентно на зиму: когда началась зимняя осада — Ходоки лично навещают тех,
 // кто не заплатил оброк Стены за прошедший год: грабят 50% имущества на руках и
 // закрывают им Рынок на весь следующий сезон (Весну).
+// Недавно ушедшие (Олег 22.12.2026): кого не было от 7 до 30 дней, Ходоки не трогают - они ещё могут вернуться.
+// Кто заходил на этой неделе или пропал больше чем на месяц (либо даты входа нет) - на общих правилах.
+const REBUILD_SPARE_AWAY_DAYS = [7, 30];
+function isRecentlyAway(p, now) {
+  const last = (Number(p.lastActiveAt) || 0) * 1000; // в базе секунды
+  const days = (now - last) / 86400000;
+  return last > 0 && days >= REBUILD_SPARE_AWAY_DAYS[0] && days <= REBUILD_SPARE_AWAY_DAYS[1];
+}
 function enforceTribute(state, now = Date.now()) {
   const wkey = winterKey(now);
   if (!wkey) return false; // не зима — взыскивать нечего
@@ -2444,18 +2475,20 @@ function enforceTribute(state, now = Date.now()) {
   const standings = computeClanWallStandings(state, now);
   let players = [];
   try { players = db.getAllPlayers() || []; } catch { players = []; }
+  const wallHeldNow = (state.wall.power || 0) >= wallNeeded(state, now); // до урона Стене: resolveSiegeAtArrival идёт позже в том же тике
   let punished = 0; let plunderedTotal = 0; let clanRaided = 0;
   // Нападение Ходоков ОТКЛЮЧЕНО (Olegka 2026-09-14): пропускаем разорение/бан —
   // сразу к снимку наград. Помечаем зиму как «взысканную», чтобы не крутить впустую.
   if (WALKERS_RAID_DISABLED) { players = []; }
   for (const p of players) {
     if (!eligibleForTribute(p, now)) continue;
+    if (WALL_REBUILD && isRecentlyAway(p, now)) continue;
     const tid = String(p.id || p.telegramId);
     const paidEnough = (paid[tid] || 0) >= tributeRequiredFor(tid);
     // Доля грабежа = личный оброк + коллективный раид клана (за недобор доли Стены)
     // + бесклановость. Уплатившие личный оброк, но в плохо донатившем клане, всё
     // равно попадают под коллективный раид (меньший) — «клану не сладко».
-    const frac = raidPlunderFracFor(p, paid, standings, now);
+    const frac = raidPlunderFracFor(p, paid, standings, now, wallHeldNow);
     if (!(frac > 0)) continue; // грабить нечего (frac=0 только если PAID_PLUNDER_FRAC обнулён env)
     p.resources = p.resources || {};
     let took = 0;
@@ -2500,7 +2533,7 @@ function enforceTribute(state, now = Date.now()) {
   // Амулет за оброк НЕ выдаём — только через охоту на Александрину.
   state.drakaris.pendingGuardId = null;
   state.drakaris.pendingGuardName = null;
-  state.drakaris.pendingGuardWinterKey = wkey;
+  state.drakaris.pendingGuardWinterKey = WALL_REBUILD ? null : wkey;
   return true;
 }
 
@@ -2653,6 +2686,11 @@ export function tickWalkers(now = Date.now()) {
     const key = winterKey(now);
     // Определяем ключ ТОЛЬКО что прошедшей зимы: когда сейчас не зима, смотрим на
     // предыдущий сезон-цикл.
+    if (WALL_REBUILD && s.season === 'spring') {
+      const wk = `w:${s.startsAt - SEASON_LEN_SEC * 1000}`;
+      const pr = state.tribute && state.tribute.pendingReward;
+      if (state.lastWinterKey === wk && pr && pr.winterKey === wk) { promoteGuardAfterWinter(state, wk); saveState(state); }
+    }
     if (s.season !== 'winter') {
       const prevWinterStart = s.startsAt - SEASON_LEN_SEC * 1000; // если пред. сезон — зима (мы в Весне)
       const prevKey = `w:${prevWinterStart}`;
@@ -2672,7 +2710,7 @@ export function tickWalkers(now = Date.now()) {
         // переходе в Весну, поэтому исход надёжен на самом тике подведения итога.
         // (Если бы нажал — summonDrakaris уже подвёл итог: lastWinterKey===prevKey ⇒
         //  этот блок не выполнится.)
-        const forcedPurchased = process.env.WALKERS_FORCE_PURCHASED === '1';
+        const forcedPurchased = process.env.WALKERS_FORCE_PURCHASED === '1' && !WALL_REBUILD;
         const held = (forcedPurchased && !state.drakaris.summoned)
           ? false
           : ((state.wall.power || 0) >= peak);
@@ -2765,7 +2803,7 @@ function buildSiegePreview(state, now = Date.now()) {
   const arriveAt = walkersArriveAt(now);
   const peak = Math.round(WALKER_BASE_POWER * (1 + (state.walkerLevel || 0) * WALKER_GROWTH_PER_WINTER));
   const wallPower = Math.round(state.wall.power || 0);
-  const forcedPurchased = process.env.WALKERS_FORCE_PURCHASED === '1';
+  const forcedPurchased = process.env.WALKERS_FORCE_PURCHASED === '1' && !WALL_REBUILD;
   const purchased = forcedPurchased || !!state.drakaris.purchased;
   // Держатель Амулета в осадный период (снимок на момент прихода) — только он вправе жать.
   const holder = siegeAmuletHolder(state, arriveAt || now);
@@ -2879,7 +2917,7 @@ export function getWalkersClientState(telegramId, now = Date.now()) {
   const clanRank = myClanRow ? (displayRows.findIndex((r) => r.id === myClanId) + 1) : 0;
   const myTribute = {
     required: tributeRequired,
-    plunderFrac: TRIBUTE_PLUNDER_FRAC,
+    plunderFrac: WALL_REBUILD ? REBUILD_LOSS.fell.unpaid : TRIBUTE_PLUNDER_FRAC,
     leagueIdx: myLeagueIdx,
     leagueName: myLeagueMeta.name || null,
     leagueIcon: myLeagueMeta.icon || null,
@@ -2980,6 +3018,8 @@ export function getWalkersClientState(telegramId, now = Date.now()) {
     walkersPaused: WALKERS_PAUSED, // механика Ходоков и Стены на паузе (Olegka 2026-11-09)
     wall: {
       power: state.wall.power || 0,
+      rebuild: WALL_REBUILD,                        // Стена обветшала, идёт восстановление
+      losses: WALL_REBUILD ? REBUILD_LOSS : null,
       myContribution: myWall,
       holds: wallHolds,                            // держит ли Стена САМА (без Амулета)
       holdsWithDrakaris: wallHoldsWithDrakaris,     // хватит ли, если призвать Василиска

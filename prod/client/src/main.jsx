@@ -1,3 +1,4 @@
+import { trx } from './i18n/tx.js';
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import TelegramAnalytics from '@telegram-apps/analytics';
@@ -41,9 +42,9 @@ class ErrorBoundary extends React.Component {
           textAlign: 'center',
         }}>
           <div style={{ fontSize: 48, marginBottom: 16 }}>⚠️</div>
-          <h2 style={{ margin: '0 0 8px' }}>Something went wrong</h2>
+          <h2 style={{ margin: '0 0 8px' }}>{trx('Something went wrong')}</h2>
           <p style={{ opacity: 0.7, fontSize: 14, marginBottom: 20 }}>
-            {this.state.error?.message || 'Unknown error'}
+            {this.state.error?.message || trx('Unknown error')}
           </p>
           <button
             onClick={() => window.location.reload()}
@@ -53,7 +54,7 @@ class ErrorBoundary extends React.Component {
               color: '#fff', fontWeight: 700, fontSize: 15, cursor: 'pointer',
             }}
           >
-            Reload
+            {trx('Reload')}
           </button>
         </div>
       );

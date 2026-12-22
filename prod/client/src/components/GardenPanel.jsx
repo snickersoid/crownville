@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback } from 'react';
 import * as api from '../api';
 import { useT } from '../i18n';
@@ -25,12 +26,12 @@ function fmtGold(v) {
 }
 
 const ERR_RU = {
-  not_enough_gold: 'Не хватает золота',
-  not_enough_ton: 'Не хватает GRAM',
-  max_owned: 'Куплен максимум',
-  already_owned: 'Уже куплено',
-  unknown_item: 'Неизвестный объект',
-  no_player: 'Игрок не найден',
+  get not_enough_gold() { return trx("Не хватает золота"); },
+  get not_enough_ton() { return trx("Не хватает GRAM"); },
+  get max_owned() { return trx("Куплен максимум"); },
+  get already_owned() { return trx("Уже куплено"); },
+  get unknown_item() { return trx("Неизвестный объект"); },
+  get no_player() { return trx("Игрок не найден"); },
 };
 
 export default function GardenPanel({ onClose, onReload }) {
@@ -49,7 +50,7 @@ export default function GardenPanel({ onClose, onReload }) {
       const s = await api.getGardenState();
       setState(s);
     } catch (e) {
-      setErr('Не удалось загрузить');
+      setErr(trx("Не удалось загрузить"));
     }
   }, []);
 
@@ -76,7 +77,7 @@ export default function GardenPanel({ onClose, onReload }) {
       onReload?.();
     } catch (e) {
       const code = e?.data?.error || e?.message || '';
-      setErr(ERR_RU[code] || 'Ошибка покупки');
+      setErr(ERR_RU[code] || trx("Ошибка покупки"));
     } finally {
       setBusy('');
     }
@@ -97,7 +98,7 @@ export default function GardenPanel({ onClose, onReload }) {
   const placeFree = (item) => {
     setErr('');
     const inst = addFreeGardenInstance({ id: item.id, img: item.img, rotatable: item.rotatable });
-    if (!inst) { setErr(`Бесплатно можно поставить не больше ${FREE_PLACE_LIMIT} объектов`); return; }
+    if (!inst) { setErr(trx("Бесплатно можно поставить не больше {0} объектов", [FREE_PLACE_LIMIT])); return; }
     setPlacedTick((t) => t + 1);
     onReload?.();
   };
@@ -155,12 +156,10 @@ export default function GardenPanel({ onClose, onReload }) {
               className="garden-card__buy garden-card__buy--free"
               disabled={!!busy || freeUsed >= FREE_PLACE_LIMIT}
               onClick={() => placeFree(item)}
-              title={`Бесплатно можно поставить не больше ${FREE_PLACE_LIMIT} объектов`}
-            >
-              🆓 Бесплатно
-            </button>
+              title={trx("Бесплатно можно поставить не больше {0} объектов", [FREE_PLACE_LIMIT])}
+            >{trx("🆓 Бесплатно")}</button>
           )}
-          {atMax && <div className="garden-card__max">Максимум {maxPer}</div>}
+          {atMax && <div className="garden-card__max">{trx("Максимум {0}", [maxPer])}</div>}
         </div>
 
         {/* Бесплатно поставленные копии можно убрать обратно на склад и выбрать
@@ -168,7 +167,7 @@ export default function GardenPanel({ onClose, onReload }) {
         {canFree && freeN > 0 && (
           <div className="garden-card__place-ctl">
             <button className="garden-card__pm" onClick={() => unplaceFree(item)}>−</button>
-            <span className="garden-card__placed">🆓 На титульной: {freeN}</span>
+            <span className="garden-card__placed">{trx("🆓 На титульной: {0}", [freeN])}</span>
             <button
               className="garden-card__pm"
               disabled={freeUsed >= FREE_PLACE_LIMIT}
@@ -184,7 +183,7 @@ export default function GardenPanel({ onClose, onReload }) {
               disabled={placedN <= 0}
               onClick={() => placeLess(item)}
             >−</button>
-            <span className="garden-card__placed">На титульной: {placedN}/{ownedN}</span>
+            <span className="garden-card__placed">{trx("На титульной: {0}/{1}", [placedN, ownedN])}</span>
             <button
               className="garden-card__pm"
               disabled={placedN >= ownedN}
@@ -200,7 +199,7 @@ export default function GardenPanel({ onClose, onReload }) {
     <div className="garden-modal" onClick={closeByBackdrop}>
       <div className="garden-modal__box" onClick={(e) => e.stopPropagation()}>
         <div className="garden-modal__head">
-          <span className="garden-modal__title">🌳 Садоводство</span>
+          <span className="garden-modal__title">{trx("🌳 Садоводство")}</span>
           <button className="garden-modal__close" onClick={onClose}>✕</button>
         </div>
 
@@ -218,28 +217,28 @@ export default function GardenPanel({ onClose, onReload }) {
 
         {decor.length > 0 && (
           <>
-            <div className="garden-modal__section">Декорации</div>
+            <div className="garden-modal__section">{trx("Декорации")}</div>
             <div className="garden-grid">{decor.map(renderItem)}</div>
           </>
         )}
 
         {huts.length > 0 && (
           <>
-            <div className="garden-modal__section">Домики (доп., 500K / 0.5 GRAM)</div>
+            <div className="garden-modal__section">{trx("Домики (доп., 500K / 0.5 GRAM)")}</div>
             <div className="garden-grid">{huts.map(renderItem)}</div>
           </>
         )}
 
         {bushes.length > 0 && (
           <>
-            <div className="garden-modal__section">Кусты</div>
+            <div className="garden-modal__section">{trx("Кусты")}</div>
             <div className="garden-grid">{bushes.map(renderItem)}</div>
           </>
         )}
 
         {trees.length > 0 && (
           <>
-            <div className="garden-modal__section">Деревья</div>
+            <div className="garden-modal__section">{trx("Деревья")}</div>
             <div className="garden-grid">{trees.map(renderItem)}</div>
           </>
         )}

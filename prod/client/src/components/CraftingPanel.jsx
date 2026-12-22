@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useEffect, useMemo, useState } from 'react';
 import { useT } from '../i18n';
 import { getHydraForge, withdrawFromHydra, returnBasiliskUnit, mintHydraNFT, mintHydraStart, mintHydraFinish, mintHydraPaid, mintHydraCrownStart, mintHydraCrownCancel, logClientError } from '../api';
@@ -144,10 +145,10 @@ export default function CraftingPanel({
     // On-chain paid HydraNFT mint (feature-flagged server-side by mintEnabledFor).
     if (!tonWallet) {
       try { await tonConnectUI.openModal(); } catch { /* ignore */ }
-      window.alert('Сначала подключи GRAM-кошелёк (кнопка «Кошелёк» вверху), потом жми MINT.');
+      window.alert(trx("Сначала подключи GRAM-кошелёк (кнопка «Кошелёк» вверху), потом жми MINT."));
       return;
     }
-    if (!window.confirm('Выковать HydraNFT? Оплата 5 GRAM. Будут СОЖЖЕНЫ 10 легендарных артефактов и юнит Basilisk. NFT придёт на твой GRAM-кошелёк и в склад героя на 100% силе.')) return;
+    if (!window.confirm(trx("Выковать HydraNFT? Оплата 5 GRAM. Будут СОЖЖЕНЫ 10 легендарных артефактов и юнит Basilisk. NFT придёт на твой GRAM-кошелёк и в склад героя на 100% силе."))) return;
     setBusy(true);
     setErr(null);
     try {
@@ -167,14 +168,14 @@ export default function CraftingPanel({
       }
       if (!minted) {
         // Кнопку НЕ разблокируем: деньги уже отправлены, второй платёж не нужен.
-        setErr('Оплата отправлена, но сеть ещё подтверждает. Платить второй раз НЕ НУЖНО — NFT придёт сам, загляни в кузню через несколько минут.');
+        setErr(trx("Оплата отправлена, но сеть ещё подтверждает. Платить второй раз НЕ НУЖНО — NFT придёт сам, загляни в кузню через несколько минут."));
         return;
       }
       setPaidPending(false);
       setForge(forgeFrom(minted));
       try { window.dispatchEvent(new CustomEvent('hero-inventory-changed', { detail: { reason: 'hydra-mint' } })); } catch { /* ignore */ }
       if (onReload) { try { onReload(); } catch { /* ignore */ } }
-      window.alert('🐉 HydraNFT заминчен ончейн и добавлен в склад героя на 100%!');
+      window.alert(trx("🐉 HydraNFT заминчен ончейн и добавлен в склад героя на 100%!"));
     } catch (e) {
       setErr(e?.data?.error || e?.message || 'Failed');
     } finally {
@@ -367,11 +368,11 @@ export default function CraftingPanel({
         disabled={!(MINT_ENABLED || forge.mintEnabled) || !canMint || busy || paidPending}
         onClick={doMint}
         title={paidPending
-          ? 'Оплата уже отправлена — дождись завершения минта'
+          ? trx("Оплата уже отправлена — дождись завершения минта")
           : (canMint ? t('craftx.hydraMintReady') : t('craftx.hydraMintLocked'))}
       >
         {paidPending
-          ? '⏳ Оплата отправлена — ждём NFT'
+          ? trx("⏳ Оплата отправлена — ждём NFT")
           : !(MINT_ENABLED || forge.mintEnabled)
           ? t('craftx.hydraMintDisabled')
           : (forge.mintGramFee ? t('craftx.hydraMintFee', { fee: forge.mintGramFee }) : 'MINT HydraNFT')}

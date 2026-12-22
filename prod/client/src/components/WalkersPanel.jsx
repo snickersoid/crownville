@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback } from 'react';
 import * as api from '../api';
 import { useT } from '../i18n/index.jsx';
@@ -10,9 +11,9 @@ const SEASON_ORDER = ['spring', 'summer', 'autumn', 'winter'];
 
 function fmt(n) {
   const v = Math.floor(Number(n) || 0);
-  if (v >= 1_000_000_000) return (v / 1_000_000_000).toFixed(2).replace(/\.00$/, '') + ' млрд';
-  if (v >= 1_000_000) return (v / 1_000_000).toFixed(2).replace(/\.00$/, '') + ' млн';
-  if (v >= 1_000) return (v / 1_000).toFixed(1).replace(/\.0$/, '') + 'к';
+  if (v >= 1_000_000_000) return (v / 1_000_000_000).toFixed(2).replace(/\.00$/, '') + (" " + trx("млрд"));
+  if (v >= 1_000_000) return (v / 1_000_000).toFixed(2).replace(/\.00$/, '') + (" " + trx("млн"));
+  if (v >= 1_000) return (v / 1_000).toFixed(1).replace(/\.0$/, '') + trx("к");
   return String(v);
 }
 
@@ -21,9 +22,9 @@ function fmtDur(ms) {
   const d = Math.floor(s / 86400);
   const h = Math.floor((s % 86400) / 3600);
   const m = Math.floor((s % 3600) / 60);
-  if (d > 0) return `${d}д ${h}ч`;
-  if (h > 0) return `${h}ч ${m}м`;
-  return `${m}м`;
+  if (d > 0) return trx("{0}д {1}ч", [d, h]);
+  if (h > 0) return trx("{0}ч {1}м", [h, m]);
+  return trx("{0}м", [m]);
 }
 
 // Живой обратный отсчёт до абсолютного момента (Д ЧЧ:ММ:СС) — для таймеров
@@ -35,7 +36,7 @@ function fmtClock(ms) {
   const m = Math.floor((total % 3600) / 60);
   const sec = total % 60;
   const pad = (x) => String(x).padStart(2, '0');
-  return (d > 0 ? `${d}д ` : '') + `${pad(h)}:${pad(m)}:${pad(sec)}`;
+  return (d > 0 ? (trx("{0}д", [d]) + " ") : '') + `${pad(h)}:${pad(m)}:${pad(sec)}`;
 }
 
 // Лента клана (2026-12-04): «сколько времени назад» и значки ресурсов.
@@ -140,7 +141,13 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
   // кланы, казна) прячем — она уже неактуальна. Флаг живёт ровно текущую зиму:
   // сервер обнуляет siegeVictory со сменой winterKey (walkers.js winterResolvedHeld).
   const siegeOver = !!(st.siegeVictory && st.siegeVictory.won);
+  const rebuild = !!wall.rebuild;
   const armyRatio = walkers.peak > 0 ? Math.min(1, (wall.power || 0) / walkers.peak) : 0;
+
+  // Обветшавшая Стена (22.12.2026): вид зависит от того, сколько уже восстановили.
+  const wallStage = wallHolds ? 'strong' : armyRatio < 0.4 ? 'ruin' : 'repair';
+  const wallArt = { ruin: '/assets/wall-ruin.jpg', repair: '/assets/wall-repair.jpg', strong: '/assets/wall-strong.jpg' }[wallStage];
+  const pc = (x) => Math.round((Number(x) || 0) * 100);
 
   // ── Живые таймеры (Олег 2026-09-07) ──────────────────────────────────────────
   // Смена сезона: seasonEndsAt — абсолютный ms конца текущего сезона.
@@ -230,9 +237,11 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
             <div className="walkers-season-detail__body">{t(`wpx.seasonDetail_${openSeason}`)}</div>
           </div>
         )}
-        <div className="walkers-note">
-          {t(openSeason ? 'wpx.seasonsTapHint' : 'wpx.seasonsNote')}
-        </div>
+        {(openSeason || !rebuild) && (
+          <div className="walkers-note">
+            {t(openSeason ? 'wpx.seasonsTapHint' : 'wpx.seasonsNote')}
+          </div>
+        )}
 
         {/* Живые таймеры: смена сезона + примерный приход Ходоков (Олег 2026-09-07) */}
         <div className="walkers-timers">
@@ -333,9 +342,19 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
         })()}
 
         {/* Лор грядущей суровой зимы (Олег 2026-09-07) — прячем после победы */}
-        {!siegeOver && (
+        {!siegeOver && !rebuild && (
           <div className="walkers-lore">
             {t('wpx.winterLore')}
+          </div>
+        )}
+        {!siegeOver && rebuild && (
+          <div className="walkers-ruin">
+            <img key={wallArt} src={wallArt} alt={t('wpx.wallTitle')} className="walkers-ruin__img" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
+            <div className="walkers-ruin__title">{t(`wpx.ruinTitle_${wallStage}`)}</div>
+            {!prepareLocked && (
+              <button type="button" className="walkers-ruin__go" onClick={() => document.getElementById('wall-give')?.scrollIntoView({ behavior: 'smooth', block: 'center' })}>{t('wpx.fortify')}</button>
+            )}
+            <div className="walkers-ruin__text">{t(`wpx.ruinLore_${wallStage}`)}</div>
           </div>
         )}
 
@@ -356,15 +375,21 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
           <div className={`walkers-verdict ${wallHolds ? 'ok' : 'warn'}`}>
             {wallHolds
               ? t('wpx.wallHolds')
-              : (wall.holdsWithDrakaris
+              : (wall.holdsWithDrakaris && !rebuild
                   ? t('wpx.wallEdge')
                   : t('wpx.wallWeak', { need: fmt(Math.max(0, (walkers.peak || 0) - (wall.power || 0))) }))}
           </div>
           {siege && (
             <div className="walkers-siege-now">{t('wpx.walkersNow', { cur: fmt(walkers.current), peak: fmt(walkers.peak), wave: (walkers.level || 0) + 1 })}</div>
           )}
+          {rebuild && wall.losses && (
+            <div className="walkers-losses">
+              <div><b>{t('wpx.lossHeld')}</b> {t('wpx.lossRow', { paid: pc(wall.losses.held.paid), unpaid: pc(wall.losses.held.unpaid) })}</div>
+              <div><b>{t('wpx.lossFell')}</b> {t('wpx.lossRow', { paid: pc(wall.losses.fell.paid), unpaid: pc(wall.losses.fell.unpaid) })}</div>
+            </div>
+          )}
           <div className="walkers-note walkers-note--tight">{t('wpx.wallResHint')}</div>
-          <div className="walkers-res-row">
+          <div className="walkers-res-row" id="wall-give">
             <input
               type="number" min="0" inputMode="numeric" placeholder={t('wpx.phFood')}
               value={wallFood} onChange={(e) => setWallFood(e.target.value)}
@@ -421,7 +446,7 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
               ) : tr.satisfied ? (
                 <div className="walkers-tribute__body">
                   {t('wpx.tributePaid', { paid: fmt(tr.paid), required: fmt(tr.required) })}
-                  {tr.leagueName ? <> · {tr.leagueIcon || ''} {tr.leagueName}</> : null}). {t('wpx.tributePaidTail')}
+                  {tr.leagueName ? <> · {tr.leagueIcon || ''} {tr.leagueName}</> : null}). {rebuild ? t('wpx.ruinPaidTail') : t('wpx.tributePaidTail')}
                   {tr.hasSpear && (
                     <div className="walkers-tribute__staff">
                       <img src="/assets/walker-spear.png" alt="" className="walkers-staff-icon" />
@@ -439,7 +464,7 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
                 <div className="walkers-tribute__body">
                   {t('wpx.tributeNeed1')} <b>{fmt(tr.remaining)}</b> {t('wpx.tributeNeed2', { required: fmt(tr.required) })}
                   {tr.leagueName ? <> {t('wpx.tributeForLeague')} {tr.leagueIcon || ''} {tr.leagueName}</> : null}).
-                  {' '}{t('wpx.tributeNeedTail', { pct: Math.round((tr.plunderFrac || 0.5) * 100) })}
+                  {' '}{rebuild && wall.losses ? t('wpx.ruinNeedTail', { held: pc(wall.losses.held.unpaid), fell: pc(wall.losses.fell.unpaid) }) : t('wpx.tributeNeedTail', { pct: Math.round((tr.plunderFrac || 0.5) * 100) })}
                   <div className="walkers-tribute__reward">
                     <img src="/assets/walker-spear.png" alt="" className="walkers-staff-icon" />
                     <span>{t('wpx.spearRewardPre')} <b>{rn.spear || t('wpx.walkerSpear')}</b> {t('wpx.spearRewardPost')}</span>
@@ -495,7 +520,7 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
             <div className="walkers-card walkers-clanwall">
               <div className="walkers-card__title">{t('wpx.clanWallTitle')}</div>
               <div className="walkers-tribute__body">
-                {t('wpx.clanWallBody', { maxExtra: Math.round((raid.clanMaxExtra || 0.4) * 100), worstBonus: Math.round((raid.worstBonus || 0.15) * 100) })}
+                {rebuild ? t('wpx.ruinClan') : t('wpx.clanWallBody', { maxExtra: Math.round((raid.clanMaxExtra || 0.4) * 100), worstBonus: Math.round((raid.worstBonus || 0.15) * 100) })}
               </div>
 
               {tr.clanless ? (
@@ -505,7 +530,7 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
               ) : myClan ? (
                 <div className={`walkers-verdict ${myClan.isWorst ? 'warn' : myClan.pct >= 100 ? 'ok' : ''}`}>
                   {myClan.isWorst ? '🔥' : myClan.pct >= 100 ? '🛡️' : '📊'} {t('wpx.myClanPre')} <b>{myClan.name}</b> {t('wpx.myClanMid', { pct: myClan.pct, done: fmt(myClan.done), required: fmt(myClan.required) })}
-                  {myClan.isWorst
+                  {myClan.isWorst && !rebuild
                     ? t('wpx.myClanWorst')
                     : myClan.pct >= 100
                       ? t('wpx.myClanOk')
@@ -568,19 +593,16 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
               чтобы можно было принять/отклонить и погасить долг (Дрон 2026-09-19) ── */}
         {Array.isArray(drk.myPendingLoans) && drk.myPendingLoans.length > 0 && (
           <div className="walkers-guard" style={{ marginTop: 10 }}>
-            <div className="walkers-note walkers-note--tight">
-              💳 Держатель Казны Амулета предлагает тебе кредит. Голд придёт на руки; возврат
-              списывается постепенно (не более ~20% твоего голда в сутки — добыча остаётся тебе). Прими или отклони:
-            </div>
+            <div className="walkers-note walkers-note--tight">{trx("💳 Держатель Казны Амулета предлагает тебе кредит. Голд придёт на руки; возврат списывается постепенно (не более ~20% твоего голда в сутки — добыча остаётся тебе). Прими или отклони:")}</div>
             {drk.myPendingLoans.map((pl) => (
               <div key={pl.id} className="walkers-input-row" style={{ alignItems: 'center' }}>
                 <div className="walkers-tribute__board-row" style={{ flex: 1 }}>
-                  🪙 <b>&nbsp;{fmt(pl.amount)}</b> голд <span className="muted">&nbsp;({(((pl.ratePerDay) || 0) * 100).toFixed(2)}%/сут)</span>
+                  🪙 <b>&nbsp;{fmt(pl.amount)}</b>{' '}{trx("голд")}{' '}<span className="muted">{' '}{trx("({0}%/сут)", [(((pl.ratePerDay) || 0) * 100).toFixed(2)])}</span>
                 </div>
                 <button className="walkers-guard__rent" disabled={busy}
-                  onClick={() => run(() => api.treasuryRespondLoan(pl.id, true), 'Кредит принят')}>Принять</button>
+                  onClick={() => run(() => api.treasuryRespondLoan(pl.id, true), trx("Кредит принят"))}>{trx("Принять")}</button>
                 <button className="walkers-guard__transfer" disabled={busy}
-                  onClick={() => run(() => api.treasuryRespondLoan(pl.id, false), 'Отклонено')}>Отклонить</button>
+                  onClick={() => run(() => api.treasuryRespondLoan(pl.id, false), trx("Отклонено"))}>{trx("Отклонить")}</button>
               </div>
             ))}
           </div>
@@ -588,10 +610,7 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
 
         {Array.isArray(drk.myTreasuryLoans) && drk.myTreasuryLoans.length > 0 && (
           <div className="walkers-guard" style={{ marginTop: 10 }}>
-            <div className="walkers-note walkers-note--tight">
-              💳 Твои кредиты Казны Амулета. Возврат списывается сам (не более ~20% голда в сутки —
-              добыча остаётся тебе), но можно погасить и досрочно — полностью или частью.
-            </div>
+            <div className="walkers-note walkers-note--tight">{trx("💳 Твои кредиты Казны Амулета. Возврат списывается сам (не более ~20% голда в сутки — добыча остаётся тебе), но можно погасить и досрочно — полностью или частью.")}</div>
             {drk.myTreasuryLoans.map((l) => {
               const paid = Number(l.repaidTotal) || 0;
               const owed = Number(l.owed) || 0;
@@ -600,23 +619,23 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
               const amt = Math.floor(Number(treasRepayAmt[l.id]) || 0);
               return (
                 <div key={l.id} style={{ margin: '8px 0', padding: '8px 10px', borderRadius: 8, background: 'rgba(224,122,95,.06)', border: '1px solid rgba(224,122,95,.3)' }}>
-                  <div className="walkers-tribute__board-row">🪙 Долг: <b style={{ color: '#e07a5f' }}>&nbsp;{fmt(owed)}</b> <span className="muted">&nbsp;(взято {fmt(l.principal)})</span></div>
+                  <div className="walkers-tribute__board-row">{trx("🪙 Долг:")}{' '}<b style={{ color: '#e07a5f' }}>&nbsp;{fmt(owed)}</b> <span className="muted">{' '}{trx("(взято {0})", [fmt(l.principal)])}</span></div>
                   <div style={{ margin: '6px 0 4px', height: 10, borderRadius: 6, background: 'rgba(140,140,140,.25)', overflow: 'hidden' }}>
                     <div style={{ width: `${pct}%`, height: '100%', background: 'linear-gradient(90deg,#6fbf73,#4caf50)', transition: 'width .3s' }} />
                   </div>
-                  <div style={{ fontSize: 11, color: '#9ccc9e', marginBottom: 6 }}>Погашено: {fmt(paid)} ({pct}%)</div>
+                  <div style={{ fontSize: 11, color: '#9ccc9e', marginBottom: 6 }}>{trx("Погашено: {0} ({1}%)", [fmt(paid), pct])}</div>
                   <div className="walkers-input-row" style={{ alignItems: 'center' }}>
                     <input
-                      type="number" min="1" inputMode="numeric" placeholder="Сумма (пусто = весь долг)"
+                      type="number" min="1" inputMode="numeric" placeholder={trx("Сумма (пусто = весь долг)")}
                       value={treasRepayAmt[l.id] || ''}
                       onChange={(e) => setTreasRepayAmt((m) => ({ ...m, [l.id]: e.target.value }))}
                     />
                     <button className="walkers-guard__rent" disabled={busy}
                       onClick={() => run(
                         () => api.treasuryRepayLoan(l.id, amt > 0 ? amt : null),
-                        (r) => r?.closed ? 'Кредит погашен полностью' : `Погашено ${fmt(r?.paid)} голд`,
+                        (r) => r?.closed ? trx("Кредит погашен полностью") : trx("Погашено {0} голд", [fmt(r?.paid)]),
                       ).then(() => setTreasRepayAmt((m) => ({ ...m, [l.id]: '' })))}>
-                      {amt > 0 ? 'Погасить' : 'Погасить весь долг'}
+                      {amt > 0 ? trx("Погасить") : trx("Погасить весь долг")}
                     </button>
                   </div>
                 </div>

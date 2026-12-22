@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useT } from '../i18n/index.jsx';
 
 const TROOP_TYPES = ['infantry', 'archers', 'cavalry', 'catapults'];
@@ -35,9 +36,9 @@ export function normalizeTournamentReport(data) {
     const reason = data.forfeitReason || data.reason;
     let forfeitReasonLabel = data.forfeitReasonLabel;
     if (!forfeitReasonLabel) {
-      if (reason === 'timeout') forfeitReasonLabel = 'таймаут (соперник не ответил за 24 ч)';
-      else if (reason === 'reject') forfeitReasonLabel = 'отказ от боя';
-      else forfeitReasonLabel = 'техническое завершение';
+      if (reason === 'timeout') forfeitReasonLabel = trx("таймаут (соперник не ответил за 24 ч)");
+      else if (reason === 'reject') forfeitReasonLabel = trx("отказ от боя");
+      else forfeitReasonLabel = trx("техническое завершение");
     }
     return {
       kind: 'forfeit',
@@ -46,8 +47,8 @@ export function normalizeTournamentReport(data) {
       role: data.role,
       ratingDelta: data.ratingDelta ?? data.myDelta,
       ratingExplain: data.ratingExplain || (won
-        ? `Тех. победа (${forfeitReasonLabel}). Войска и ресурсы не теряются.`
-        : `Тех. поражение (${forfeitReasonLabel}). Штраф рейтинга. Войска и ресурсы не теряются.`),
+        ? trx("Тех. победа ({0}). Войска и ресурсы не теряются.", [forfeitReasonLabel])
+        : trx("Тех. поражение ({0}). Штраф рейтинга. Войска и ресурсы не теряются.", [forfeitReasonLabel])),
       myPower: data.myPower ?? data.ownPower,
       enemyPower: data.enemyPower ?? data.enemyPowerBattle,
       forfeitReason: reason,

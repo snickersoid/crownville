@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useEffect, useMemo, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { getHeroArtifacts, equipArtifact, unequipArtifact, buyArtifact, forgeArtifacts, forgeAllArtifacts, burnLegendaryArtifacts, meltLegendaryArtifacts, transferToHydra, transferBatchToHydra } from '../api';
@@ -203,7 +204,7 @@ function ArtifactCard({ art, catalog, onAction, actionLabel, actionDisabled, act
           {isHydra && (
             <>
               <div className="art-bonus-line" style={{ color: '#ffa83a', fontWeight: 700 }}>
-                <span className="art-bonus-line__label">🐉 {t('hero.hydraAura', { defaultValue: 'Аура HydraNFT (макс. на 10 ур. героя)' })}</span>
+                <span className="art-bonus-line__label">🐉 {trx("Аура HydraNFT (макс. на 10 ур. героя)")}</span>
               </div>
               {(HYDRA_AURA_BY_TYPE[art.gradation || art.kind] || []).map((b, i) => (
                 <BonusLine key={'aura' + i} bonus={b} bonusStack={bonusStack} t={t} />
@@ -844,12 +845,12 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
                   className="hydra-select-bar__start"
                   onClick={() => { setHydraMode(true); setHydraSel([]); }}
                 >
-                  {t('hero.artifacts.hydraPick', { defaultValue: '🐉 Выбрать легендарки для HydraNFT (до 10)' })}
+                  {trx("🐉 Выбрать легендарки для HydraNFT (до 10)")}
                 </button>
               ) : (
                 <>
                   <div className="hydra-select-bar__count">
-                    {t('hero.artifacts.hydraSelected', { count: hydraSel.length, max: HYDRA_MAX_SELECT, defaultValue: `Выбрано ${hydraSel.length} / ${HYDRA_MAX_SELECT}` })}
+                    {trx("Выбрано {0} / {1}", [hydraSel.length, HYDRA_MAX_SELECT])}
                   </div>
                   <div className="hydra-select-bar__actions">
                     <button type="button" className="hydra-select-bar__cancel" onClick={exitHydraMode} disabled={busyAction}>
@@ -861,25 +862,25 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
                       disabled={hydraSel.length === 0 || busyAction}
                       onClick={() => setHydraConfirm('confirm')}
                     >
-                      {t('hero.artifacts.hydraMint', { defaultValue: '🐉 На чеканку HydraNFT' })}
+                      {trx("🐉 На чеканку HydraNFT")}
                     </button>
                   </div>
                 </>
               )}
               {hydraMode && (
                 <div className="hydra-select-bar__hint">
-                  {t('hero.artifacts.hydraHint', { defaultValue: 'Отметь галочкой одетые и лежащие в инвентаре легендарки — они уйдут в Кузню на чеканку HydraNFT.' })}
+                  {trx("Отметь галочкой одетые и лежащие в инвентаре легендарки — они уйдут в Кузню на чеканку HydraNFT.")}
                 </div>
               )}
               {hydraMode && topKinds.length > 0 && (
                 <div className="hydra-top-picker">
-                  <span className="hydra-top-picker__label">{t('hero.artifacts.hydraTopLabel', { defaultValue: 'Сверху:' })}</span>
+                  <span className="hydra-top-picker__label">{trx("Сверху:")}</span>
                   <button
                     type="button"
                     className={`hydra-top-picker__chip ${!activeTop ? 'hydra-top-picker__chip--on' : ''}`}
                     onClick={() => setHydraTop(null)}
                   >
-                    {t('hero.artifacts.hydraTopAll', { defaultValue: 'Все' })}
+                    {trx("Все")}
                   </button>
                   {topKinds.map(([kind, n]) => (
                     <button
@@ -1019,7 +1020,7 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
               )}
               {isHydra && (
                 <div className="art-action-sheet__note">
-                  {t('hero.artifacts.hydraNftNote', { defaultValue: '🐉 HydraNFT — легендарный NFT-артефакт на 100% номинала. Одевается на героя как обычный артефакт.' })}
+                  {trx("🐉 HydraNFT — легендарный NFT-артефакт на 100% номинала. Одевается на героя как обычный артефакт.")}
                 </div>
               )}
             </div>
@@ -1034,36 +1035,29 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
             {hydraConfirm === 'confirm' ? (
               <>
                 <div className="art-slot-popover__header">
-                  <strong>{t('hero.artifacts.hydraConfirmTitle', { defaultValue: '🐉 Чеканка HydraNFT' })}</strong>
+                  <strong>{trx("🐉 Чеканка HydraNFT")}</strong>
                   <button className="art-slot-popover__close" onClick={() => setHydraConfirm(null)}>✕</button>
                 </div>
                 <div className="hydra-confirm__body">
-                  {t('hero.artifacts.hydraConfirmBody', {
-                    count: hydraSel.length,
-                    gold: hydraSel.length * 10000,
-                    defaultValue: `Передать выбранные легендарки (${hydraSel.length} шт.) на чеканку HydraNFT? Одетые будут сняты и уйдут в Кузню. Стоимость переноса: ${hydraSel.length * 10000} золота.`,
-                  })}
+                  {trx("Передать выбранные легендарки ({0} шт.) на чеканку HydraNFT? Одетые будут сняты и уйдут в Кузню. Стоимость переноса: {1} золота.", [hydraSel.length, hydraSel.length * 10000])}
                 </div>
                 <div className="hydra-confirm__actions">
                   <button type="button" className="hydra-select-bar__cancel" disabled={busyAction} onClick={() => setHydraConfirm(null)}>
                     {t('common.cancel', { defaultValue: 'Отмена' })}
                   </button>
                   <button type="button" className="hydra-select-bar__go" disabled={busyAction || hydraSel.length === 0} onClick={doHydraBatch}>
-                    {t('hero.artifacts.hydraConfirmYes', { defaultValue: '✅ Согласен, чеканить' })}
+                    {trx("✅ Согласен, чеканить")}
                   </button>
                 </div>
               </>
             ) : (
               <>
                 <div className="art-slot-popover__header">
-                  <strong>{t('hero.artifacts.hydraDoneTitle', { defaultValue: '🐉 Передано в Кузню' })}</strong>
+                  <strong>{trx("🐉 Передано в Кузню")}</strong>
                   <button className="art-slot-popover__close" onClick={() => setHydraConfirm(null)}>✕</button>
                 </div>
                 <div className="hydra-confirm__body">
-                  {t('hero.artifacts.hydraDoneBody', {
-                    count: hydraConfirm.done,
-                    defaultValue: `Легендарок передано в Кузню: ${hydraConfirm.done}. Открой вкладку «Кузня» → HydraNFT, чтобы завершить чеканку.`,
-                  })}
+                  {trx("Легендарок передано в Кузню: {0}. Открой вкладку «Кузня» → HydraNFT, чтобы завершить чеканку.", [hydraConfirm.done])}
                 </div>
                 <div className="hydra-confirm__actions">
                   <button type="button" className="hydra-select-bar__go" onClick={() => setHydraConfirm(null)}>
@@ -1153,9 +1147,7 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
               lineHeight: 1.5,
             }}>
               <div style={{ opacity: 0.85, marginBottom: 4 }}>
-                {t('hero.artifacts.forgeRatesTitle', {
-                  defaultValue: 'Шанс успешного объединения:',
-                })}
+                {trx("Шанс успешного объединения:")}
               </div>
               <div style={{ display: 'flex', flexWrap: 'wrap', gap: 10 }}>
                 <span><span style={{ color: rarityColor('common') }}>●</span> → {Math.round((rates.common ?? 1) * 100)}%</span>
@@ -1164,9 +1156,7 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
                 <span><span style={{ color: rarityColor('epic') }}>●</span> → {Math.round((rates.epic ?? 1) * 100)}%</span>
               </div>
               <div style={{ opacity: 0.7, marginTop: 4, fontSize: 11 }}>
-                {t('hero.artifacts.forgeRatesNote', {
-                  defaultValue: 'При неудаче все материалы сгорают без результата.',
-                })}
+                {trx("При неудаче все материалы сгорают без результата.")}
               </div>
             </div>
           )}
@@ -1243,11 +1233,11 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
               }}>
                 <div style={{ fontWeight: 600, marginBottom: 6 }}>{t('hero.artifacts.burnTitle', { defaultValue: 'Легендарные артефакты' })}</div>
                 <div style={{ fontSize: 12, opacity: 0.85, marginBottom: 8 }}>
-                  {meltOff ? t('hero.artifacts.meltOffHint') : t('hero.artifacts.legendaryActionsHint', { defaultValue: 'Выбери легендарки. 3 → реролл в новую легендарку, либо переплавь любое число в ресурсы.' })}
+                  {meltOff ? t('hero.artifacts.meltOffHint') : trx("Выбери легендарки. 3 → реролл в новую легендарку, либо переплавь любое число в ресурсы.")}
                 </div>
                 {meltReady && (
                   <div style={{ fontSize: 12, marginBottom: 8, color: '#ffd27a' }}>
-                    {t('hero.artifacts.meltPreview', { defaultValue: 'Переплавка даст' })}: +{total.gold} 🪙  +{total.food} 🍖  +{total.wood} 🪵  +{total.ore} ⛏️
+                    {trx("Переплавка даст")}: +{total.gold} 🪙  +{total.food} 🍖  +{total.wood} 🪵  +{total.ore} ⛏️
                   </div>
                 )}
                 <div className="art-forge__selected" style={{ gap: 8, flexWrap: 'wrap' }}>
@@ -1258,7 +1248,7 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
                     disabled={!meltReady || busyAction}
                     onClick={doMeltLegendary}
                   >
-                    {t('hero.artifacts.meltBtn', { defaultValue: '🔥 Переплавить в ресурсы' })}
+                    {trx("🔥 Переплавить в ресурсы")}
                   </button>}
                   <button
                     type="button"
@@ -1399,12 +1389,12 @@ export default function HeroArtifacts({ heroId, heroConfig, onStateChange }) {
             <div key={setId} className={`art-set ${s.activeStage ? 'art-set--active' : ''}`}>
               <div className="art-set__header">
                 <strong>{s.name}</strong>
-                <span className="art-set__pieces">{s.pieces} pcs</span>
+                <span className="art-set__pieces">{trx('{0} pcs', [s.pieces])}</span>
               </div>
               <div className="art-set__desc">{s.description}</div>
               {s.stages.map((stage, i) => (
                 <div key={i} className={`art-set__stage ${s.pieces >= stage.pieces ? 'art-set__stage--on' : ''}`}>
-                  <span className="art-set__stage-req">{stage.pieces} pcs ·</span>
+                  <span className="art-set__stage-req">{trx('{0} pcs', [stage.pieces])} ·</span>
                   {stage.bonuses.map((b, j) => (
                     <span key={j} className="art-set__stage-bonus">
                       +{b.value}% {t('hero.effects.' + b.type, { defaultValue: b.type })}
@@ -1481,7 +1471,7 @@ function ForgeResultBanner({ result, onClose, t }) {
               result.kind === 'success' ? 'Forge succeeded'
               : result.kind === 'batch' ? 'Сплавить всё'
               : result.kind === 'fail' ? 'Forge failed'
-              : result.kind === 'unknown' ? 'Unexpected response'
+              : result.kind === 'unknown' ? trx("Неожиданный ответ ({0})", [200])
               : 'Forge error',
           })}
         </div>

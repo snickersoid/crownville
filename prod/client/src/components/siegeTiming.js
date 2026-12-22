@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 // Единый расчёт таймеров Осады/Ходоков — тот же, что в WalkersPanel (раздел
 // «Ходоки»), чтобы обратный отсчёт на титульном баннере и на странице «Осада»
 // совпадал секунда-в-секунду с разделом Ходоки (задача Olegka 2026-09-16).
@@ -11,7 +12,7 @@ export function fmtClock(ms) {
   const m = Math.floor((total % 3600) / 60);
   const sec = total % 60;
   const pad = (x) => String(x).padStart(2, '0');
-  return (d > 0 ? `${d}д ` : '') + `${pad(h)}:${pad(m)}:${pad(sec)}`;
+  return (d > 0 ? (trx("{0}д", [d]) + " ") : '') + `${pad(h)}:${pad(m)}:${pad(sec)}`;
 }
 
 // Из публичного состояния /api/walkers/state и текущего времени считает:
