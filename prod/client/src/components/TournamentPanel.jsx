@@ -1,3 +1,4 @@
+import { trx, dloc } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import {
   getTournamentState,
@@ -31,7 +32,7 @@ function formatNumber(n) {
 function formatDuration(sec, t) {
   const u = t
     ? { d: t('tpx.unitD'), h: t('tpx.unitH'), m: t('tpx.unitM'), s: t('tpx.unitS') }
-    : { d: 'д', h: 'ч', m: 'м', s: 'с' };
+    : { d: trx("д"), h: trx("ч"), m: trx("м"), s: trx("с") };
   if (sec <= 0) return `0${u.s}`;
   const d = Math.floor(sec / 86400);
   const h = Math.floor((sec % 86400) / 3600);
@@ -622,7 +623,7 @@ export default function TournamentPanel({ onClose, telegramId }) {
                 {history.map((h) => (
                   <div key={h.id} className="tournament-history-row">
                     <div className="tournament-history-row__title">
-                      {new Date(h.startedAt * 1000).toLocaleDateString()} — {new Date(h.endedAt * 1000).toLocaleDateString()}
+                      {new Date(h.startedAt * 1000).toLocaleDateString(dloc())} — {new Date(h.endedAt * 1000).toLocaleDateString(dloc())}
                     </div>
                     <div className="tournament-history-row__meta">
                       {t('tpx.participants')} {h.participantCount} · {t('tpx.prizePoolShort')} {h.prizeSum} GRAM
@@ -630,7 +631,7 @@ export default function TournamentPanel({ onClose, telegramId }) {
                     <div className="tournament-history-row__winners">
                       {h.winners.slice(0, 3).map((w, i) => (
                         <div key={w.playerId}>
-                          {MEDAL[i]} {w.name} — {w.prize} GRAM ({w.rating} rating)
+                          {MEDAL[i]} {w.name} — {w.prize} GRAM ({trx('{0} rating', [w.rating])})
                         </div>
                       ))}
                     </div>
@@ -756,8 +757,8 @@ function formatTournamentWl(entry, t) {
       ? t('tpx.wlTitleWithWalkovers', { wins, walkovers, losses })
       : t('tpx.wlTitle', { wins, losses }))
     : (walkovers > 0
-      ? `${wins} побед в бою, ${walkovers} тех. (отказ/тайм-аут), ${losses} пораж.`
-      : `${wins} побед в бою · ${losses} пораж.`);
+      ? trx("{0} побед в бою, {1} тех. (отказ/тайм-аут), {2} пораж.", [wins, walkovers, losses])
+      : trx("{0} побед в бою · {1} пораж.", [wins, losses]));
   const label = walkovers > 0 ? `${wins}+${walkovers}T-${losses}` : `${wins}-${losses}`;
   return { label, title, wins, walkovers, losses };
 }

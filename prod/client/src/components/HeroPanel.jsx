@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect } from 'react';
 import { formatNumber, formatTime } from '../utils';
 import { getServerNow } from '../hooks/useGame';
@@ -222,13 +223,13 @@ function HeroDetail({ hero, state, now, resources, tons, herohouseLevel, onUpgra
             className="hero-detail__nav-btn"
             onClick={onPrev}
             disabled={!hasPrev}
-            title={t('hero.prevHero', { defaultValue: 'Предыдущий герой' })}
+            title={trx("Предыдущий герой")}
           >◀</button>
           <button
             className="hero-detail__nav-btn"
             onClick={onNext}
             disabled={!hasNext}
-            title={t('hero.nextHero', { defaultValue: 'Следующий герой' })}
+            title={trx("Следующий герой")}
           >▶</button>
         </div>
       </div>
@@ -340,7 +341,7 @@ function HeroDetail({ hero, state, now, resources, tons, herohouseLevel, onUpgra
                 </button>
               </div>
               <div className="hero-pay-choice__hint">
-                {formatNumber(Math.round(goldRate))} 🪙 = 1 GRAM{goldPerTon?.stable ? ' · курс стабилен → дешевле' : ''}
+                {formatNumber(Math.round(goldRate))} 🪙 = 1 GRAM{goldPerTon?.stable ? (" " + trx("· курс стабилен → дешевле")) : ''}
               </div>
             </div>
           )}
@@ -407,16 +408,16 @@ function HeroDetail({ hero, state, now, resources, tons, herohouseLevel, onUpgra
             <div className="hero-relikt-modal__title">{t('hero.relikt.title', { defaultValue: 'NFT Relikt' })}</div>
             {reliktKinds && reliktKinds.both && (
               <div className="hero-relikt-modal__switch">
-                <div className="hero-relikt-modal__switch-hint">{t('hero.relikt.switchHint', { defaultValue: 'У тебя есть меч и щит — в бою активен один. Выбери:' })}</div>
+                <div className="hero-relikt-modal__switch-hint">{trx("У тебя есть меч и щит — в бою активен один. Выбери:")}</div>
                 <div className="hero-relikt-modal__switch-btns">
                   <button
                     className={'hero-relikt-modal__btn ' + (viewKind === 'sword' ? 'hero-relikt-modal__btn--on' : '')}
                     onClick={() => switchReliktKind('sword')}
-                  >{viewKind === 'sword' ? '✅ ' : ''}⚔️ {t('hero.relikt.sword', { defaultValue: 'Меч' })}</button>
+                  >{viewKind === 'sword' ? '✅ ' : ''}⚔️ {trx("Меч")}</button>
                   <button
                     className={'hero-relikt-modal__btn ' + (viewKind === 'shield' ? 'hero-relikt-modal__btn--on' : '')}
                     onClick={() => switchReliktKind('shield')}
-                  >{viewKind === 'shield' ? '✅ ' : ''}🛡️ {t('hero.relikt.shield', { defaultValue: 'Щит' })}</button>
+                  >{viewKind === 'shield' ? '✅ ' : ''}🛡️ {trx("Щит")}</button>
                 </div>
               </div>
             )}
@@ -425,17 +426,17 @@ function HeroDetail({ hero, state, now, resources, tons, herohouseLevel, onUpgra
                 <img className="hero-relikt-modal__img" src={modalReliktUrl} alt="NFT Relikt" draggable="false" />
                 <div className="hero-relikt-modal__desc">
                   {reliktEquipped
-                    ? t('hero.relikt.equippedOn', { defaultValue: 'Реликт надет на этого героя.' })
-                    : t('hero.relikt.equipHint', { defaultValue: 'Надеть реликт на этого героя?' })}
+                    ? trx("Реликт надет на этого героя.")
+                    : trx("Надеть реликт на этого героя?")}
                 </div>
                 <div className="hero-relikt-modal__actions">
                   {reliktEquipped ? (
                     <button className="hero-relikt-modal__btn hero-relikt-modal__btn--off" onClick={unequipRelikt}>
-                      {t('hero.relikt.unequip', { defaultValue: 'Снять' })}
+                      {trx("Снять")}
                     </button>
                   ) : (
                     <button className="hero-relikt-modal__btn hero-relikt-modal__btn--on" onClick={equipRelikt}>
-                      {t('hero.relikt.equip', { defaultValue: 'Надеть' })}
+                      {trx("Надеть")}
                     </button>
                   )}
                   <button className="hero-relikt-modal__btn" onClick={() => setReliktDialog(false)}>
@@ -446,7 +447,7 @@ function HeroDetail({ hero, state, now, resources, tons, herohouseLevel, onUpgra
             ) : (
               <>
                 <div className="hero-relikt-modal__desc">
-                  {t('hero.relikt.none', { defaultValue: 'У вас нет NFT Relikt. Он появляется в Складе → Артефакты.' })}
+                  {trx("У вас нет NFT Relikt. Он появляется в Складе → Артефакты.")}
                 </div>
                 <div className="hero-relikt-modal__actions">
                   <button className="hero-relikt-modal__btn" onClick={() => setReliktDialog(false)}>

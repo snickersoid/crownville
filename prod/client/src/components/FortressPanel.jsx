@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useRef } from 'react';
 import { formatNumber, formatTime } from '../utils';
 import { getServerNow } from '../hooks/useGame';
@@ -211,7 +212,7 @@ export default function FortressPanel({
                   color: anyBad ? '#ff8a80' : (allFull ? '#a5d6a7' : '#ccc'),
                 }}
               >
-                <span>{t('fortress.garrisonStatus') || 'Гарнизон:'}</span>
+                <span>{t('fortress.garrisonStatus') || trx("Гарнизон:")}</span>
                 {maxGarrison > 0 && (
                   <span style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}>
                     <GameIcon icon="/uploads/icon_troop_archers.png" size={14} />
@@ -226,11 +227,11 @@ export default function FortressPanel({
                 )}
                 {anyBad && (
                   <span style={{ marginLeft: 'auto', fontStyle: 'italic', fontSize: 11 }}>
-                    ⚠ {t('fortress.fillAllPrompt') || 'Заполни башни для бонуса к обороне'}
+                    ⚠ {t('fortress.fillAllPrompt') || trx("Заполни башни для бонуса к обороне")}
                   </span>
                 )}
                 {allFull && !anyBad && (
-                  <span style={{ marginLeft: 'auto', fontSize: 11 }}>✓ {t('fortress.garrisonFull') || 'Башни заполнены'}</span>
+                  <span style={{ marginLeft: 'auto', fontSize: 11 }}>✓ {t('fortress.garrisonFull') || trx("Башни заполнены")}</span>
                 )}
               </div>
             );

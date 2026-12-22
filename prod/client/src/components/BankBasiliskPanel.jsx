@@ -1,3 +1,4 @@
+import { trx, dloc } from '../i18n/tx.js';
 // Окно «Хранитель Сокровищ» / Квест «Спящий Василиск» — поход в пещеру Василиска.
 // Перенос со стейджа на ПРОД (задача Олега 2026-08-18).
 //
@@ -134,7 +135,7 @@ export default function BankBasiliskPanel({ onClose, onReload }) {
   const canEnter = state?.canEnter !== false;
   const nextEntryAt = state?.nextEntryAt || 0;
   const nextEntryStr = nextEntryAt
-    ? new Date(nextEntryAt * 1000).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+    ? new Date(nextEntryAt * 1000).toLocaleString(dloc(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
     : null;
   const secLeft = nextEntryAt ? nextEntryAt - nowTs : 0;
   const countdownStr = (!canEnter && nextEntryAt && secLeft > 0) ? fmtCountdown(secLeft, t) : null;
@@ -166,7 +167,7 @@ export default function BankBasiliskPanel({ onClose, onReload }) {
     } catch (e) {
       if (e.data?.error === 'weekly_limit') {
         const d = e.data.nextEntryAt
-          ? new Date(e.data.nextEntryAt * 1000).toLocaleString('ru-RU', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
+          ? new Date(e.data.nextEntryAt * 1000).toLocaleString(dloc(), { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })
           : null;
         setError(d ? t('bbx.errWeeklyReturn', { d }) : t('bbx.errWeekly'));
         load();

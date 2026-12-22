@@ -13,9 +13,16 @@
 // не берём их снова, пока не пройдём почти весь банк. Разгадка открывает
 // следующий шаг (реальный вызов делает родитель по onSolve); о неверном ответе
 // сообщаем родителю через onWrong (он списывает жизнь на сервере).
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { CAVE_RIDDLES, caveRiddleIndicesForLevel } from '../data/caveRiddles';
 import { useT } from '../i18n/index.jsx';
+
+// Загадки на других языках (22.12.2026): те же номера, что в caveRiddles.js.
+const RIDDLE_LOADERS = {
+  en: () => import('../data/riddles/en.json'), uk: () => import('../data/riddles/uk.json'),
+  tr: () => import('../data/riddles/tr.json'), pt: () => import('../data/riddles/pt.json'),
+  es: () => import('../data/riddles/es.json'), ar: () => import('../data/riddles/ar.json'),
+};
 
 // Очередь показанных загадок ведём отдельно по каждому уровню сложности —
 // иначе один общий список быстро «съел» бы маленькую корзину уровня.
@@ -72,14 +79,21 @@ export default function CavePuzzle({
   stage = 'level', level, depthTo, lives = 3, startLives = 3,
   onSolve, onWrong, onCancel, busy,
 }) {
-  const { t } = useT();
+  const { t, lang } = useT();
   // Индекс и сама загадка фиксируются на всё время показа (не меняются при
   // перерисовке) — берём из банка без недавних повторов.
   const lvl0 = level || depthTo || 1;
-  const riddle = useMemo(() => {
-    const idx = pickRiddleIndex(lvl0);
-    return CAVE_RIDDLES[idx] || CAVE_RIDDLES[0];
-  }, [lvl0]);
+  const idx = useMemo(() => pickRiddleIndex(lvl0), [lvl0]);
+  const [bank, setBank] = useState(null); // null — словарь загадок ещё грузится
+  useEffect(() => {
+    let alive = true;
+    const load = RIDDLE_LOADERS[lang];
+    if (!load) { setBank([]); return undefined; }
+    setBank(null);
+    load().then((m) => { if (alive) setBank(m.default || m); }).catch(() => { if (alive) setBank([]); });
+    return () => { alive = false; };
+  }, [lang]);
+  const riddle = bank ? (bank[idx] || CAVE_RIDDLES[idx] || CAVE_RIDDLES[0]) : { q: '…', options: [], answer: -1 };
   const [picked, setPicked] = useState(null);
   const [wrongPicks, setWrongPicks] = useState([]); // индексы уже неверных вариантов
   const [solved, setSolved] = useState(false);

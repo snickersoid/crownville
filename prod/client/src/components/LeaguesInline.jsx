@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect } from 'react';
 import { fetchLeagues, ackLeagueChest } from '../api';
 import GameIcon from './GameIcon';
@@ -260,7 +261,7 @@ export default function LeaguesInline({ onClaimed }) {
                   <div className="rankings-panel__info">
                     <div className="rankings-panel__name">
                       {entry.name}
-                      {entry.isMe && <span className="rankings-panel__badge rankings-panel__badge--me">YOU</span>}
+                      {entry.isMe && <span className="rankings-panel__badge rankings-panel__badge--me">{trx('YOU')}</span>}
                     </div>
                     {entry.clanName && (
                       <div className="rankings-panel__clan">{entry.clanName}</div>

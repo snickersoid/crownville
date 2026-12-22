@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useEffect, useState } from 'react';
 import { getGoldenEggs, convertGoldenEggs, sendGoldenEggsToMiner, sendGoldenEggsToBasilisk } from '../api';
 
@@ -23,7 +24,7 @@ function EggStepper({ value, max, onChange }) {
         style={{ width: 64, textAlign: 'center' }}
       />
       <button type="button" style={stepBtn} disabled={cur >= hi} onClick={() => onChange(Math.min(hi, cur + 1))}>+</button>
-      <button type="button" style={stepBtn} disabled={hi < 1 || cur === hi} onClick={() => onChange(hi)}>Макс</button>
+      <button type="button" style={stepBtn} disabled={hi < 1 || cur === hi} onClick={() => onChange(hi)}>{trx("Макс")}</button>
     </span>
   );
 }
@@ -51,14 +52,14 @@ export default function GoldenEggLab({ onReload }) {
 
   const doSendBsk = async () => {
     if (!canSendBsk) return;
-    if (!window.confirm(`Отправить ${sn} 🌟 в Basilisk? Там их можно продать на рынке за CROWN или отправить в Crown Miner.`)) return;
+    if (!window.confirm(trx("Отправить {0} 🌟 в Basilisk? Там их можно продать на рынке за CROWN или отправить в Crown Miner.", [sn]))) return;
     setBusy(true);
     setErr(null);
     setMsg(null);
     try {
       const d = await sendGoldenEggsToBasilisk(sn);
       setSt((prev) => ({ ...prev, ...d, miner: prev?.miner || null }));
-      setMsg(d.pending ? d.error : `✅ ${d.sent} 🌟 отправлено в Basilisk — продать можно на рынке, вкладка «🌟 Золотые»`);
+      setMsg(d.pending ? d.error : trx("✅ {0} 🌟 отправлено в Basilisk — продать можно на рынке, вкладка «🌟 Золотые»", [d.sent]));
       setSendCount(1);
     } catch (e) {
       setErr(e?.data?.error || e?.message || 'Failed');
@@ -70,14 +71,14 @@ export default function GoldenEggLab({ onReload }) {
 
   const doSend = async () => {
     if (!canSend) return;
-    if (!window.confirm(`Отправить ${sn} 🌟 в Crown Miner? Вернуть обратно нельзя.`)) return;
+    if (!window.confirm(trx("Отправить {0} 🌟 в Crown Miner? Вернуть обратно нельзя.", [sn]))) return;
     setBusy(true);
     setErr(null);
     setMsg(null);
     try {
       const d = await sendGoldenEggsToMiner(sn);
       setSt((prev) => ({ ...prev, ...d, miner: d.miner || prev?.miner || null }));
-      setMsg(d.pending ? d.error : `✅ ${d.sent} 🌟 отправлено в Crown Miner`);
+      setMsg(d.pending ? d.error : trx("✅ {0} 🌟 отправлено в Crown Miner", [d.sent]));
       setSendCount(1);
     } catch (e) {
       setErr(e?.data?.error || e?.message || 'Failed');
@@ -89,14 +90,14 @@ export default function GoldenEggLab({ onReload }) {
 
   const doConvert = async () => {
     if (!canDo) return;
-    if (!window.confirm(`Переработать ${fmt(n * costEggs)} 🥚 и ${fmt(n * costGold)} 🪙 в ${n} золот. яйцо?`)) return;
+    if (!window.confirm(trx("Переработать {0} 🥚 и {1} 🪙 в {2} золот. яйцо?", [fmt(n * costEggs), fmt(n * costGold), n]))) return;
     setBusy(true);
     setErr(null);
     setMsg(null);
     try {
       const d = await convertGoldenEggs(n);
       setSt(d);
-      setMsg(`+${d.converted} 🌟 Золотое яйцо`);
+      setMsg(trx("+{0} 🌟 Золотое яйцо", [d.converted]));
       setCount(1);
       if (onReload) { try { onReload(); } catch { /* ignore */ } }
     } catch (e) {
@@ -108,53 +109,57 @@ export default function GoldenEggLab({ onReload }) {
 
   return (
     <div className="crafting-panel crafting-panel--inline">
-      <div className="crafting-panel__inline-header">🌟 Золотые яйца</div>
+      <div className="crafting-panel__inline-header">{trx("🌟 Золотые яйца")}</div>
       <div className="hydra-forge">
-        <div className="hydra-forge__intro">
-          Переработка яиц: <b>1 Золотое яйцо</b> = <b>{fmt(costEggs)} 🥚</b> + <b>{fmt(costGold)} 🪙</b>
+        <div className="hydra-forge__intro">{trx("Переработка яиц:")}{' '}<b>{trx("1 Золотое яйцо")}</b> = <b>{fmt(costEggs)} 🥚</b> + <b>{fmt(costGold)} 🪙</b>
         </div>
         {err && <div className="crafting-panel__error">{err}</div>}
         {st && (
           <>
-            <div className="hydra-forge__chance-row"><span>🌟 Золотых яиц</span><b>{fmt(st.goldenEggs)}</b></div>
-            <div className="hydra-forge__chance-row"><span>🥚 Яиц</span><b>{fmt(st.basiliskEggs)}</b></div>
-            <div className="hydra-forge__chance-row"><span>🪙 Золота</span><b>{fmt(st.gold)}</b></div>
+            <div className="hydra-forge__chance-row"><span>{trx("🌟 Золотых яиц")}</span><b>{fmt(st.goldenEggs)}</b></div>
+            <div className="hydra-forge__chance-row"><span>{trx("🥚 Яиц")}</span><b>{fmt(st.basiliskEggs)}</b></div>
+            <div className="hydra-forge__chance-row"><span>{trx("🪙 Золота")}</span><b>{fmt(st.gold)}</b></div>
+            {st.craftPerDay != null && (
+              <div className="hydra-forge__chance-row"><span>{trx("🔬 Сегодня осталось (лаборатория ур. {0})", [st.labLevel])}</span><b>{trx("{0} из {1}", [fmt(st.craftLeft), fmt(st.craftPerDay)])}</b></div>
+            )}
             <div className="hydra-forge__chance-row">
-              <span>Количество (макс. {maxCount})</span>
+              <span>{trx("Количество (макс. {0})", [maxCount])}</span>
               <EggStepper value={count} max={maxCount} onChange={setCount} />
             </div>
           </>
         )}
         <button type="button" className="hydra-forge__mint" disabled={!canDo} onClick={doConvert}>
-          {busy ? '⏳' : `Переработать: ${fmt(n * costEggs)} 🥚 + ${fmt(n * costGold)} 🪙`}
+          {busy ? '⏳' : trx("Переработать: {0} 🥚 + {1} 🪙", [fmt(n * costEggs), fmt(n * costGold)])}
         </button>
-        {st && maxCount < 1 && <div className="hydra-forge__mint-hint">{st.craftLeft === 0 ? `Сегодня уже готово: лимит ${st.craftPerDay} в сутки` : 'Не хватает яиц или золота'}</div>}
+        {st && maxCount < 1 && <div className="hydra-forge__mint-hint">{st.craftLeft === 0 ? trx("Сегодня уже готово: лимит {0} в сутки", [st.craftPerDay]) : trx("Не хватает яиц или золота")}</div>}
+        {Array.isArray(st?.craftByLab) && st.labLevel < st.craftByLab.length - 1 && (
+          <div className="hydra-forge__mint-hint">{trx("Лаборатория ур. {0} даст {1} 🌟 в сутки, ур. {2} — {3}", [st.labLevel + 1, st.craftByLab[st.labLevel + 1], st.craftByLab.length - 1, st.craftByLab[st.craftByLab.length - 1]])}</div>
+        )}
 
         <div className="hydra-forge__intro" style={{ marginTop: 14 }}>
-          ⛏ <b>Корм для бура в Crown Miner.</b> Каждые игровые сутки (с 22:30 МСК) бур съедает рацион золотых яиц, без корма добыча падает вдвое. Или отправь их в <b>Basilisk</b> и продай на рынке за CROWN.
-        </div>
+          ⛏ <b>{trx("Корм для бура в Crown Miner.")}</b>{' '}{trx("Каждые игровые сутки (с 22:30 МСК) бур съедает рацион золотых яиц, без корма добыча падает вдвое. Или отправь их в")}{' '}<b>Basilisk</b>{' '}{trx("и продай на рынке за CROWN.")}</div>
         {st?.miner && !st.miner.noPlayer && (
           <div className="hydra-forge__chance-row">
-            <span>В Crown Miner</span>
-            <b>{fmt(st.miner.goldEggs)} 🌟 · рацион {fmt(st.miner.ration)}/сут · {st.miner.active ? (st.miner.fed ? 'накормлен' : 'голодный ×0,5') : 'корм ещё не нужен'}</b>
+            <span>{trx("В Crown Miner")}</span>
+            <b>{trx("{0} 🌟 · рацион {1}/сут · {2}", [fmt(st.miner.goldEggs), fmt(st.miner.ration), st.miner.active ? (st.miner.fed ? trx("накормлен") : trx("голодный ×0,5")) : trx("корм ещё не нужен")])}</b>
           </div>
         )}
-        {st?.miner?.noPlayer && <div className="hydra-forge__mint-hint">Сначала зайди в Crown Miner (@CrownMinerBot) — у тебя там ещё нет шахты.</div>}
-        {st?.pendingToMiner > 0 && <div className="hydra-forge__mint-hint">В пути в Crown Miner: {fmt(st.pendingToMiner)} 🌟</div>}
+        {st?.miner?.noPlayer && <div className="hydra-forge__mint-hint">{trx("Сначала зайди в Crown Miner (@CrownMinerBot) — у тебя там ещё нет шахты.")}</div>}
+        {st?.pendingToMiner > 0 && <div className="hydra-forge__mint-hint">{trx("В пути в Crown Miner: {0} 🌟", [fmt(st.pendingToMiner)])}</div>}
         {st && (
           <div className="hydra-forge__chance-row">
-            <span>Отправить (есть {fmt(st.goldenEggs)})</span>
+            <span>{trx("Отправить (есть {0})", [fmt(st.goldenEggs)])}</span>
             <EggStepper value={sendCount} max={st.goldenEggs} onChange={setSendCount} />
           </div>
         )}
         <button type="button" className="hydra-forge__mint" disabled={!canSend} onClick={doSend}>
-          {busy ? '⏳' : `Отправить в Crown Miner: ${fmt(sn)} 🌟`}
+          {busy ? '⏳' : trx("Отправить в Crown Miner: {0} 🌟", [fmt(sn)])}
         </button>
-        {st && !st.minerEnabled && <div className="hydra-forge__mint-hint">Отправка в Crown Miner временно недоступна</div>}
+        {st && !st.minerEnabled && <div className="hydra-forge__mint-hint">{trx("Отправка в Crown Miner временно недоступна")}</div>}
         <button type="button" className="hydra-forge__mint" style={{ marginTop: 8 }} disabled={!canSendBsk} onClick={doSendBsk}>
-          {busy ? '⏳' : `Отправить в Basilisk (продать): ${fmt(sn)} 🌟`}
+          {busy ? '⏳' : trx("Отправить в Basilisk (продать): {0} 🌟", [fmt(sn)])}
         </button>
-        {st?.pendingToBsk > 0 && <div className="hydra-forge__mint-hint">В пути в Basilisk: {fmt(st.pendingToBsk)} 🌟</div>}
+        {st?.pendingToBsk > 0 && <div className="hydra-forge__mint-hint">{trx("В пути в Basilisk: {0} 🌟", [fmt(st.pendingToBsk)])}</div>}
         {msg && <div className="hydra-forge__mint-hint">{msg}</div>}
       </div>
     </div>

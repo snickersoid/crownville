@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { Component, useState, useEffect, useRef, useCallback } from 'react';
 import ValleyFight from './ValleyFight'; // «Битва за долину»: настоящий PvP в долине (15.12)
 import { startBattle, completeBattle, removeDomeApi, scoutTarget, getScoutStatus, clearScout, startKingBattle, completeKingBattle, solveCaptcha, getOffenders, logClientError } from '../api';
@@ -482,7 +483,7 @@ function CounterWarning({ ci, troopConfig, t }) {
       )}
       {ci.v2 && (
         <div style={{ fontSize: 10.5, lineHeight: 1.35, color: '#b8b8c8', marginTop: 4 }}>
-          {(() => { const v = t('bsx.counterV2Note'); return v && v !== 'bsx.counterV2Note' ? v : 'Контра в бою даёт лишь несколько процентов. Исход решают число войск и их прокачка — смотри строку «Формула боя» выше.'; })()}
+          {(() => { const v = t('bsx.counterV2Note'); return v && v !== 'bsx.counterV2Note' ? v : trx("Контра в бою даёт лишь несколько процентов. Исход решают число войск и их прокачка — смотри строку «Формула боя» выше."); })()}
         </div>
       )}
     </div>
@@ -1276,14 +1277,12 @@ function BattleResult({ battleData, troopConfig, onClose, onReload, onRepair, on
         </div>
         {/* realmark 15.12: это настоящий бой — показать прямо */}
         <div style={{ textAlign: 'center', fontSize: 13, fontWeight: 700, margin: '2px 0 6px', color: won ? '#8fe08a' : '#ffb0a0' }}>
-          {/^(ru|uk|be|kk)/i.test(navigator.language || '')
-            ? (won ? '✅ Добыча зачислена на склад' : '⚔️ Бой засчитан, потери списаны')
-            : (won ? '✅ Loot added to your storage' : '⚔️ Battle counted, losses applied')}
+          {(won ? trx("✅ Добыча зачислена на склад") : trx("⚔️ Бой засчитан, потери списаны"))}
         </div>
         <div className="battle-result-actions">
           {onReturnToPvP && (
             <button className="battle-btn-primary battle-result-close-btn" style={{ marginRight: 8, background: 'linear-gradient(#e2503f, #a82519)' }} onClick={onReturnToPvP}>
-              ⚔️ {t('battle.continuePvp', { defaultValue: /^(ru|uk|be|kk)/i.test(navigator.language || '') ? 'Продолжить PvP' : 'Continue PvP' })}
+              ⚔️ {t('battle.continuePvp')}
             </button>
           )}
           <button className="battle-btn-primary battle-result-close-btn" onClick={() => { onReload(); onClose(); }}>{t('battle.returnCity')}</button>
@@ -1292,8 +1291,8 @@ function BattleResult({ battleData, troopConfig, onClose, onReload, onRepair, on
       <div className="battle-result-scroll">
         <div className="battle-result-opponent">
           {battleData.isPvP && <span className="battle-pvp-tag">PvP</span>}
-          {battleData.isKing && <span className="battle-pvp-tag" style={{ background: 'rgba(218,165,32,0.25)', color: '#daa520' }}>👑 King</span>}
-          {t('battle.opponent')} <strong>{o.username || 'King of Crownville'}</strong>
+          {battleData.isKing && <span className="battle-pvp-tag" style={{ background: 'rgba(218,165,32,0.25)', color: '#daa520' }}>{trx('👑 King')}</span>}
+          {t('battle.opponent')} <strong>{o.username || trx('King of Crownville')}</strong>
         </div>
         {battleData.counterInfo && !battleData.isKing && (
           <div style={{ margin: '2px 0 4px' }}>
@@ -2198,8 +2197,8 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
       } else if (e.code === 'dome_active' && opts.auto) {
         // dome-ask-1712 (Олег): купол снимается по желанию — спрашиваем и нападаем.
         const ask = (msg) => new Promise((ok) => { const W = window.Telegram?.WebApp; if (W?.showConfirm) { try { W.showConfirm(msg, (y) => ok(!!y)); return; } catch { /* */ } } ok(window.confirm(msg)); });
-        ask('🛡️ У тебя стоит купол. Снять его и напасть? Тебя тоже снова смогут атаковать.').then((yes) => {
-          if (yes) handleStart(true, useExtraAttack, opts); else setError('🛡️ Купол на месте — нападение отменено.');
+        ask(trx("🛡️ У тебя стоит купол. Снять его и напасть? Тебя тоже снова смогут атаковать.")).then((yes) => {
+          if (yes) handleStart(true, useExtraAttack, opts); else setError(trx("🛡️ Купол на месте — нападение отменено."));
         });
       } else if (e.code === 'dome_active') {
         setDomeData(e.dome);
@@ -2254,8 +2253,8 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
         setError(t('king.alreadyDefeated'));
       } else if (e.data?.error === 'not_started') {
         setError(t('king.notStarted'));
-      } else if (opts.auto && e.status === 400 && /at least 1 unit/i.test(e.data?.error || '')) {
-        setError('Нет войск. Обучи армию в казармах, тогда можно в бой.');
+      } else if (opts.auto && e.status === 400 && /at least 1 unit/i.test(e.data?.rawError || e.data?.error || '')) {
+        setError(trx("Нет войск. Обучи армию в казармах, тогда можно в бой."));
       } else if (e.data?.error === 'troop_mutiny') {
         // 🍗 Бунт войск зимой (Олег 2026-08-22): нужен паёк яйцами Василиска.
         setError(e.data.message || t('bsx.troopMutinyErr'));
@@ -2352,7 +2351,7 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
     if (final && final.status === 200 && b && b.battleId) { battleDataRef.current = b; setBattleData(b); handleBattleFinished(); return; }
     if (b && b.error === 'no_squads') { setBattleData(null); setPhase('select'); if (typeof onClose === 'function') onClose(); return; } // вышел до первого отряда — в город (exit-20261217)
     setBattleData(null); setPhase('select');
-    setError((b && (b.message || b.error)) || 'Бой не засчитан');
+    setError((b && (b.message || b.error)) || trx("Бой не засчитан"));
     if (b && b.code === 'vasilisk_guard' && typeof onReload === 'function') { try { Promise.resolve(onReload()).catch(() => {}); } catch { /* */ } } // армия после Василиска
   }, [handleBattleFinished, onReload, onClose]);
 
@@ -2394,7 +2393,7 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
     extraBuyRef.current = useExtra;
     setError(null); setBattleData(null); setPhase('select'); setAutoBusy(true);
     try {
-      if (totalSelected <= 0) { setError('Нет войск. Обучи армию в казармах, тогда можно в бой.'); return; }
+      if (totalSelected <= 0) { setError(trx("Нет войск. Обучи армию в казармах, тогда можно в бой.")); return; }
       let target = null;
       try { // и счётчик атак на сегодня (Олег/Иван 18.12: «где было видно лимит атак?»)
         const r = await getScoutStatus(getTelegramId());
@@ -2410,7 +2409,7 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
           if (e.data?.error === 'scout_limit') {
             const si = e.data?.scoutInfo; if (si) setScoutInfo(si);
             const mins = si?.nextTicketAt ? Math.max(1, Math.ceil((si.nextTicketAt - Date.now()) / 60000)) : 0;
-            setError(t('battle.scoutLimit') + (mins ? `. Новая разведка через ${mins} мин.` : ''));
+            setError(t('battle.scoutLimit') + (mins ? trx(". Новая разведка через {0} мин.", [mins]) : ''));
           } else if (e.data?.error === 'no_targets') setError(t('battle.noTargets'));
           else setError(e.message);
           return;
@@ -2493,11 +2492,11 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
           <div style={{ position: 'absolute', inset: 0, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
             <div style={{ background: 'linear-gradient(#2b2218,#1b150e)', border: '2px solid #b9924a', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', color: '#f3ead6' }}>
               {(autoBusy || loading) && !error ? (
-                <div style={{ fontSize: 18, fontWeight: 700 }}>⚔️ Ищем противника…</div>
+                <div style={{ fontSize: 18, fontWeight: 700 }}>{trx("⚔️ Ищем противника…")}</div>
               ) : scoutData ? (
                 <>
                   {/* Дрон 19.12: карточка соперника ДО боя — согласие, «без моего согласия в бой» */}
-                  <div style={{ fontSize: 20, fontWeight: 800, color: '#ffd98a', marginBottom: 8 }}>⚔️ Соперник</div>
+                  <div style={{ fontSize: 20, fontWeight: 800, color: '#ffd98a', marginBottom: 8 }}>{trx("⚔️ Соперник")}</div>
                   {error && <div style={{ marginBottom: 10, fontSize: 13, color: '#ff9b9b', lineHeight: 1.4 }}>{error}</div>}
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8, marginBottom: 10 }}>
                     {scoutData.avatarUrl
@@ -2510,14 +2509,10 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                   </div>
                   {/* Дрон 19.12: щит показываем ПЕРВЫМ, чтобы игрок решил, нападать ли. */}
                   {scoutData.shieldFrame && (
-                    <div style={{ background: 'rgba(255,80,80,0.16)', border: '1px solid #ff6b6b', borderRadius: 10, padding: '8px 12px', marginBottom: 10, fontSize: 14, fontWeight: 800, color: '#ffb3b3', lineHeight: 1.35 }}>
-                      🛡️ У соперника NFT-щит — {scoutData.scouterHasSword ? 'меч пробьёт' : 'без меча не пробьёшь'}
-                    </div>
+                    <div style={{ background: 'rgba(255,80,80,0.16)', border: '1px solid #ff6b6b', borderRadius: 10, padding: '8px 12px', marginBottom: 10, fontSize: 14, fontWeight: 800, color: '#ffb3b3', lineHeight: 1.35 }}>{trx("🛡️ У соперника NFT-щит — {0}", [scoutData.scouterHasSword ? trx("меч пробьёт") : trx("без меча не пробьёшь")])}</div>
                   )}
                   {!scoutData.shieldFrame && scoutData.underShield && (
-                    <div style={{ background: 'rgba(255,80,80,0.16)', border: '1px solid #ff6b6b', borderRadius: 10, padding: '8px 12px', marginBottom: 10, fontSize: 14, fontWeight: 800, color: '#ffb3b3', lineHeight: 1.35 }}>
-                      🛡️ Цель под куполом — {scoutData.scouterHasSword ? 'меч пробьёт' : 'обычная атака не пройдёт'}
-                    </div>
+                    <div style={{ background: 'rgba(255,80,80,0.16)', border: '1px solid #ff6b6b', borderRadius: 10, padding: '8px 12px', marginBottom: 10, fontSize: 14, fontWeight: 800, color: '#ffb3b3', lineHeight: 1.35 }}>{trx("🛡️ Цель под куполом — {0}", [scoutData.scouterHasSword ? trx("меч пробьёт") : trx("обычная атака не пройдёт")])}</div>
                   )}
                   {(() => {
                     const enemyPower = Math.max(0, Math.round(scoutData.effectivePower || scoutData.power || 0));
@@ -2526,18 +2521,18 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                     const ratio = f2 ? Math.min(99, Number(f2.ratio) || 0) : (myPower / Math.max(1, enemyPower));
                     const pct = Math.round(ratio * 100);
                     let color, verdict;
-                    if (ratio >= 1.15) { color = '#4caf50'; verdict = 'вы сильнее'; }
-                    else if (ratio >= 0.85) { color = '#ff9800'; verdict = 'силы равны'; }
-                    else if (ratio >= 0.5) { color = '#f44336'; verdict = 'вы слабее'; }
-                    else { color = '#d32f2f'; verdict = 'противник намного сильнее'; }
+                    if (ratio >= 1.15) { color = '#4caf50'; verdict = trx("вы сильнее"); }
+                    else if (ratio >= 0.85) { color = '#ff9800'; verdict = trx("силы равны"); }
+                    else if (ratio >= 0.5) { color = '#f44336'; verdict = trx("вы слабее"); }
+                    else { color = '#d32f2f'; verdict = trx("противник намного сильнее"); }
                     return (
                       <div style={{ background: 'rgba(0,0,0,0.22)', borderRadius: 10, padding: '9px 12px', marginBottom: 10, border: `1px solid ${color}55` }}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
-                          <span style={{ fontSize: 13, color: '#ff9e6b', fontWeight: 700 }}>⚔️ Сила противника</span>
+                          <span style={{ fontSize: 13, color: '#ff9e6b', fontWeight: 700 }}>{trx("⚔️ Сила противника")}</span>
                           <span style={{ fontSize: 15, fontWeight: 800, color: '#ffd166' }}>{formatNumber(enemyPower)}</span>
                         </div>
                         <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 6 }}>
-                          <span style={{ fontSize: 13, color: '#7cb3ff', fontWeight: 700 }}>🛡️ Твоя сила</span>
+                          <span style={{ fontSize: 13, color: '#7cb3ff', fontWeight: 700 }}>{trx("🛡️ Твоя сила")}</span>
                           <span style={{ fontSize: 15, fontWeight: 800, color }}>{formatNumber(myPower)}</span>
                         </div>
                         <div style={{ width: '100%', height: 8, background: 'rgba(255,255,255,0.08)', borderRadius: 4, overflow: 'hidden', marginBottom: 5 }}>
@@ -2548,9 +2543,9 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                     );
                   })()}
                   <div style={{ display: 'flex', gap: 8, justifyContent: 'center', marginBottom: 8, fontSize: 13, color: '#cfc3a8', flexWrap: 'wrap' }}>
-                    <span>🏛️ {scoutData.thLevel} ур.</span>
-                    <span>🗡️ {formatNumber(scoutData.totalTroops)} войск</span>
-                    {scoutData.fortressLevel > 0 && <span>🏰 {scoutData.fortressLevel} ур.</span>}
+                    <span>{trx("🏛️ {0} ур.", [scoutData.thLevel])}</span>
+                    <span>{trx("🗡️ {0} войск", [formatNumber(scoutData.totalTroops)])}</span>
+                    {scoutData.fortressLevel > 0 && <span>{trx("🏰 {0} ур.", [scoutData.fortressLevel])}</span>}
                   </div>
                   {(() => {
                     const lp = scoutData.lootPreview;
@@ -2564,7 +2559,7 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                     if (!rows.length) return null;
                     return (
                       <div style={{ marginBottom: 10, fontSize: 13, color: '#d9c48a' }}>
-                        <div style={{ fontWeight: 700, color: '#ffd98a', marginBottom: 4 }}>Можно забрать</div>
+                        <div style={{ fontWeight: 700, color: '#ffd98a', marginBottom: 4 }}>{trx("Можно забрать")}</div>
                         <div style={{ display: 'flex', gap: 8, justifyContent: 'center', flexWrap: 'wrap' }}>{rows}</div>
                       </div>
                     );
@@ -2573,27 +2568,26 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                   {atkInfo && !atkInfo.unlimited && (() => {
                     const left = Math.max(0, (atkInfo.limit ?? 0) - (atkInfo.used || 0));
                     return (
-                      <div style={{ marginBottom: 10, fontSize: 13, color: '#cfc3a8' }}>
-                        ⚔️ Атак сегодня осталось: <b style={{ color: left > 0 ? '#6bff6b' : '#ff6b6b' }}>{left}/{atkInfo.limit}</b>
+                      <div style={{ marginBottom: 10, fontSize: 13, color: '#cfc3a8' }}>{trx("⚔️ Атак сегодня осталось:")}{' '}<b style={{ color: left > 0 ? '#6bff6b' : '#ff6b6b' }}>{left}/{atkInfo.limit}</b>
                         {atkInfo.tickets > 0 ? <span style={{ color: '#ff9b55' }}> +🎫{atkInfo.tickets}</span> : null}
                       </div>
                     );
                   })()}
                   <button onClick={() => handleStart(false, extraBuyRef.current, { targetId: scoutData.id, auto: true })} disabled={loading} style={{ width: '100%', padding: '13px 10px', marginBottom: 8, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 16, color: '#fff', background: 'linear-gradient(#e2503f,#a82519)' }}>
-                    {loading ? '…' : '⚔️ В бой'}
+                    {loading ? '…' : trx("⚔️ В бой")}
                   </button>
                   <div style={{ display: 'flex', gap: 8, marginBottom: 8 }}>
-                    <button onClick={foeGoPrev} disabled={loading || foePos <= 0} style={{ flex: 1, padding: '11px 8px', border: 0, borderRadius: 12, fontWeight: 800, fontSize: 14, color: '#fff', background: foePos <= 0 ? 'linear-gradient(#4a4a52,#33333a)' : 'linear-gradient(#5a7bb8,#3a5588)', opacity: foePos <= 0 ? 0.55 : 1 }}>⬅️ Назад</button>
-                    <button onClick={foeGoNext} disabled={loading} style={{ flex: 1, padding: '11px 8px', border: 0, borderRadius: 12, fontWeight: 800, fontSize: 14, color: '#fff', background: 'linear-gradient(#4a6db0,#2f4a7a)' }}>🔄 Искать другого</button>
+                    <button onClick={foeGoPrev} disabled={loading || foePos <= 0} style={{ flex: 1, padding: '11px 8px', border: 0, borderRadius: 12, fontWeight: 800, fontSize: 14, color: '#fff', background: foePos <= 0 ? 'linear-gradient(#4a4a52,#33333a)' : 'linear-gradient(#5a7bb8,#3a5588)', opacity: foePos <= 0 ? 0.55 : 1 }}>{trx("⬅️ Назад")}</button>
+                    <button onClick={foeGoNext} disabled={loading} style={{ flex: 1, padding: '11px 8px', border: 0, borderRadius: 12, fontWeight: 800, fontSize: 14, color: '#fff', background: 'linear-gradient(#4a6db0,#2f4a7a)' }}>{trx("🔄 Искать другого")}</button>
                   </div>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button onClick={() => setShowStats(true)} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#4a5a3a,#33422a)' }}>📊 История боёв</button>
-                    <button onClick={onClose} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>Закрыть</button>
+                    <button onClick={() => setShowStats(true)} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#4a5a3a,#33422a)' }}>{trx("📊 История боёв")}</button>
+                    <button onClick={onClose} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>{trx("Закрыть")}</button>
                   </div>
                 </>
               ) : (
                 <>
-                  <div style={{ fontSize: 20, fontWeight: 800, color: '#ffd98a', marginBottom: 8 }}>{error ? '⚔️ Сейчас в бой нельзя' : '⚔️ Битва'}</div>
+                  <div style={{ fontSize: 20, fontWeight: 800, color: '#ffd98a', marginBottom: 8 }}>{error ? trx("⚔️ Сейчас в бой нельзя") : trx("⚔️ Битва")}</div>
                   {error && <div style={{ marginBottom: 16, lineHeight: 1.4 }}>{error}</div>}
                   {atkInfo && !atkInfo.unlimited && (() => {
                     // Лимит атак виден и в новом бою (Олег/Иван 18.12).
@@ -2602,7 +2596,7 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                     const canBuy = left <= 0 && (atkInfo.tickets || 0) <= 0 && atkInfo.extraNextPrice != null && extraLeft > 0;
                     return (
                       <>
-                        <div style={{ marginBottom: 12, fontSize: 14 }}>⚔️ Атак сегодня осталось: <b style={{ color: left > 0 ? '#6bff6b' : '#ff6b6b' }}>{left}/{atkInfo.limit}</b>{atkInfo.tickets > 0 ? <span style={{ color: '#ff9b55' }}> +🎫{atkInfo.tickets}</span> : null}</div>
+                        <div style={{ marginBottom: 12, fontSize: 14 }}>{trx("⚔️ Атак сегодня осталось:")}{' '}<b style={{ color: left > 0 ? '#6bff6b' : '#ff6b6b' }}>{left}/{atkInfo.limit}</b>{atkInfo.tickets > 0 ? <span style={{ color: '#ff9b55' }}> +🎫{atkInfo.tickets}</span> : null}</div>
                         {canBuy && (
                           <button onClick={async () => { if (typeof onReload === 'function') { try { await onReload(); } catch { /* */ } } setExtraBuyOpen(true); }} style={{ width: '100%', padding: '12px 10px', marginBottom: 8, borderRadius: 12, fontWeight: 800, fontSize: 15, color: '#ffe066', border: '1px solid rgba(255,215,0,0.55)', background: 'linear-gradient(90deg, rgba(255,215,0,0.22), rgba(255,180,40,0.32))' }}>
                             ➕⚔️ {t('battle.buyExtraCta', { price: formatNumber(atkInfo.extraNextPrice) })}
@@ -2611,10 +2605,10 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                       </>
                     );
                   })()}
-                  <button onClick={() => autoFightRef.current(false)} style={{ width: '100%', padding: '12px 10px', marginBottom: 8, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 16, color: '#fff', background: 'linear-gradient(#e2503f,#a82519)' }}>🔄 Искать снова</button>
+                  <button onClick={() => autoFightRef.current(false)} style={{ width: '100%', padding: '12px 10px', marginBottom: 8, border: 0, borderRadius: 12, fontWeight: 800, fontSize: 16, color: '#fff', background: 'linear-gradient(#e2503f,#a82519)' }}>{trx("🔄 Искать снова")}</button>
                   <div style={{ display: 'flex', gap: 8 }}>
-                    <button onClick={() => setShowStats(true)} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#4a5a3a,#33422a)' }}>📊 История боёв</button>
-                    <button onClick={onClose} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>Закрыть</button>
+                    <button onClick={() => setShowStats(true)} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#4a5a3a,#33422a)' }}>{trx("📊 История боёв")}</button>
+                    <button onClick={onClose} style={{ flex: 1, padding: '10px 8px', border: 0, borderRadius: 12, fontWeight: 700, fontSize: 14, color: '#f3ead6', background: 'linear-gradient(#6b5a3a,#463a24)' }}>{trx("Закрыть")}</button>
                   </div>
                 </>
               )}
@@ -2902,7 +2896,7 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
               })()}
               {!kingMode && (
                 <div className="battle-waves-hint" style={{ margin: '0 0 8px', padding: '8px 12px', borderRadius: 10, background: 'rgba(255,255,255,0.06)', fontSize: 12, color: '#d8cfb8', lineHeight: 1.35, textAlign: 'center' }}>
-                  🗡️ {formatNumber(totalSelected)} · {(() => { const v = t('bsx.wavesHint'); return v && v !== 'bsx.wavesHint' ? v : 'Вся армия идёт в бой. Отряды выпускаешь пачками прямо в бою — потери только у тех, кого выпустил.'; })()}
+                  🗡️ {formatNumber(totalSelected)} · {(() => { const v = t('bsx.wavesHint'); return v && v !== 'bsx.wavesHint' ? v : trx("Вся армия идёт в бой. Отряды выпускаешь пачками прямо в бою — потери только у тех, кого выпустил."); })()}
                 </div>
               )}
               {kingMode && (<>
@@ -3165,10 +3159,10 @@ export default function BattleScreen({ valleyMode = false, troops, troopConfig, 
                             const r = (Number(f.ratio) || 0) * deployFrac;
                             const w = r > f.win ? 'win' : r < f.lose ? 'lose' : 'grey';
                             const c = w === 'win' ? '#4caf50' : w === 'lose' ? '#f44336' : '#ff9800';
-                            const label = w === 'win' ? tt('battle.forecastWin', 'победа') : w === 'lose' ? tt('battle.forecastLose', 'поражение') : tt('battle.forecastGrey', 'серая зона — решит симуляция');
+                            const label = w === 'win' ? tt('battle.forecastWin', trx("победа")) : w === 'lose' ? tt('battle.forecastLose', trx("поражение")) : tt('battle.forecastGrey', trx("серая зона — решит симуляция"));
                             return (
                               <div style={{ textAlign: 'center', fontSize: 12, fontWeight: 700, color: c, marginTop: 6, paddingTop: 6, borderTop: '1px solid rgba(255,255,255,0.08)' }}>
-                                📐 {tt('battle.forecast', 'Формула боя')}: R = {r >= 99 ? '∞' : r.toFixed(2)} · {label}
+                                📐 {tt('battle.forecast', trx("Формула боя"))}: R = {r >= 99 ? '∞' : r.toFixed(2)} · {label}
                               </div>
                             );
                           })()}

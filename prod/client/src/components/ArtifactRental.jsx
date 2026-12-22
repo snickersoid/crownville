@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import {
   getArtifactRentalState,
@@ -28,7 +29,7 @@ const SUB_IDS = [
 // Обратный отсчёт «Xд Xч Xм Xс» до момента ts (сек, серверная шкала).
 function fmtLeft(secLeft, u) {
   if (secLeft == null) return '';
-  const ud = u?.d ?? 'д', uh = u?.h ?? 'ч', um = u?.m ?? 'м', us = u?.s ?? 'с';
+  const ud = u?.d ?? trx("д"), uh = u?.h ?? trx("ч"), um = u?.m ?? trx("м"), us = u?.s ?? trx("с");
   let s = Math.max(0, Math.floor(secLeft));
   const d = Math.floor(s / 86400); s -= d * 86400;
   const h = Math.floor(s / 3600); s -= h * 3600;

@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback } from 'react';
 import { useTonConnectUI, useTonWallet, useIsConnectionRestored } from '@tonconnect/ui-react';
 import { toUserFriendlyAddress } from '@tonconnect/sdk';
@@ -273,7 +274,7 @@ export default function LitePanel({ state, onReload, onBuyPack, initialTab, init
 
                 {xferCfg?.enabled && (
                   <div className="wallet-popup__section">
-                    <div className="wallet-popup__section-title">🔄 Transfer to Basilisk</div>
+                    <div className="wallet-popup__section-title">{trx('🔄 Transfer to Basilisk')}</div>
                     <div className="wallet-popup__row">
                       <input className="wallet-popup__input" type="number" inputMode="decimal" min={xferCfg.min} step="0.1"
                         placeholder={`${xferCfg.min}\u2013${xferCfg.max} GRAM`} value={xferAmount} onChange={e => setXferAmount(e.target.value)} />
@@ -284,13 +285,13 @@ export default function LitePanel({ state, onReload, onBuyPack, initialTab, init
                       </button>
                     </div>
                     {parseFloat(xferAmount) > 0 && (
-                      <p className="wallet-popup__terms">Fee {Math.round((xferCfg.feePct || 0.01) * 100)}% · Basilisk gets {(parseFloat(xferAmount) * (1 - (xferCfg.feePct || 0.01))).toFixed(3)} GRAM</p>
+                      <p className="wallet-popup__terms">{trx('Fee {0}% · Basilisk gets {1} GRAM', [Math.round((xferCfg.feePct || 0.01) * 100), (parseFloat(xferAmount) * (1 - (xferCfg.feePct || 0.01))).toFixed(3)])}</p>
                     )}
                     {parseFloat(xferAmount) > Math.floor(tons * 100) / 100 && (
-                      <p className="wallet-popup__status wallet-popup__status--err">⚠️ Not enough GRAM — your balance is {(Math.floor(tons * 100) / 100).toFixed(2)} GRAM</p>
+                      <p className="wallet-popup__status wallet-popup__status--err">{trx('⚠️ Not enough GRAM — your balance is {0} GRAM', [(Math.floor(tons * 100) / 100).toFixed(2)])}</p>
                     )}
-                    {xferStatus === 'completed' && <p className="wallet-popup__status wallet-popup__status--ok">Sent to Basilisk ✅</p>}
-                    {xferStatus === 'pending' && <p className="wallet-popup__status wallet-popup__status--ok">Processing…</p>}
+                    {xferStatus === 'completed' && <p className="wallet-popup__status wallet-popup__status--ok">{trx('Sent to Basilisk ✅')}</p>}
+                    {xferStatus === 'pending' && <p className="wallet-popup__status wallet-popup__status--ok">{trx('Processing…')}</p>}
                     {xferStatus && xferStatus.startsWith('error') && <p className="wallet-popup__status wallet-popup__status--err">{xferStatus.replace('error: ', '')}</p>}
                   </div>
                 )}

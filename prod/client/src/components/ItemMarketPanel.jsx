@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback } from 'react';
 import { formatNumber } from '../utils';
 import {
@@ -512,7 +513,7 @@ function SellForm({ form, t, onClose, onSubmit }) {
 
         {!isArtifact && (
           <label className="im-field">
-            <span>{t('imx.amount')} (max {maxAmount})</span>
+            <span>{t('imx.amount')} ({trx('max {0}', [maxAmount])})</span>
             <input type="number" min={1} max={maxAmount} value={amount}
               onChange={(e) => setAmount(Math.max(1, Math.min(maxAmount, Math.floor(Number(e.target.value) || 1))))} />
           </label>

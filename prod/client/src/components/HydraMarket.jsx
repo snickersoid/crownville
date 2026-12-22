@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useTonConnectUI, useTonWallet } from '@tonconnect/ui-react';
 import {
@@ -15,9 +16,9 @@ function fmtLeft(secLeft) {
   const d = Math.floor(s / 86400); s -= d * 86400;
   const h = Math.floor(s / 3600); s -= h * 3600;
   const m = Math.floor(s / 60); s -= m * 60;
-  if (d > 0) return `${d}д ${h}ч ${m}м`;
-  if (h > 0) return `${h}ч ${m}м ${s}с`;
-  return `${m}м ${s}с`;
+  if (d > 0) return trx("{0}д {1}ч {2}м", [d, h, m]);
+  if (h > 0) return trx("{0}ч {1}м {2}с", [h, m, s]);
+  return trx("{0}м {1}с", [m, s]);
 }
 
 export default function HydraMarket() {
@@ -84,7 +85,7 @@ export default function HydraMarket() {
 
   const needWallet = async () => {
     if (addr) return true;
-    setMsg('Подключи GRAM-кошелёк');
+    setMsg(trx("Подключи GRAM-кошелёк"));
     try { await tonConnectUI.openModal(); } catch { /* ignore */ }
     return false;
   };
@@ -93,18 +94,18 @@ export default function HydraMarket() {
     if (busy) return;
     if (!(await needWallet())) return;
     const price = Number(prices[nft.address]);
-    if (!(price >= 5)) { setMsg('Минимальная цена 5 GRAM'); return; }
+    if (!(price >= 5)) { setMsg(trx("Минимальная цена 5 GRAM")); return; }
     setBusy(true); setMsg('');
     try {
       const d = await listHydraNft({ nftAddr: nft.address, index: nft.index, priceTon: price, sellerWallet: addr });
-      if (!d.ok || !d.deposit) { setMsg(d.error || 'Ошибка выставления'); setBusy(false); return; }
+      if (!d.ok || !d.deposit) { setMsg(d.error || trx("Ошибка выставления")); setBusy(false); return; }
       await tonConnectUI.sendTransaction({
         validUntil: now() + 300,
         messages: [{ address: d.deposit.address, amount: String(d.deposit.amountNano), payload: d.deposit.payloadB64 }],
       });
-      setMsg('NFT уходит на эскроу — лот появится через ~минуту.');
+      setMsg(trx("NFT уходит на эскроу — лот появится через ~минуту."));
       setTimeout(() => { loadListings(); loadMyNfts(); }, 8000);
-    } catch (e) { setMsg('Отменено'); }
+    } catch (e) { setMsg(trx("Отменено")); }
     setBusy(false);
   };
 
@@ -114,14 +115,14 @@ export default function HydraMarket() {
     setBusy(true); setMsg('');
     try {
       const d = await buyHydraListing({ listingId: l.id, buyerWallet: addr });
-      if (!d.ok || !d.payloadB64) { setMsg(d.error || 'Ошибка покупки'); setBusy(false); return; }
+      if (!d.ok || !d.payloadB64) { setMsg(d.error || trx("Ошибка покупки")); setBusy(false); return; }
       await tonConnectUI.sendTransaction({
         validUntil: now() + 300,
         messages: [{ address: d.address, amount: String(d.amountNano), payload: d.payloadB64 }],
       });
-      setMsg('Оплата отправлена — NFT придёт на кошелёк за ~минуту.');
+      setMsg(trx("Оплата отправлена — NFT придёт на кошелёк за ~минуту."));
       setTimeout(loadListings, 8000);
-    } catch (e) { setMsg('Отменено'); }
+    } catch (e) { setMsg(trx("Отменено")); }
     setBusy(false);
   };
 
@@ -130,8 +131,8 @@ export default function HydraMarket() {
     setBusy(true); setMsg('');
     try {
       const d = await cancelHydraListing(l.id);
-      if (!d.ok) setMsg(d.error || 'Ошибка'); else { setMsg('Лот снят, NFT вернётся на кошелёк.'); setTimeout(loadListings, 6000); }
-    } catch (e) { setMsg('Ошибка'); }
+      if (!d.ok) setMsg(d.error || trx("Ошибка")); else { setMsg(trx("Лот снят, NFT вернётся на кошелёк.")); setTimeout(loadListings, 6000); }
+    } catch (e) { setMsg(trx("Ошибка")); }
     setBusy(false);
   };
 
@@ -141,17 +142,17 @@ export default function HydraMarket() {
     const key = art.instanceId;
     const price = Number(rentPrices[key]);
     const dys = Math.floor(Number(rentDays[key]));
-    if (!(price > 0)) { setMsg('Укажи цену в GRAM'); return; }
-    if (!(dys > 0)) { setMsg('Укажи срок в сутках'); return; }
-    if (dys > 30) { setMsg('Срок аренды — до 30 суток'); return; }
+    if (!(price > 0)) { setMsg(trx("Укажи цену в GRAM")); return; }
+    if (!(dys > 0)) { setMsg(trx("Укажи срок в сутках")); return; }
+    if (dys > 30) { setMsg(trx("Срок аренды — до 30 суток")); return; }
     setBusy(true); setMsg('');
     try {
       await offerArtifactRental('hydra', art.instanceId, price, dys);
-      setMsg('HydraNFT выставлена в аренду.');
+      setMsg(trx("HydraNFT выставлена в аренду."));
       setRentPrices((p) => ({ ...p, [key]: '' }));
       setRentDays((p) => ({ ...p, [key]: '' }));
       loadRental();
-    } catch (e) { setMsg(e.message || 'Ошибка выставления'); }
+    } catch (e) { setMsg(e.message || trx("Ошибка выставления")); }
     setBusy(false);
   };
 
@@ -159,8 +160,8 @@ export default function HydraMarket() {
   const doCancelRental = async (l) => {
     if (busy) return;
     setBusy(true); setMsg('');
-    try { await cancelArtifactRental(l.id); setMsg('Лот аренды снят.'); loadRental(); }
-    catch (e) { setMsg(e.message || 'Ошибка'); }
+    try { await cancelArtifactRental(l.id); setMsg(trx("Лот аренды снят.")); loadRental(); }
+    catch (e) { setMsg(e.message || trx("Ошибка")); }
     setBusy(false);
   };
 
@@ -171,9 +172,9 @@ export default function HydraMarket() {
     try {
       await rentArtifact(l.id);
       setConfirmRent(null);
-      setMsg('HydraNFT арендована — появилась в складе героев.');
+      setMsg(trx("HydraNFT арендована — появилась в складе героев."));
       loadRental();
-    } catch (e) { setMsg(e.message || 'Ошибка аренды'); }
+    } catch (e) { setMsg(e.message || trx("Ошибка аренды")); }
     setBusy(false);
   };
 
@@ -197,8 +198,8 @@ export default function HydraMarket() {
     </button>
   );
 
-  const TABS = [['buy', '🛒 Купить'], ['sell', '💰 Продать'], ['mine', '📋 Мои лоты']];
-  const RENT_TABS = [['take', '🔑 Взять в аренду'], ['give', '📤 Сдать в аренду']];
+  const TABS = [['buy', trx("🛒 Купить")], ['sell', trx("💰 Продать")], ['mine', trx("📋 Мои лоты")]];
+  const RENT_TABS = [['take', trx("🔑 Взять в аренду")], ['give', trx("📤 Сдать в аренду")]];
 
   const tabBtn = ([id, label]) => (
     <button key={id} onClick={() => { setTab(id); setMsg(''); }}
@@ -210,7 +211,7 @@ export default function HydraMarket() {
 
   return (
     <div className="hydra-market" style={{ marginTop: 12 }}>
-      <div style={{ fontWeight: 800, color: '#eef3fd', marginBottom: 8 }}>🐉 Магазин HydraNFT</div>
+      <div style={{ fontWeight: 800, color: '#eef3fd', marginBottom: 8 }}>{trx("🐉 Магазин HydraNFT")}</div>
       <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
         {TABS.map(tabBtn)}
       </div>
@@ -222,22 +223,22 @@ export default function HydraMarket() {
 
       {tab === 'buy' && (
         <div>
-          {listings.length === 0 && <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>Пока нет лотов на продаже.</div>}
-          {listings.map((l) => card(l.image, l.name || l.gradation, `${l.priceTon} GRAM · комиссия ${l.commissionPct}%`,
-            btn('Купить', () => doBuy(l))))}
+          {listings.length === 0 && <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>{trx("Пока нет лотов на продаже.")}</div>}
+          {listings.map((l) => card(l.image, l.name || l.gradation, trx("{0} GRAM · комиссия {1}%", [l.priceTon, l.commissionPct]),
+            btn(trx("Купить"), () => doBuy(l))))}
         </div>
       )}
 
       {tab === 'sell' && (
         <div>
-          {!addr && <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>Подключи GRAM-кошелёк, чтобы увидеть свои HydraNFT.</div>}
-          {addr && myNfts.length === 0 && <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>На кошельке нет HydraNFT для продажи.</div>}
-          {myNfts.map((n) => card((n.metadata || {}).image, (n.metadata || {}).name || `HydraNFT #${(n.index ?? 0) + 1}`, `на продажу за GRAM`,
+          {!addr && <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>{trx("Подключи GRAM-кошелёк, чтобы увидеть свои HydraNFT.")}</div>}
+          {addr && myNfts.length === 0 && <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>{trx("На кошельке нет HydraNFT для продажи.")}</div>}
+          {myNfts.map((n) => card((n.metadata || {}).image, (n.metadata || {}).name || `HydraNFT #${(n.index ?? 0) + 1}`, trx("на продажу за GRAM"),
             <div style={{ display: 'flex', gap: 6, alignItems: 'center' }}>
               <input type="number" min="5" step="0.5" placeholder="≥5 GRAM" value={prices[n.address] || ''}
                 onChange={(e) => setPrices((p) => ({ ...p, [n.address]: e.target.value }))}
                 style={{ width: 66, padding: '6px 6px', borderRadius: 7, border: '1px solid #2a3550', background: '#0c111c', color: '#fff' }} />
-              {btn('Выставить', () => doList(n))}
+              {btn(trx("Выставить"), () => doList(n))}
             </div>
           ))}
         </div>
@@ -245,10 +246,10 @@ export default function HydraMarket() {
 
       {tab === 'mine' && (
         <div>
-          {mine.length === 0 && <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>У тебя нет активных лотов.</div>}
+          {mine.length === 0 && <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>{trx("У тебя нет активных лотов.")}</div>}
           {mine.map((l) => card(l.gradation ? `https://nft.crownville.online/api/nft/hydra/img/${l.gradation}.png` : null,
-            l.gradation || 'HydraNFT', `${l.priceTon} GRAM · ${l.status === 'pending_deposit' ? 'ждёт депозит' : l.status === 'active' ? 'на продаже' : l.status}`,
-            btn('Снять', () => doCancel(l), 'danger')))}
+            l.gradation || 'HydraNFT', `${l.priceTon} GRAM · ${l.status === 'pending_deposit' ? trx("ждёт депозит") : l.status === 'active' ? trx("на продаже") : l.status}`,
+            btn(trx("Снять"), () => doCancel(l), 'danger')))}
         </div>
       )}
 
@@ -256,15 +257,13 @@ export default function HydraMarket() {
       {tab === 'take' && (
         <div>
           {/* Мои текущие аренды — таймер до возврата */}
-          {rMyRentedIn.map((l) => card(l.img, l.name, `Арендуешь у ${l.ownerName} · осталось ${fmtLeft(leftSec(l.rentedUntil))}`, null))}
+          {rMyRentedIn.map((l) => card(l.img, l.name, trx("Арендуешь у {0} · осталось {1}", [l.ownerName, fmtLeft(leftSec(l.rentedUntil))]), null))}
           {rMarket.length === 0 && rMyRentedIn.length === 0 && (
-            <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>Пока нет HydraNFT в аренду.</div>
+            <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>{trx("Пока нет HydraNFT в аренду.")}</div>
           )}
-          {rMarket.map((l) => card(l.img, l.name, `${l.priceTon} GRAM · ${l.days} сут. · от ${l.ownerName}`,
-            btn('Взять', () => { setMsg(''); setConfirmRent(l); })))}
-          <div style={{ color: '#6b7a99', fontSize: 11, marginTop: 8, lineHeight: 1.4 }}>
-            Оплата аренды идёт игровым GRAM (не вывод). Арендованная HydraNFT появится в складе героев на срок аренды.
-          </div>
+          {rMarket.map((l) => card(l.img, l.name, trx("{0} GRAM · {1} сут. · от {2}", [l.priceTon, l.days, l.ownerName]),
+            btn(trx("Взять"), () => { setMsg(''); setConfirmRent(l); })))}
+          <div style={{ color: '#6b7a99', fontSize: 11, marginTop: 8, lineHeight: 1.4 }}>{trx("Оплата аренды идёт игровым GRAM (не вывод). Арендованная HydraNFT появится в складе героев на срок аренды.")}</div>
         </div>
       )}
 
@@ -272,29 +271,27 @@ export default function HydraMarket() {
       {tab === 'give' && (
         <div>
           {/* Мои заявки на аренду — ждут арендатора */}
-          {rMyOffers.map((l) => card(l.img, l.name, `Выставлена: ${l.priceTon} GRAM · ${l.days} сут.`,
-            btn('Снять', () => doCancelRental(l), 'ghost')))}
+          {rMyOffers.map((l) => card(l.img, l.name, trx("Выставлена: {0} GRAM · {1} сут.", [l.priceTon, l.days]),
+            btn(trx("Снять"), () => doCancelRental(l), 'ghost')))}
           {/* Уже сданные — таймер до возврата */}
-          {rMyRentedOut.map((l) => card(l.img, l.name, `У ${l.rentedByName || '—'} · вернётся через ${fmtLeft(leftSec(l.rentedUntil))}`, null))}
+          {rMyRentedOut.map((l) => card(l.img, l.name, trx("У {0} · вернётся через {1}", [l.rentedByName || '—', fmtLeft(leftSec(l.rentedUntil))]), null))}
           {/* Свободные HydraNFT — можно сдать */}
-          {rMine.map((art) => card(art.img, art.name, `${rental?.commissionPct ? `комиссия ${rental.commissionPct}% · ` : ''}сдать за GRAM`,
+          {rMine.map((art) => card(art.img, art.name, trx("{0}сдать за GRAM", [rental?.commissionPct ? (trx("комиссия {0}% ·", [rental.commissionPct]) + " ") : '']),
             <div style={{ display: 'flex', gap: 4, alignItems: 'center' }}>
               <input type="number" min="1" step="0.5" placeholder="GRAM" value={rentPrices[art.instanceId] || ''}
                 onChange={(e) => setRentPrices((p) => ({ ...p, [art.instanceId]: e.target.value }))}
                 style={{ width: 48, padding: '6px 5px', borderRadius: 7, border: '1px solid #2a3550', background: '#0c111c', color: '#fff', boxSizing: 'border-box' }} />
-              <input type="number" min="1" step="1" placeholder="сут." value={rentDays[art.instanceId] || ''}
+              <input type="number" min="1" step="1" placeholder={trx("сут.")} value={rentDays[art.instanceId] || ''}
                 onChange={(e) => setRentDays((p) => ({ ...p, [art.instanceId]: e.target.value }))}
                 style={{ width: 40, padding: '6px 5px', borderRadius: 7, border: '1px solid #2a3550', background: '#0c111c', color: '#fff', boxSizing: 'border-box' }} />
               <button disabled={busy} onClick={() => doOffer(art)}
-                style={{ padding: '7px 9px', borderRadius: 8, border: 'none', fontWeight: 700, fontSize: 13, cursor: busy ? 'default' : 'pointer', background: '#7b4dff', color: '#fff', opacity: busy ? 0.6 : 1 }}>Сдать</button>
+                style={{ padding: '7px 9px', borderRadius: 8, border: 'none', fontWeight: 700, fontSize: 13, cursor: busy ? 'default' : 'pointer', background: '#7b4dff', color: '#fff', opacity: busy ? 0.6 : 1 }}>{trx("Сдать")}</button>
             </div>
           ))}
           {rMyOffers.length === 0 && rMyRentedOut.length === 0 && rMine.length === 0 && (
-            <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>Нет свободных HydraNFT для сдачи в аренду.</div>
+            <div style={{ color: '#8fa0bf', fontSize: 13, padding: 6 }}>{trx("Нет свободных HydraNFT для сдачи в аренду.")}</div>
           )}
-          <div style={{ color: '#6b7a99', fontSize: 11, marginTop: 8, lineHeight: 1.4 }}>
-            Сдаёшь свою HydraNFT в аренду за игровой GRAM. На срок аренды она уходит арендатору, потом возвращается к тебе.
-          </div>
+          <div style={{ color: '#6b7a99', fontSize: 11, marginTop: 8, lineHeight: 1.4 }}>{trx("Сдаёшь свою HydraNFT в аренду за игровой GRAM. На срок аренды она уходит арендатору, потом возвращается к тебе.")}</div>
         </div>
       )}
 
@@ -303,19 +300,17 @@ export default function HydraMarket() {
         <div onClick={() => !busy && setConfirmRent(null)} style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.72)', zIndex: 9999, display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 20 }}>
           <div onClick={(e) => e.stopPropagation()} style={{ background: '#141a24', border: '1px solid #3a4658', borderRadius: 14, padding: 18, maxWidth: 300, textAlign: 'center', color: '#eaf2ff' }}>
             <div style={{ fontWeight: 800, fontSize: 16 }}>{confirmRent.name}</div>
-            <div style={{ marginTop: 8, fontSize: 14 }}>{confirmRent.priceTon} GRAM за {confirmRent.days} сут. · от {confirmRent.ownerName}</div>
-            <div style={{ marginTop: 6, fontSize: 12, color: '#8fa0bf' }}>Доступно игрового GRAM: {(rental?.availTon ?? rental?.tons ?? 0).toFixed ? (rental?.availTon ?? rental?.tons ?? 0).toFixed(2) : (rental?.availTon ?? rental?.tons ?? 0)}</div>
+            <div style={{ marginTop: 8, fontSize: 14 }}>{trx("{0} GRAM за {1} сут. · от {2}", [confirmRent.priceTon, confirmRent.days, confirmRent.ownerName])}</div>
+            <div style={{ marginTop: 6, fontSize: 12, color: '#8fa0bf' }}>{trx("Доступно игрового GRAM: {0}", [(rental?.availTon ?? rental?.tons ?? 0).toFixed ? (rental?.availTon ?? rental?.tons ?? 0).toFixed(2) : (rental?.availTon ?? rental?.tons ?? 0)])}</div>
             <div style={{ display: 'flex', gap: 8, marginTop: 14, justifyContent: 'center' }}>
-              {btn('Отмена', () => setConfirmRent(null), 'ghost')}
-              {btn(`Оплатить ${confirmRent.priceTon}`, () => doRent(confirmRent))}
+              {btn(trx("Отмена"), () => setConfirmRent(null), 'ghost')}
+              {btn(trx("Оплатить {0}", [confirmRent.priceTon]), () => doRent(confirmRent))}
             </div>
           </div>
         </div>
       )}
 
-      <div style={{ color: '#6b7a99', fontSize: 11, marginTop: 8, lineHeight: 1.4 }}>
-        Продажа P2P: выставляешь свою NFT за свою цену, покупатель платит через кошелёк, NFT переходит ему, деньги тебе минус комиссия.
-      </div>
+      <div style={{ color: '#6b7a99', fontSize: 11, marginTop: 8, lineHeight: 1.4 }}>{trx("Продажа P2P: выставляешь свою NFT за свою цену, покупатель платит через кошелёк, NFT переходит ему, деньги тебе минус комиссия.")}</div>
     </div>
   );
 }

@@ -855,7 +855,7 @@ const GLOBAL_PRODUCTION_DIV = 10;
 export const productionBonusMult = (mult) => (mult > 1 ? 1 + (mult - 1) / 10 : mult);
 
 // INCOME-1312b (Олег 13.12.2026, вариант Б): все множители добычи зданий СКЛАДЫВАЮТСЯ (проценты героев/исследований/клана уже смягчены
-// через productionBonusMult, плюс буст, постоянный буст, догонялка, скины) и проходят через ОДИН потолок на суточную добычу ресурса:
+// через productionBonusMult, плюс буст, постоянный буст, догонялка; скины - отдельно, после потолка, см. SKINCAP-2212) и проходят через ОДИН потолок на суточную добычу ресурса:
 // до колена INCOME_CAP_KNEE (еды/сутки, остальное в пропорции 1:4:2:2) без изменений, выше - колено * (Y/колено)^INCOME_CAP_POW.
 // Ратуша 1-3: множители по-прежнему перемножаются (доход не уменьшается), потолок их не касается (они ниже колена).
 // Начисление (calculatePendingResources) и показ «+X/мин» (routes/game.js) считают через эту одну функцию.
@@ -883,11 +883,13 @@ export function incomeFactors(merged, boosts, buildings, nowSec, baseByMin) {
     let mult = 1 + allP;
     for (const k of keys[res]) if (merged[k]) mult += merged[k] / 100;
     const bd = productionBonusMult(mult);
-    const T = thLvl <= 3 ? bd * pb * pm * sk * cu : 1 + (bd - 1) + (pb - 1) + (pm - 1) + (cu - 1) + (sk - 1);
+    const T = thLvl <= 3 ? bd * pb * pm * cu : 1 + (bd - 1) + (pb - 1) + (pm - 1) + (cu - 1);
     const ratio = CAP_RATIO[res];
     const y = ((Number(baseByMin && baseByMin[res]) || 0) * 1440 * T) / ratio;
     const shrink = y > CAP_KNEE ? (Math.pow(y / CAP_KNEE, CAP_POW) * CAP_KNEE) / y : 1;
-    const f = T * shrink * dmg;
+    // SKINCAP-2212 (Олег 22.12.2026): бонус скинов умножает добычу зданий ПОСЛЕ потолка. Раньше складывался внутри T,
+    // и у прокачанных игроков потолок срезал +52% до ~+3%.
+    const f = T * shrink * dmg * sk;
     out[res] = { f, bd, disp: f / bd };
   }
   return out;

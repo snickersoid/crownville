@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useRef } from 'react';
 import { createPortal } from 'react-dom';
 import { formatNumber, formatTime } from '../utils';
@@ -324,10 +325,7 @@ export default function BuildPanel({
           />
         ) : (
           <div className="hydra-locked-note">
-            {t('crafting.hydra.needLevel', {
-              defaultValue: `Крафт HydraNFT откроется на уровне ${HYDRA_MIN_LEVEL} этого здания.`,
-              level: HYDRA_MIN_LEVEL,
-            })}
+            {trx("Крафт HydraNFT откроется на уровне {0} этого здания.", [HYDRA_MIN_LEVEL])}
           </div>
         )
       )}
@@ -451,7 +449,7 @@ function AutoTrainPlate({ type, autoTrain, tons, onBuy, onToggle, onSetType }) {
       {!active ? (
         <>
           <span style={{ fontSize: 13, opacity: .9, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
-            <span>⚔ {t('autoTrain.plateTitleShort') || 'Авто-тренировка'}</span>
+            <span>⚔ {t('autoTrain.plateTitleShort') || trx("Авто-тренировка")}</span>
             {TypeToggle}
           </span>
           <button
@@ -474,8 +472,8 @@ function AutoTrainPlate({ type, autoTrain, tons, onBuy, onToggle, onSetType }) {
           <span style={{ fontSize: 13, opacity: .9, display: 'inline-flex', alignItems: 'center', gap: 8 }}>
             <span>
               ⚔ {paused
-                ? (t('autoTrain.paused') || 'Авто-тренировка на паузе')
-                : `${t('autoTrain.plateActive') || 'Авто-тренировка активна'} · ⏱ ${fmt(remainingSec)}`}
+                ? (t('autoTrain.paused') || trx("Авто-тренировка на паузе"))
+                : `${t('autoTrain.plateActive') || trx("Авто-тренировка активна")} · ⏱ ${fmt(remainingSec)}`}
             </span>
             {TypeToggle}
           </span>
@@ -491,14 +489,14 @@ function AutoTrainPlate({ type, autoTrain, tons, onBuy, onToggle, onSetType }) {
               color: paused ? '#4caf50' : '#ffaa44',
             }}
           >
-            {paused ? `▶ ${t('autoTrain.resume') || 'Возобновить'}` : `⏸ ${t('autoTrain.pause') || 'Пауза'}`}
+            {paused ? `▶ ${t('autoTrain.resume') || trx("Возобновить")}` : `⏸ ${t('autoTrain.pause') || trx("Пауза")}`}
           </button>
         </>
       )}
       {confirm && (
         <TonConfirmDialog
-          title={t('autoTrain.confirmTitleOffline') || '🌙 Авто-тренировка 24ч'}
-          description={t('autoTrain.confirmDescOffline') || 'Казармы тренируются сами даже когда ты не в игре — армия копится офлайн (в пределах ресурсов и капа армии).'}
+          title={t('autoTrain.confirmTitleOffline') || trx("🌙 Авто-тренировка 24ч")}
+          description={t('autoTrain.confirmDescOffline') || trx("Казармы тренируются сами даже когда ты не в игре — армия копится офлайн (в пределах ресурсов и капа армии).")}
           tonCost={price}
           currentTons={tons ?? 0}
           onCancel={() => setConfirm(false)}

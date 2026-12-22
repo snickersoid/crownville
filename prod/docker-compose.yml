@@ -65,6 +65,9 @@ services:
       # Стеной, а решает нажатие: призвал Василиска — город спасён, не призвал —
       # Стену пробивают (−50%) независимо от её мощи. Откат — снять флаг.
       - WALKERS_FORCE_PURCHASED=1
+      # 22.12.2026 Олег: обветшавшая Стена, Ходоки снова приходят (вернуть паузу: rollback.sh в /root/work/wall-2212/prod)
+      - WALKERS_REBUILD=1
+      - WALKERS_PAUSED=0
       - BOT_USERNAME=crownvillebot
       - TON_NETWORK=mainnet
       - WITHDRAW_CROWN_ENABLED=true

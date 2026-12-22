@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState } from 'react';
 import TonConfirmDialog from './TonConfirmDialog';
 import { useT } from '../i18n';
@@ -5,7 +6,7 @@ import { useT } from '../i18n';
 const COLLAPSE_KEY = 'cv_autotrain_collapsed';
 
 function formatDuration(sec, u) {
-  const uh = u?.h ?? 'ч', um = u?.m ?? 'м';
+  const uh = u?.h ?? trx("ч"), um = u?.m ?? trx("м");
   if (sec <= 0) return `0${um}`;
   const h = Math.floor(sec / 3600);
   const m = Math.floor((sec % 3600) / 60);

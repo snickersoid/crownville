@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback } from 'react';
 import { fetchRankings } from '../api';
 import GameIcon from './GameIcon';
@@ -140,7 +141,7 @@ export default function RankingsPanel({ onClose, classicBg, onChanged }) {
                 <div className="rankings-panel__name">
                   {entry.name}
                   {entry.isAmbassador && <span className="rankings-panel__badge">⭐</span>}
-                  {entry.isFounder && <span className="rankings-panel__badge rankings-panel__badge--founder" title={t('rankings.founder') || 'Основатель Кроунвиля'}>🛡</span>}
+                  {entry.isFounder && <span className="rankings-panel__badge rankings-panel__badge--founder" title={t('rankings.founder') || trx("Основатель Кроунвиля")}>🛡</span>}
                   {entry.isMe && <span className="rankings-panel__badge rankings-panel__badge--me">{t('rankings.you') || 'YOU'}</span>}
                 </div>
                 {entry.clanName && tab !== 'clans' && (

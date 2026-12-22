@@ -3,6 +3,7 @@ import { createContext, useContext, useState, useCallback, useMemo, useEffect, u
 // (общий фолбэк в t()). Остальные языки — отдельными чанками по требованию;
 // пока чанк грузится, t() отдаёт английский фолбэк (как для любого
 // непереведённого ключа), после загрузки провайдер перерисовывается.
+import { loadTrx, setTrxLang, trxReady } from './tx.js'; // строки из кода и ответы сервера (22.12.2026)
 import ru from './ru';
 import en from './en';
 
@@ -62,13 +63,14 @@ function importLangChunk(code, attempt = 0) {
 // Загрузить словарь языка (кэшируется; после неудачи всех повторов — новая
 // попытка при следующем вызове, а пока t() отдаёт английский фолбэк).
 function loadLang(code) {
-  if (!LANGS[code] || LANGS[code].data || !LOADERS[code]) return Promise.resolve();
+  const extra = LANGS[code] ? loadTrx(code) : null;
+  if (!LANGS[code] || LANGS[code].data || !LOADERS[code]) return extra || Promise.resolve();
   if (!loading[code]) {
     loading[code] = importLangChunk(code)
       .then((m) => { LANGS[code].data = m.default || m; })
       .catch(() => { delete loading[code]; });
   }
-  return loading[code];
+  return Promise.all([loading[code], extra]);
 }
 
 // RTL включаем только когда словарь арабского уже загружен — иначе английский
@@ -138,7 +140,7 @@ function interpolate(str, vars) {
 
 // Начать грузить словарь стартового языка сразу при загрузке модуля,
 // не дожидаясь первого рендера провайдера.
-try { loadLang(detectLang()); } catch {}
+try { const start = detectLang(); setTrxLang(start); loadLang(start); } catch {}
 
 const I18nContext = createContext(null);
 
@@ -150,12 +152,13 @@ export function I18nProvider({ children }) {
   const wantLangRef = useRef(lang);
 
   // Был ли словарь текущего языка на момент рендера (t() этого рендера).
-  const hasDict = !!LANGS[lang]?.data;
+  const hasDict = !!LANGS[lang]?.data && trxReady(lang);
+  setTrxLang(lang); // trx() и ответы сервера — на языке этого рендера
 
   useEffect(() => {
     if (hasDict) return undefined;
     // Словарь мог догрузиться между рендером и эффектом — тогда перерисовать сразу.
-    if (LANGS[lang]?.data) { setDictTick((n) => n + 1); return undefined; }
+    if (LANGS[lang]?.data && trxReady(lang)) { setDictTick((n) => n + 1); return undefined; }
     let alive = true;
     loadLang(lang).then(() => { if (alive && LANGS[lang]?.data) setDictTick((n) => n + 1); });
     return () => { alive = false; };

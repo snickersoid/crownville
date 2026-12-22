@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { useT } from '../i18n';
@@ -51,9 +52,9 @@ function OnlineCounter({ ru }) {
   const f = (n) => Number(n || 0).toLocaleString(ru ? 'ru-RU' : 'en-US');
   return (
     <div className="gamelinks__online">
-      <span>👑 {f(o.players)} {ru ? 'в игре' : 'in the game'}</span>
-      <span><i className="gamelinks__dot" /> {f(o.now)} {ru ? 'сейчас играют' : 'playing now'}</span>
-      {o.tappers > 0 && <span data-tappers="1">👆 {f(o.tappers)} {ru ? 'уже тапают' : 'already tapping'}</span>}
+      <span>👑 {f(o.players)} {trx("в игре")}</span>
+      <span><i className="gamelinks__dot" /> {f(o.now)} {trx("сейчас играют")}</span>
+      {o.tappers > 0 && <span data-tappers="1">👆 {f(o.tappers)} {trx("уже тапают")}</span>}
     </div>
   );
 }
@@ -94,7 +95,7 @@ export default function GameLinks({ variant = 'bar' }) {
     return () => { mo.disconnect(); window.removeEventListener('resize', onResize); };
   }, [closable, hidden]);
   const ru = /^(ru|uk|be|kk)/i.test(lang || '');
-  const title = ru ? 'Наши проекты' : 'Our projects';
+  const title = trx("Наши проекты");
   if (hidden) return null;
   const hide = (e) => {
     e.stopPropagation();
@@ -104,10 +105,10 @@ export default function GameLinks({ variant = 'bar' }) {
   const panel = (
     <div ref={dock ? null : rootRef} className={`gamelinks gamelinks--${variant}${dock ? ' gamelinks--dock' : ''}`} data-gamelinks="1"
       style={dock ? { top: dock.top, minHeight: dock.h, '--gl-from': dock.from + 'px' } : undefined}>
-      {variant === 'splash' && <OnlineCounter ru={title === 'Наши проекты'} />}
+      {variant === 'splash' && <OnlineCounter ru={ru} />}
       {closable && (
         <button className="crown-treasury-banner__close gamelinks__close" onClick={hide} type="button"
-          title={ru ? 'Убрать (вернуть — кнопка 🔄)' : 'Hide (restore with 🔄)'}>✕</button>
+          title={trx("Убрать (вернуть — кнопка 🔄)")}>✕</button>
       )}
       <div className="gamelinks__title">{title}</div>
       <div className="gamelinks__row">

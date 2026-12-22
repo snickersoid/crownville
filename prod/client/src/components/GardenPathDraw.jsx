@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import * as api from '../api';
@@ -143,9 +144,9 @@ export function GardenPathLayer() {
 }
 
 const ERR_RU = {
-  not_enough_gold: 'Не хватает золота',
-  not_enough_ton: 'Не хватает GRAM',
-  no_player: 'Игрок не найден',
+  get not_enough_gold() { return trx("Не хватает золота"); },
+  get not_enough_ton() { return trx("Не хватает GRAM"); },
+  get no_player() { return trx("Игрок не найден"); },
 };
 
 function fmtGold(v) {
@@ -359,7 +360,7 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
       onDone?.();
     } catch (ex) {
       const code = ex?.data?.error || ex?.message || '';
-      setErr(ERR_RU[code] || 'Ошибка покупки');
+      setErr(ERR_RU[code] || trx("Ошибка покупки"));
       setPhase('confirm');
     } finally {
       setBusy('');
@@ -425,8 +426,8 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
       {createPortal(
         <div className="garden-path-hud">
           <div className="garden-path-hud__row">
-            <span className="garden-path-hud__title">{mode === 'erase' ? '🧽 Стёрка' : '🧱 Дорожка'}</span>
-            {mode === 'draw' && <span className="garden-path-hud__cm">{totalCm >= 0.05 ? totalCm.toFixed(1) : '0'} см</span>}
+            <span className="garden-path-hud__title">{mode === 'erase' ? trx("🧽 Стёрка") : trx("🧱 Дорожка")}</span>
+            {mode === 'draw' && <span className="garden-path-hud__cm">{trx("{0} см", [totalCm >= 0.05 ? totalCm.toFixed(1) : '0'])}</span>}
             {mode === 'draw' && hasComposition && <span className="garden-path-hud__badge">×{branches.length}</span>}
             <button
               type="button"
@@ -434,7 +435,7 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
               style={{ marginLeft: 'auto' }}
               onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
               onClick={(e) => { e.stopPropagation(); toggleMode(); }}
-            >{mode === 'erase' ? '✏️ Рисовать' : '🧽 Стереть'}</button>
+            >{mode === 'erase' ? trx("✏️ Рисовать") : trx("🧽 Стереть")}</button>
             <button
               type="button"
               className="garden-path-hud__x"
@@ -444,10 +445,10 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
           </div>
           <div className="garden-path-hud__hint">
             {mode === 'erase'
-              ? 'Проведи пальцем по дорожке, которую хочешь убрать — участок подсветится голубым, затем подтверди удаление.'
+              ? trx("Проведи пальцем по дорожке, которую хочешь убрать — участок подсветится голубым, затем подтверди удаление.")
               : (phase === 'preview'
-                ? `👁 Предпросмотр · ${cmR} см · ×${branches.length}`
-                : 'Веди пальцем — ляжет тропинка. Начни от готовой → выйдет ответвление. Рисуй сколько нужно, всё сольётся в одну композицию, потом оплатишь разом.')}
+                ? trx("👁 Предпросмотр · {0} см · ×{1}", [cmR, branches.length])
+                : trx("Веди пальцем — ляжет тропинка. Начни от готовой → выйдет ответвление. Рисуй сколько нужно, всё сольётся в одну композицию, потом оплатишь разом."))}
           </div>
 
           {/* Кнопки управления композицией — здесь же, в верхнем окне */}
@@ -460,13 +461,13 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
                     className="garden-path-hud__btn"
                     onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onClick={(e) => { e.stopPropagation(); setPhase('idle'); }}
-                  >✏️ Рисовать дальше</button>
+                  >{trx("✏️ Рисовать дальше")}</button>
                   <button
                     type="button"
                     className="garden-path-hud__btn garden-path-hud__btn--pay"
                     onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onClick={(e) => { e.stopPropagation(); setErr(''); setPhase('confirm'); }}
-                  >💰 Оплатить</button>
+                  >{trx("💰 Оплатить")}</button>
                 </>
               ) : (
                 <>
@@ -475,19 +476,19 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
                     className="garden-path-hud__btn"
                     onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onClick={(e) => { e.stopPropagation(); undoLast(); }}
-                  >↩ Отменить</button>
+                  >{trx("↩ Отменить")}</button>
                   <button
                     type="button"
                     className="garden-path-hud__btn"
                     onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onClick={(e) => { e.stopPropagation(); setPhase('preview'); }}
-                  >👁 Предпросмотр</button>
+                  >{trx("👁 Предпросмотр")}</button>
                   <button
                     type="button"
                     className="garden-path-hud__btn garden-path-hud__btn--pay"
                     onPointerDown={(e) => { e.preventDefault(); e.stopPropagation(); }}
                     onClick={(e) => { e.stopPropagation(); setErr(''); setPhase('confirm'); }}
-                  >💰 Слить и оплатить</button>
+                  >{trx("💰 Слить и оплатить")}</button>
                 </>
               )}
             </div>
@@ -500,17 +501,17 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
       {erasePhase === 'menu' && createPortal(
         <div className="garden-path-modal" onClick={(e) => { if (e.target === e.currentTarget) cancelErase(); }}>
           <div className="garden-path-modal__box">
-            <div className="garden-path-modal__title">🧽 Удалить участок дорожки?</div>
-            <div className="garden-path-modal__len">Выделено участков: <b>{removedCount}</b></div>
+            <div className="garden-path-modal__title">{trx("🧽 Удалить участок дорожки?")}</div>
+            <div className="garden-path-modal__len">{trx("Выделено участков:")}{' '}<b>{removedCount}</b></div>
             <div className="garden-path-modal__buys">
               <button
                 className="garden-path-modal__buy"
                 style={{ background: 'linear-gradient(180deg,#e8564b,#c23127)' }}
                 onClick={confirmErase}
-              >🗑 Удалить</button>
+              >{trx("🗑 Удалить")}</button>
             </div>
             <div className="garden-path-modal__actions">
-              <button className="garden-path-modal__close" onClick={cancelErase}>Отмена</button>
+              <button className="garden-path-modal__close" onClick={cancelErase}>{trx("Отмена")}</button>
             </div>
           </div>
         </div>,
@@ -521,8 +522,8 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
       {phase === 'confirm' && createPortal(
         <div className="garden-path-modal" onClick={(e) => { if (e.target === e.currentTarget && !busy) setPhase('idle'); }}>
           <div className="garden-path-modal__box">
-            <div className="garden-path-modal__title">🧱 Оплатить дорожки</div>
-            <div className="garden-path-modal__len">Композиция: <b>{branches.length}</b> шт · <b>{cmR} см</b></div>
+            <div className="garden-path-modal__title">{trx("🧱 Оплатить дорожки")}</div>
+            <div className="garden-path-modal__len">{trx("Композиция:")}{' '}<b>{branches.length}</b>{' '}{trx("шт ·")}{' '}<b>{trx("{0} см", [cmR])}</b></div>
             <div className="garden-path-modal__bal">🪙 {fmtGold(wallet.gold)} · 💎 {wallet.tons.toFixed(3)} GRAM</div>
             {err && <div className="garden-path-modal__err">{err}</div>}
             <div className="garden-path-modal__buys">
@@ -537,10 +538,10 @@ export default function GardenPathDraw({ onDone, onReload, initialMode = 'draw' 
                 onClick={() => buy('ton')}
               >💎 {priceTon} GRAM</button>
             </div>
-            {!enoughGold && <div className="garden-path-modal__note">Не хватает золота на дорожку</div>}
+            {!enoughGold && <div className="garden-path-modal__note">{trx("Не хватает золота на дорожку")}</div>}
             <div className="garden-path-modal__actions">
-              <button className="garden-path-modal__redo" disabled={!!busy} onClick={() => setPhase('idle')}>← Назад</button>
-              <button className="garden-path-modal__close" disabled={!!busy} onClick={resetAll}>↺ Стереть всё</button>
+              <button className="garden-path-modal__redo" disabled={!!busy} onClick={() => setPhase('idle')}>{trx("← Назад")}</button>
+              <button className="garden-path-modal__close" disabled={!!busy} onClick={resetAll}>{trx("↺ Стереть всё")}</button>
             </div>
           </div>
         </div>,

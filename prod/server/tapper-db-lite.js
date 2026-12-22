@@ -1,6 +1,7 @@
 // Лёгкий слой базы для отдельного процесса тапалки (09.12): тот же Postgres, что у игры, но свой пул.
 // Игра держит игроков в памяти и пишет их в таблицу players; тапалке нужны только имя, клан, пригласивший
 // и дата регистрации — берём их из players/clans раз в минуту (несколько тысяч строк, ~десятки мс).
+import { trMsg, msgLang } from './tr-msg.js';
 import pg from 'pg';
 
 const pool = new pg.Pool({
@@ -16,14 +17,14 @@ let refreshedAt = 0;
 async function refresh() {
   try {
     const r = await pool.query(`SELECT id,
-        data->>'name' AS name, data->>'username' AS username, data->>'clanId' AS clan,
+        data->>'name' AS name, data->>'username' AS username, data->>'clanId' AS clan, data->>'languageCode' AS lang,
         data->>'referredBy' AS ref, (data->>'createdAt')::bigint AS ca, (data->>'rejoinedAt')::bigint AS rj,
         COALESCE((data->>'isBot')::bool, false) AS bot
       FROM players`);
     const next = new Map();
     for (const x of r.rows) {
       next.set(String(x.id), {
-        telegramId: String(x.id), name: x.name, username: x.username, clanId: x.clan || null,
+        telegramId: String(x.id), name: x.name, username: x.username, languageCode: x.lang || null, clanId: x.clan || null,
         referredBy: x.ref || null, createdAt: x.ca || 0, rejoinedAt: x.rj || null, isBot: x.bot,
       });
     }
@@ -55,10 +56,11 @@ export default db;
 export async function notifyPlayer(playerId, text) {
   const token = process.env.BOT_TOKEN || '';
   if (!token || !playerId) return;
+  const p = players.get(String(playerId));
   try {
     await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ chat_id: String(playerId), text, disable_web_page_preview: true }),
+      body: JSON.stringify({ chat_id: String(playerId), text: p ? trMsg(text, msgLang(p)) : text, disable_web_page_preview: true }),
       signal: AbortSignal.timeout(8000),
     });
   } catch (e) { console.error('[tapper-lite] notify', e.message); }

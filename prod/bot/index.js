@@ -315,6 +315,18 @@ function startLang(code) {
   return Object.prototype.hasOwnProperty.call(START_TEXT, l) ? l : 'en';
 }
 
+// Тексты бота на языках игры (Олег 22.12.2026: «всё переводи на все языки»); прочие языки — en.
+const BT = {
+  ru: {"help": "фэнтэзийный строитель средневековой деревни.\n\nНажмите /start или кнопку меню «Играть» чтобы начать.|Канал|Чат", "wiki": "полный гайд по игре на 6 языках:", "myid": "Ваш Telegram ID", "noprofile": "Профиль не найден. Сначала запустите игру через /start", "play": "Играть", "refresh": "Обновить", "staterr": "Ошибка загрузки статистики. Попробуйте позже.", "refreshing": "Обновляю...", "err": "Ошибка", "title": "Ваша статистика", "days": "В игре: {0} дн.", "fin": "ФИНАНСЫ", "dep": "Пополнено", "tx": "транз.", "wd": "Выведено", "spent": "Потрачено", "ref": "Реф. бонус", "bal": "Баланс", "res": "РЕСУРСЫ", "min": "/мин", "bat": "БОИ", "total": "Всего", "won": "Побед", "lost": "Пораж", "rate": "Винрейт", "army": "АРМИЯ", "troops": "Войск", "power": "Сила", "city": "ГОРОД", "th": "Ратуша", "fort": "Крепость", "blds": "Зданий", "refs": "РЕФЕРАЛЫ", "invited": "Привлечено", "earned": "Заработано", "top": "Топ", "packs": "Паки", "c_start": "Запустить игру", "c_stats": "Моя статистика", "c_help": "Помощь", "c_wiki": "Wiki-гайд", "c_myid": "Мой Telegram ID"},
+  en: {"help": "a fantasy medieval village builder.\n\nTap /start or the “Play” menu button to begin.|Channel|Chat", "wiki": "the full game guide in 6 languages:", "myid": "Your Telegram ID", "noprofile": "Profile not found. Start the game first with /start", "play": "Play", "refresh": "Refresh", "staterr": "Could not load your stats. Try again later.", "refreshing": "Refreshing...", "err": "Error", "title": "Your stats", "days": "In the game: {0} d", "fin": "FINANCES", "dep": "Deposited", "tx": "tx", "wd": "Withdrawn", "spent": "Spent", "ref": "Ref. bonus", "bal": "Balance", "res": "RESOURCES", "min": "/min", "bat": "BATTLES", "total": "Total", "won": "Won", "lost": "Lost", "rate": "Win rate", "army": "ARMY", "troops": "Troops", "power": "Power", "city": "CITY", "th": "Town Hall", "fort": "Fortress", "blds": "Buildings", "refs": "REFERRALS", "invited": "Invited", "earned": "Earned", "top": "Top", "packs": "Packs", "c_start": "Start the game", "c_stats": "My stats", "c_help": "Help", "c_wiki": "Wiki guide", "c_myid": "My Telegram ID"},
+  uk: {"help": "фентезійний будівник середньовічного села.\n\nНатисни /start або кнопку меню «Грати», щоб почати.|Канал|Чат", "wiki": "повний гайд по грі 6 мовами:", "myid": "Твій Telegram ID", "noprofile": "Профіль не знайдено. Спочатку запусти гру через /start", "play": "Грати", "refresh": "Оновити", "staterr": "Не вдалося завантажити статистику. Спробуй пізніше.", "refreshing": "Оновлюю...", "err": "Помилка", "title": "Твоя статистика", "days": "У грі: {0} дн.", "fin": "ФІНАНСИ", "dep": "Поповнено", "tx": "транз.", "wd": "Виведено", "spent": "Витрачено", "ref": "Реф. бонус", "bal": "Баланс", "res": "РЕСУРСИ", "min": "/хв", "bat": "БОЇ", "total": "Усього", "won": "Перемог", "lost": "Поразок", "rate": "Вінрейт", "army": "АРМІЯ", "troops": "Військ", "power": "Сила", "city": "МІСТО", "th": "Ратуша", "fort": "Фортеця", "blds": "Будівель", "refs": "РЕФЕРАЛИ", "invited": "Запрошено", "earned": "Зароблено", "top": "Топ", "packs": "Паки", "c_start": "Запустити гру", "c_stats": "Моя статистика", "c_help": "Допомога", "c_wiki": "Wiki-гайд", "c_myid": "Мій Telegram ID"},
+  tr: {"help": "fantastik bir orta çağ köyü kurma oyunu.\n\nBaşlamak için /start yaz veya menüdeki “Oyna” düğmesine dokun.|Kanal|Sohbet", "wiki": "6 dilde eksiksiz oyun rehberi:", "myid": "Telegram ID’n", "noprofile": "Profil bulunamadı. Önce /start ile oyunu başlat", "play": "Oyna", "refresh": "Yenile", "staterr": "İstatistikler yüklenemedi. Daha sonra tekrar dene.", "refreshing": "Yenileniyor...", "err": "Hata", "title": "İstatistiklerin", "days": "Oyunda: {0} gün", "fin": "FİNANS", "dep": "Yatırılan", "tx": "işlem", "wd": "Çekilen", "spent": "Harcanan", "ref": "Ref. bonusu", "bal": "Bakiye", "res": "KAYNAKLAR", "min": "/dk", "bat": "SAVAŞLAR", "total": "Toplam", "won": "Galibiyet", "lost": "Yenilgi", "rate": "Kazanma oranı", "army": "ORDU", "troops": "Asker", "power": "Güç", "city": "ŞEHİR", "th": "Belediye Binası", "fort": "Kale", "blds": "Bina", "refs": "REFERANSLAR", "invited": "Davet edilen", "earned": "Kazanılan", "top": "En iyiler", "packs": "Paketler", "c_start": "Oyunu başlat", "c_stats": "İstatistiklerim", "c_help": "Yardım", "c_wiki": "Wiki rehberi", "c_myid": "Telegram ID’m"},
+  pt: {"help": "um construtor de vila medieval de fantasia.\n\nToque em /start ou no botão “Jogar” do menu para começar.|Canal|Chat", "wiki": "o guia completo do jogo em 6 idiomas:", "myid": "Seu Telegram ID", "noprofile": "Perfil não encontrado. Primeiro inicie o jogo com /start", "play": "Jogar", "refresh": "Atualizar", "staterr": "Não foi possível carregar as estatísticas. Tente mais tarde.", "refreshing": "Atualizando...", "err": "Erro", "title": "Suas estatísticas", "days": "No jogo: {0} d", "fin": "FINANÇAS", "dep": "Depositado", "tx": "trans.", "wd": "Sacado", "spent": "Gasto", "ref": "Bônus de ref.", "bal": "Saldo", "res": "RECURSOS", "min": "/min", "bat": "BATALHAS", "total": "Total", "won": "Vitórias", "lost": "Derrotas", "rate": "Taxa de vitória", "army": "EXÉRCITO", "troops": "Tropas", "power": "Poder", "city": "CIDADE", "th": "Prefeitura", "fort": "Fortaleza", "blds": "Construções", "refs": "INDICAÇÕES", "invited": "Convidados", "earned": "Ganho", "top": "Top", "packs": "Pacotes", "c_start": "Iniciar o jogo", "c_stats": "Minhas estatísticas", "c_help": "Ajuda", "c_wiki": "Guia Wiki", "c_myid": "Meu Telegram ID"},
+  es: {"help": "un constructor de aldeas medievales de fantasía.\n\nToca /start o el botón “Jugar” del menú para empezar.|Canal|Chat", "wiki": "la guía completa del juego en 6 idiomas:", "myid": "Tu Telegram ID", "noprofile": "Perfil no encontrado. Primero inicia el juego con /start", "play": "Jugar", "refresh": "Actualizar", "staterr": "No se pudieron cargar las estadísticas. Inténtalo más tarde.", "refreshing": "Actualizando...", "err": "Error", "title": "Tus estadísticas", "days": "En el juego: {0} d", "fin": "FINANZAS", "dep": "Depositado", "tx": "trans.", "wd": "Retirado", "spent": "Gastado", "ref": "Bono de ref.", "bal": "Saldo", "res": "RECURSOS", "min": "/min", "bat": "BATALLAS", "total": "Total", "won": "Victorias", "lost": "Derrotas", "rate": "Tasa de victorias", "army": "EJÉRCITO", "troops": "Tropas", "power": "Poder", "city": "CIUDAD", "th": "Ayuntamiento", "fort": "Fortaleza", "blds": "Edificios", "refs": "REFERIDOS", "invited": "Invitados", "earned": "Ganado", "top": "Top", "packs": "Paquetes", "c_start": "Iniciar el juego", "c_stats": "Mis estadísticas", "c_help": "Ayuda", "c_wiki": "Guía Wiki", "c_myid": "Mi Telegram ID"},
+  ar: {"help": "لعبة خيالية لبناء قرية من العصور الوسطى.\n\nاضغط /start أو زر «العب» في القائمة للبدء.|القناة|الدردشة", "wiki": "الدليل الكامل للعبة بـ 6 لغات:", "myid": "معرّف Telegram الخاص بك", "noprofile": "الملف غير موجود. ابدأ اللعبة أولًا عبر /start", "play": "العب", "refresh": "تحديث", "staterr": "تعذّر تحميل الإحصائيات. حاول لاحقًا.", "refreshing": "جارٍ التحديث...", "err": "خطأ", "title": "إحصائياتك", "days": "في اللعبة: {0} يوم", "fin": "المالية", "dep": "الإيداع", "tx": "معاملة", "wd": "السحب", "spent": "الإنفاق", "ref": "مكافأة الإحالة", "bal": "الرصيد", "res": "الموارد", "min": "/د", "bat": "المعارك", "total": "الإجمالي", "won": "انتصارات", "lost": "هزائم", "rate": "نسبة الفوز", "army": "الجيش", "troops": "القوات", "power": "القوة", "city": "المدينة", "th": "دار البلدية", "fort": "القلعة", "blds": "المباني", "refs": "الإحالات", "invited": "المدعوون", "earned": "الأرباح", "top": "الأفضل", "packs": "الحزم", "c_start": "تشغيل اللعبة", "c_stats": "إحصائياتي", "c_help": "مساعدة", "c_wiki": "دليل Wiki", "c_myid": "معرّف Telegram الخاص بي"},
+};
+function bt(code) { return BT[startLang(code)] || BT.en; }
+
 let offset = 0;
 
 async function handleUpdate(update) {
@@ -343,6 +355,7 @@ async function handleUpdate(update) {
     if (!ALLOWED_USERS.includes(tgUsername)) return;
   }
 
+  var X = bt(msg.from && msg.from.language_code);
   if (text === '/start' || text.startsWith('/start ')) {
     var param = text.split(' ')[1] || '';
     var isRef = param.startsWith('ref_');
@@ -398,42 +411,42 @@ async function handleUpdate(update) {
   } else if (text === '/help') {
     await api('sendMessage', {
       chat_id: chatId,
-      text: '👑 Crownville — фэнтэзийный строитель средневековой деревни.\n\nНажмите /start или кнопку меню «Играть» чтобы начать.\n\n📖 Wiki: wiki.crownville.online\n📢 Канал: @hificrownville\n💬 Чат: @chathificrownville',
+      text: '👑 Crownville — ' + X.help.split('|')[0] + '\n\n📖 Wiki: wiki.crownville.online\n📢 ' + X.help.split('|')[1] + ': @hificrownville\n💬 ' + X.help.split('|')[2] + ': @chathificrownville',
       link_preview_options: { is_disabled: true }
     });
   } else if (text === '/wiki') {
     await api('sendMessage', {
       chat_id: chatId,
-      text: '📖 Crownville Wiki — полный гайд по игре на 6 языках:\n\nhttps://wiki.crownville.online',
+      text: '📖 Crownville Wiki — ' + X.wiki + '\n\nhttps://wiki.crownville.online',
       link_preview_options: { is_disabled: true }
     });
   } else if (text === '/myid') {
     await api('sendMessage', {
       chat_id: chatId,
-      text: 'Ваш Telegram ID: ' + userId
+      text: X.myid + ': ' + userId
     });
   } else if (text === '/stats' && msg.chat.type === 'private') {
     try {
       var statsRes = await fetch(GAME_API + '/player-stats?id=' + userId + '&bot_secret=' + BOT_TOKEN);
       var stats = await statsRes.json();
       if (!stats.ok) {
-        await api('sendMessage', { chat_id: chatId, text: '❌ Профиль не найден. Сначала запустите игру через /start' });
+        await api('sendMessage', { chat_id: chatId, text: '❌ ' + X.noprofile });
         return;
       }
       await api('sendMessage', {
         chat_id: chatId,
-        text: buildStatsText(stats),
+        text: buildStatsText(stats, X),
         parse_mode: 'HTML',
         reply_markup: {
           inline_keyboard: [
-            [{ text: '🏰 Играть', web_app: { url: WEBAPP_URL } }, { text: '🔄 Обновить', callback_data: 'refresh_stats' }],
+            [{ text: '🏰 ' + X.play, web_app: { url: WEBAPP_URL } }, { text: '🔄 ' + X.refresh, callback_data: 'refresh_stats' }],
             [{ text: '📖 Wiki', url: 'https://wiki.crownville.online' }],
           ]
         }
       });
     } catch (e) {
       console.error('[stats] Error:', e.message);
-      await api('sendMessage', { chat_id: chatId, text: '❌ Ошибка загрузки статистики. Попробуйте позже.' });
+      await api('sendMessage', { chat_id: chatId, text: '❌ ' + X.staterr });
     }
   }
 }
@@ -443,15 +456,16 @@ async function handleCallback(cb) {
   var msgId = cb.message?.message_id;
   var userId = cb.from.id;
   var data = cb.data;
+  var X = bt(cb.from.language_code);
 
   if (data === 'refresh_stats') {
     try {
-      await api('answerCallbackQuery', { callback_query_id: cb.id, text: '🔄 Обновляю...' });
+      await api('answerCallbackQuery', { callback_query_id: cb.id, text: '🔄 ' + X.refreshing });
       var statsRes = await fetch(GAME_API + '/player-stats?id=' + userId + '&bot_secret=' + BOT_TOKEN);
       var stats = await statsRes.json();
       if (!stats.ok) return;
 
-      var text = buildStatsText(stats);
+      var text = buildStatsText(stats, X);
       await api('editMessageText', {
         chat_id: chatId,
         message_id: msgId,
@@ -459,21 +473,21 @@ async function handleCallback(cb) {
         parse_mode: 'HTML',
         reply_markup: {
           inline_keyboard: [
-            [{ text: '🏰 Играть', web_app: { url: WEBAPP_URL } }, { text: '🔄 Обновить', callback_data: 'refresh_stats' }],
+            [{ text: '🏰 ' + X.play, web_app: { url: WEBAPP_URL } }, { text: '🔄 ' + X.refresh, callback_data: 'refresh_stats' }],
             [{ text: '📖 Wiki', url: 'https://wiki.crownville.online' }],
           ]
         }
       });
     } catch (e) {
       console.error('[stats-refresh] Error:', e.message);
-      await api('answerCallbackQuery', { callback_query_id: cb.id, text: '❌ Ошибка' });
+      await api('answerCallbackQuery', { callback_query_id: cb.id, text: '❌ ' + X.err });
     }
   } else {
     await api('answerCallbackQuery', { callback_query_id: cb.id });
   }
 }
 
-function buildStatsText(stats) {
+function buildStatsText(stats, X) {
   var f = stats.finance;
   var b = stats.battles;
   var r = stats.resources;
@@ -483,42 +497,42 @@ function buildStatsText(stats) {
   var ref = stats.referrals;
 
   var lines = [];
-  lines.push('📊 <b>Ваша статистика — ' + esc(stats.name) + '</b>');
-  lines.push('📅 В игре: ' + stats.daysPlaying + ' дн.');
+  lines.push('📊 <b>' + X.title + ' — ' + esc(stats.name) + '</b>');
+  lines.push('📅 ' + X.days.replace('{0}', stats.daysPlaying));
   lines.push('');
-  lines.push('💰 <b>ФИНАНСЫ (GRAM)</b>');
-  lines.push('┌ 💳 Пополнено: <b>' + f.deposited.toFixed(2) + '</b> (' + f.depositCount + ' транз.)');
-  lines.push('├ 📤 Выведено: <b>' + f.withdrawn.toFixed(2) + '</b> (' + f.withdrawCount + ' транз.)');
-  lines.push('├ 🛒 Потрачено: <b>' + f.spent.toFixed(2) + '</b>');
-  lines.push('├ 🤝 Реф. бонус: <b>' + f.referralEarned.toFixed(2) + '</b>');
-  lines.push('└ 💰 Баланс: <b>' + f.balance.toFixed(2) + '</b>');
+  lines.push('💰 <b>' + X.fin + ' (GRAM)</b>');
+  lines.push('┌ 💳 ' + X.dep + ': <b>' + f.deposited.toFixed(2) + '</b> (' + f.depositCount + ' ' + X.tx + ')');
+  lines.push('├ 📤 ' + X.wd + ': <b>' + f.withdrawn.toFixed(2) + '</b> (' + f.withdrawCount + ' ' + X.tx + ')');
+  lines.push('├ 🛒 ' + X.spent + ': <b>' + f.spent.toFixed(2) + '</b>');
+  lines.push('├ 🤝 ' + X.ref + ': <b>' + f.referralEarned.toFixed(2) + '</b>');
+  lines.push('└ 💰 ' + X.bal + ': <b>' + f.balance.toFixed(2) + '</b>');
   lines.push('');
-  lines.push('🏗️ <b>РЕСУРСЫ</b>');
+  lines.push('🏗️ <b>' + X.res + '</b>');
   lines.push('🪙 ' + fmtNum(r.gold) + '  🍖 ' + fmtNum(r.food) + '  🪵 ' + fmtNum(r.wood) + '  ⛏️ ' + fmtNum(r.ore));
-  lines.push('📈 /мин: 🪙' + p.gold + ' 🍖' + p.food + ' 🪵' + p.wood + ' ⛏️' + p.ore);
+  lines.push('📈 ' + X.min + ': 🪙' + p.gold + ' 🍖' + p.food + ' 🪵' + p.wood + ' ⛏️' + p.ore);
   lines.push('');
-  lines.push('⚔️ <b>БОИ</b>');
-  lines.push('🏟️ Всего: <b>' + b.total + '</b> │ 🏆 Побед: <b>' + b.won + '</b> │ 💀 Пораж: <b>' + b.lost + '</b>');
-  lines.push('📊 Винрейт: <b>' + b.winRate + '%</b>');
+  lines.push('⚔️ <b>' + X.bat + '</b>');
+  lines.push('🏟️ ' + X.total + ': <b>' + b.total + '</b> │ 🏆 ' + X.won + ': <b>' + b.won + '</b> │ 💀 ' + X.lost + ': <b>' + b.lost + '</b>');
+  lines.push('📊 ' + X.rate + ': <b>' + b.winRate + '%</b>');
   lines.push('');
-  lines.push('🛡️ <b>АРМИЯ</b>');
-  lines.push('👥 Войск: <b>' + fmtNum(a.totalTroops) + '</b> │ ⚡ Сила: <b>' + fmtNum(a.power) + '</b>');
+  lines.push('🛡️ <b>' + X.army + '</b>');
+  lines.push('👥 ' + X.troops + ': <b>' + fmtNum(a.totalTroops) + '</b> │ ⚡ ' + X.power + ': <b>' + fmtNum(a.power) + '</b>');
   lines.push('');
-  lines.push('🏰 <b>ГОРОД</b>');
-  lines.push('🏛️ Ратуша: <b>' + c.thLevel + '</b> │ 🏰 Крепость: <b>' + c.fortressLevel + '</b> │ 🏗️ Зданий: <b>' + c.buildingCount + '</b>');
+  lines.push('🏰 <b>' + X.city + '</b>');
+  lines.push('🏛️ ' + X.th + ': <b>' + c.thLevel + '</b> │ 🏰 ' + X.fort + ': <b>' + c.fortressLevel + '</b> │ 🏗️ ' + X.blds + ': <b>' + c.buildingCount + '</b>');
 
   if (ref.count > 0 || ref.tonEarned > 0) {
     lines.push('');
-    lines.push('🤝 <b>РЕФЕРАЛЫ</b>');
-    lines.push('👥 Привлечено: <b>' + ref.count + '</b> │ 💰 Заработано: <b>' + ref.tonEarned.toFixed(2) + ' GRAM</b>');
+    lines.push('🤝 <b>' + X.refs + '</b>');
+    lines.push('👥 ' + X.invited + ': <b>' + ref.count + '</b> │ 💰 ' + X.earned + ': <b>' + ref.tonEarned.toFixed(2) + ' GRAM</b>');
     if (ref.top && ref.top.length > 0) {
-      lines.push('🔝 Топ: ' + ref.top.map(function(t) { return esc(t.name) + ' (' + t.tons.toFixed(2) + ')'; }).join(', '));
+      lines.push('🔝 ' + X.top + ': ' + ref.top.map(function(t) { return esc(t.name) + ' (' + t.tons.toFixed(2) + ')'; }).join(', '));
     }
   }
 
   if (stats.packs && stats.packs.length > 0) {
     lines.push('');
-    lines.push('🎁 Паки: ' + stats.packs.map(function(pk) { return esc(pk); }).join(', '));
+    lines.push('🎁 ' + X.packs + ': ' + stats.packs.map(function(pk) { return esc(pk); }).join(', '));
   }
 
   return lines.join('\n');
@@ -535,22 +549,21 @@ function fmtNum(n) {
 }
 
 async function registerCommands() {
-  await api('setMyCommands', {
-    commands: [
-      { command: 'start', description: '🏰 Запустить игру' },
-      { command: 'stats', description: '📊 Моя статистика' },
-      { command: 'help', description: '❓ Помощь' },
-      { command: 'wiki', description: '📖 Wiki-гайд' },
-      { command: 'myid', description: '🆔 Мой Telegram ID' },
-    ],
-  });
-  console.log('[bot] Commands menu registered');
+  const list = (x) => [['start', '🏰 ' + x.c_start], ['stats', '📊 ' + x.c_stats], ['help', '❓ ' + x.c_help], ['wiki', '📖 ' + x.c_wiki], ['myid', '🆔 ' + x.c_myid]].map(([command, description]) => ({ command, description }));
+  // Сбой связи с Telegram не должен ронять бота: по три попытки на язык.
+  const sets = [{ commands: list(BT.en) }, ...Object.keys(BT).map((l) => ({ commands: list(BT[l]), language_code: l }))]; // по умолчанию — английский
+  let done = 0;
+  for (const body of sets) for (let n = 0; n < 3; n++) {
+    try { if ((await api('setMyCommands', body)).ok) { done++; break; } } catch (e) { console.error('[bot] setMyCommands:', e.message); }
+    await new Promise((r) => setTimeout(r, 2000));
+  }
+  console.log('[bot] Commands menu registered: ' + done + '/' + sets.length);
 }
 
 async function poll() {
   console.log('Crownville bot started. WebApp URL: ' + WEBAPP_URL + ' | API: ' + GAME_API);
   console.log('[bot] task intake: admins=[' + TASK_ADMIN_IDS.join(',') + '], voice=' + (OPENAI_API_KEY ? 'on' : 'off') + ', outbox on');
-  await registerCommands();
+  registerCommands().catch(function (e) { console.error('[bot] commands:', e.message); });
   setInterval(function () { pumpOutbox().catch(function () {}); }, 8000);
   while (true) {
     try {

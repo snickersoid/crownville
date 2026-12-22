@@ -78,7 +78,8 @@ export default {
       cannot_buy_own: "No puedes comprar tu propio listado.",
       order_unavailable: "Listado no disponible.",
       busy: "Espera…",
-      order_busy: "El listado se está procesando."
+      order_busy: "El listado se está procesando.",
+    "insufficient_tons_comp": "GRAM insuficiente: se necesitan {need}, disponibles {have}. El GRAM de compensación no se puede gastar en el mercado (solo en mejoras de héroes y aceleraciones)."
     }
   },
   info: {
@@ -87,71 +88,88 @@ export default {
     empty: "Descripción próximamente.",
     fair: {
       title: "Feria",
-      body: ["Gira la Ruleta: los giros gratis se renuevan a diario; los giros de pago cuestan recursos.","Premios: oro, recursos, giros extra, artefactos y huevos de Basilisco.","Los huevos se acumulan en el Almacén (pestaña Gemas) — envíalos al Basilisco desde ahí.","Usa MÁX para gastar todos los giros disponibles de una vez."]
+      body: ["Gira la Ruleta: los giros gratis se renuevan a diario; los giros de pago cuestan recursos.","Premios: oro, recursos, giros extra, artefactos y huevos de Basilisco.","Los huevos se acumulan en el Almacén (pestaña Gemas) — envíalos al Basilisco desde ahí.","Usa MÁX para gastar todos los giros disponibles de una vez."],
+    "body": { "4": "Los artefactos obtenidos van al inventario del Héroe; puedes equiparlos, mejorarlos en la Forja o venderlos en el Mercado de objetos." }
     },
     market: {
       title: "Mercado de recursos",
-      body: ["Comercia recursos (comida, madera, mineral, oro) y oro por GRAM.","Crea una orden de venta o compra y fija un precio por unidad.","Comprar cubre las mejores órdenes coincidentes. La comisión del mercado es del 10%.","La pestaña «Objetos» comercia mejoras, escudos y artefactos."]
+      body: ["Comercia recursos (comida, madera, mineral, oro) y oro por GRAM.","Crea una orden de venta o compra y fija un precio por unidad.","Comprar cubre las mejores órdenes coincidentes. La comisión del mercado es del 10%.","La pestaña «Objetos» comercia mejoras, escudos y artefactos."],
+    "body": { "4": "La pestaña «Objetos» es un mercado aparte para potenciadores, cúpulas y artefactos." }
     },
     itemMarket: {
       title: "Mercado de objetos",
-      body: ["Los artefactos POR DEBAJO de épico se venden por oro; épico y superior por GRAM.","Listar cualquier artefacto cuesta una comisión de 1000 oro.","La comisión de venta del mercado es del 10%.","Cancela tus listados en la pestaña «Míos» — el objeto vuelve al inventario."]
+      body: ["Los artefactos POR DEBAJO de épico se venden por oro; épico y superior por GRAM.","Listar cualquier artefacto cuesta una comisión de 1000 oro.","La comisión de venta del mercado es del 10%.","Cancela tus listados en la pestaña «Míos» — el objeto vuelve al inventario."],
+    "body": { "4": "Puedes retirar tus publicaciones en la pestaña «Mías»: el objeto vuelve al inventario (la comisión de publicación no se devuelve)." }
     },
     shop: {
       title: "Tienda",
-      body: ["Compra escudos (protección) y aceleradores — pagados en oro, por hora.","Puedes introducir un número personalizado de horas. Cada objeto tiene un tope semanal.","Los escudos y aceleradores comprados van a pools compartidos (ver Almacén)."]
+      body: ["Compra escudos (protección) y aceleradores — pagados en oro, por hora.","Puedes introducir un número personalizado de horas. Cada objeto tiene un tope semanal.","Los escudos y aceleradores comprados van a pools compartidos (ver Almacén)."],
+    "body": { "3": "Las cúpulas y aceleraciones compradas se suman a reservas comunes y se gastan automáticamente por tiempo (ver Almacén → pestaña «Potenciadores»)." }
     },
     bank: {
       title: "Banco",
-      body: ["Deposita recursos/GRAM y gana rendimiento con el tiempo.","Revisa las condiciones del depósito antes de confirmar."]
+      body: ["Deposita recursos/GRAM y gana rendimiento con el tiempo.","Revisa las condiciones del depósito antes de confirmar."],
+    "body": { "2": "Revisa bien las condiciones y la tasa del depósito antes de confirmar." }
     },
     clan: {
       title: "Clan",
-      body: ["Únete a un clan o crea uno y aporta al tesoro compartido.","La investigación del clan beneficia a cada miembro.","Participa en las guerras de clanes para obtener recompensas."]
+      body: ["Únete a un clan o crea uno y aporta al tesoro compartido.","La investigación del clan beneficia a cada miembro.","Participa en las guerras de clanes para obtener recompensas."],
+    "body": { "3": "Participa en las guerras de clanes: las victorias dan premios y un lugar en la clasificación de clanes." }
     },
     hero: {
       title: "Héroes",
-      body: ["Equipa a los héroes con artefactos por ranura — impulsan la producción y el combate.","Los héroes de combate y de recursos usan distintos tipos de artefactos.","Mejora los artefactos en la Forja (fabricación) y véndelos en el mercado."]
+      body: ["Equipa a los héroes con artefactos por ranura — impulsan la producción y el combate.","Los héroes de combate y de recursos usan distintos tipos de artefactos.","Mejora los artefactos en la Forja (fabricación) y véndelos en el mercado."],
+    "body": { "3": "Puedes mejorar los artefactos en la Forja (fusionarlos en otros más raros) y venderlos en el Mercado de objetos." }
     },
     tournament: {
       title: "Torneo",
-      body: ["Compite contra otros jugadores por puestos en la clasificación.","Las recompensas dependen de tu posición final cada temporada."]
+      body: ["Compite contra otros jugadores por puestos en la clasificación.","Las recompensas dependen de tu posición final cada temporada."],
+    "body": { "2": "Los premios se entregan al cierre de la temporada y dependen del puesto: cuanto más alto, más valioso el premio." }
     },
     quests: {
       title: "Misiones",
-      body: ["Completa misiones y reclama recompensas con el botón «Reclamar».","Las misiones se renuevan — vuelve a revisar con regularidad."]
+      body: ["Completa misiones y reclama recompensas con el botón «Reclamar».","Las misiones se renuevan — vuelve a revisar con regularidad."],
+    "body": { "2": "Las misiones se renuevan con regularidad: pásate seguido para no perder premios." }
     },
     tasks: {
       title: "Tareas",
-      body: ["Las tareas diarias y únicas otorgan recursos, oro y otras recompensas.","La recompensa se desbloquea al cumplir la condición."]
+      body: ["Las tareas diarias y únicas otorgan recursos, oro y otras recompensas.","La recompensa se desbloquea al cumplir la condición."],
+    "body": { "2": "Las tareas diarias se reinician cada día, así que vuelve por más premios." }
     },
     packs: {
-      title: "Packs",
-      body: ["Los packs otorgan recursos, escudos, aceleradores y otros bonos.","Los escudos y aceleradores de los packs van a pools compartidos (ver Almacén)."]
+      title: "Paquetes",
+      body: ["Los packs otorgan recursos, escudos, aceleradores y otros bonos.","Los escudos y aceleradores de los packs van a pools compartidos (ver Almacén)."],
+    "body": { "2": "Las cúpulas y aceleraciones de los paquetes van a reservas comunes y se gastan por tiempo (ver Almacén)." }
     },
     games: {
       title: "Minijuegos",
-      body: ["Haz una apuesta y juega. El pago y el riesgo dependen del juego.","Juega con responsabilidad — la casa mantiene una ventaja matemática."]
+      body: ["Haz una apuesta y juega. El pago y el riesgo dependen del juego.","Juega con responsabilidad — la casa mantiene una ventaja matemática."],
+    "body": { "2": "Juega con responsabilidad: la casa siempre tiene una pequeña ventaja matemática." }
     },
     rankings: {
-      title: "Rankings",
-      body: ["Clasificaciones de los mejores jugadores por diversas métricas.","Sube más alto haciendo crecer tu ciudad, ejército y producción."]
+      title: "Clasificación",
+      body: ["Clasificaciones de los mejores jugadores por diversas métricas.","Sube más alto haciendo crecer tu ciudad, ejército y producción."],
+    "body": { "2": "Sube más alto desarrollando tu ciudad, tu ejército y la producción de recursos." }
     },
     king: {
       title: "Rey",
-      body: ["Destrona al rey reuniendo suficientes tropas y toma el trono.","El rey gana una comisión, pero puede ser atacado.","Puedes enviar refuerzos al pool de ataque compartido."]
+      body: ["Destrona al rey reuniendo suficientes tropas y toma el trono.","El rey gana una comisión, pero puede ser atacado.","Puedes enviar refuerzos al pool de ataque compartido."],
+    "body": { "3": "Conservar el trono no es fácil: prepárate, pronto intentarán derrocarte." }
     },
     research: {
       title: "Investigación",
-      body: ["Invierte recursos en investigación para obtener bonos permanentes.","Solo se investiga una a la vez; vigila el temporizador."]
+      body: ["Invierte recursos en investigación para obtener bonos permanentes.","Solo se investiga una a la vez; vigila el temporizador."],
+    "body": { "2": "Cuanto mayor es el nivel de investigación, más caro y largo es el siguiente, pero el efecto también es mayor." }
     },
     crafting: {
       title: "Forja",
-      body: ["Combina varios artefactos para forjar uno más raro.","El número de materiales depende de la rareza."]
+      body: ["Combina varios artefactos para forjar uno más raro.","El número de materiales depende de la rareza."],
+    "body": { "2": "Conviene usar en la fabricación los artefactos de baja rareza que no necesitas, en vez de venderlos." }
     },
     warehouse: {
       title: "Almacén",
-      body: ["Guarda objetos, artefactos, pools de escudo/acelerador y gemas.","La pestaña «Gemas» contiene huevos de Basilisco y NFTs.","Los pools de escudo y acelerador se gastan automáticamente con el tiempo."]
+      body: ["Guarda objetos, artefactos, pools de escudo/acelerador y gemas.","La pestaña «Gemas» contiene huevos de Basilisco y NFTs.","Los pools de escudo y acelerador se gastan automáticamente con el tiempo."],
+    "body": { "3": "Los artefactos del Almacén se pueden equipar al Héroe, mejorar en la Forja o poner en el mercado." }
     },
     battle: {
       title: "Batalla",
@@ -159,7 +177,8 @@ export default {
     },
     build: {
       title: "Construcción",
-      body: ["Construye y mejora edificios — aumentan la producción y los límites.","Las mejoras llevan tiempo y pueden acelerarse."]
+      body: ["Construye y mejora edificios — aumentan la producción y los límites.","Las mejoras llevan tiempo y pueden acelerarse."],
+    "body": { "2": "Planifica la cola: los edificios potentes piden más recursos y tiempo, pero rinden más." }
     }
   },
   demo: {
@@ -186,9 +205,9 @@ export default {
   },
   goldRise: {
     title: "El oro sube de precio en primavera",
-    today: "Hoy es el último día al precio actual. A partir de mañana, el precio de las mejoras en oro sube +{perDay} gold cada día. ¡Compra ahora que está barato!",
-    rising: "El precio de las mejoras en oro está subiendo: +{perDay} gold cada día. Cuanto más tarde, más caro en oro.",
-    now: "Ahora 1 💎GRAM = {rate} gold",
+    today: "Hoy es el último día al precio actual. A partir de mañana, el precio de las mejoras en oro sube +{perDay} oro cada día. ¡Compra ahora que está barato!",
+    rising: "El precio de las mejoras en oro está subiendo: +{perDay} oro cada día. Cuanto más tarde, más caro en oro.",
+    now: "Ahora 1 💎GRAM = {rate} oro",
     until: "faltan {hh}h {mm}m para que suba",
   },
   titleBld: {
@@ -233,7 +252,8 @@ export default {
     no: "No",
     noData: "Sin datos",
     collect: "Recoger",
-    accruing: "Recursos acumulándose..."
+    accruing: "Recursos acumulándose...",
+    "refresh": "Actualizar", "hourShort": "h", "minuteShort": "m"
   },
   res: {
     tons: "GRAM",
@@ -302,7 +322,8 @@ export default {
     totalPerHour: "Total por hora",
     baseUpkeep: "Gasto base",
     graceReduction: "Período de transición",
-    garrisonLow: "producción reducida"
+    garrisonLow: "producción reducida",
+    "leftToFull": "Falta para el máximo"
   },
   bld: {
     starter_income: 'Ingreso inicial',
@@ -376,7 +397,8 @@ export default {
     soon: "pronto",
     collapse: "Contraer",
     expand: "Expandir",
-    contributeLocked: "Desde que se activó el límite de ejército el 9 de mayo, enviar tropas a los pools (rey / asedio de clan) está bloqueado — forma parte del despliegue de artefactos y del rebalance de PvP. Las tropas ya en el pool se pueden retirar con «Retirar»."
+    contributeLocked: "Desde que se activó el límite de ejército el 9 de mayo, enviar tropas a los pools (rey / asedio de clan) está bloqueado — forma parte del despliegue de artefactos y del rebalance de PvP. Las tropas ya en el pool se pueden retirar con «Retirar».",
+    "openExchange": "Cambiar ejército por artefactos", "notEnoughForItem": "No hay puntos suficientes para un objeto", "exchangeOk": "Quemaste {units} {unit} → {items} {item}", "panelTitle": "Intercambio de ejército", "pickUnit": "Tipo de tropa", "pickItem": "Objeto", "unitsToBurn": "Tropas a quemar", "owned": "tienes", "needMore": "Elige más tropas para obtener al menos 1 objeto", "confirm": "Quemar y recibir"
   },
   crafting: {
     title: "⚒ Fabricación",
@@ -567,7 +589,8 @@ export default {
     volume: "Volumen",
     exit: "🚪 Salir",
     language: "Idioma",
-    connectHint: "Conecta una billetera GRAM para depositar y retirar"
+    connectHint: "Conecta una billetera GRAM para depositar y retirar",
+    "armyShort": "ejército", "armyPowerTip": "Fuerza del ejército = tropas base + investigaciones + héroes + clan. Es la misma cifra en la clasificación y las ligas. En batalla se le suma la fortaleza.", "history": "Historial", "walletLoading": "Cargando billetera…"
   },
   city: {
     stats: "Estadísticas de la ciudad",
@@ -809,7 +832,8 @@ export default {
     targetPairCooldown: "⏳ Ya atacaste a este jugador. Reintenta en {hours}h {mins}m.",
     statAtk: "ATQ",
     statHp: "PV",
-    statDef: "DEF"
+    statDef: "DEF",
+    "forecast": "Fórmula de batalla", "forecastWin": "victoria", "forecastLose": "derrota", "forecastGrey": "zona gris: lo decidirá la simulación", "continuePvp": "Continuar PvP"
   },
   rankings: {
     tab_season: "Temporada 1",
@@ -830,7 +854,8 @@ export default {
     tab_battles: "Batallas",
     tab_economy: "Economía",
     tab_referrals: "Referidos",
-    tab_clans: "Clanes"
+    tab_clans: "Clanes",
+    "brBase": "base", "brResearch": "investig.", "brHeroes": "héroes", "brClan": "clan"
   },
   battleStats: {
     title: "📊 Estadísticas de batalla",
@@ -970,7 +995,8 @@ export default {
     medianPrice: "Mediana",
     priceChart: "Gráfico de Precios",
     noChartData: "Sin datos para gráfico",
-    recentTrades: "Trades Recientes"
+    recentTrades: "Trades Recientes",
+    "byDate": "Por fecha"
   },
   research: {
     title: "Investigación",
@@ -1200,7 +1226,8 @@ export default {
       priceTon: "GRAM",
       confirmBuy: "¿Comprar {{name}} por {{price}}?",
       notEnoughResources: "Recursos insuficientes",
-      notEnoughTon: "GRAM insuficiente"
+      notEnoughTon: "GRAM insuficiente",
+    "forgeUnknown": "No se pudo forjar, inténtalo de nuevo", "chooseFor": "Elige un artefacto para", "nothingCompatible": "No hay artefactos compatibles en tu inventario."
     }
   },
   artifactSets: {
@@ -1356,7 +1383,8 @@ export default {
     buToBasilisk: "↩️ Devolver a Basilisk",
     buSending: "Enviando…",
     buError: "Falló. Inténtalo más tarde.",
-    eggsSending: "Enviando…"
+    eggsSending: "Enviando…",
+    "feedTitle": "🐍 Alimento para Basilisk", "feedHint": "Pasa comida, madera y mineral a tu cuenta de Basilisk: allí serán tu reserva de alimento. Los recursos salen de Crownville para siempre.", "feedOpen": "Pasar alimento a Basilisk", "feedModalTitle": "Pasar alimento a Basilisk", "feedSendBtn": "Enviar a Basilisk", "feedSending": "Enviando…", "feedDone": "Alimento entregado en Basilisk ✅", "feedPending": "Transferencia en camino: llegará un poco más tarde", "feedHave": "tienes {n}"
   },
   inventory: {
     tabDomes: "🛡️ Cúpulas",
@@ -1661,7 +1689,8 @@ export default {
     noPacks: "Sin paquetes",
     overlapAll: "Ya tienes todos los edificios de este paquete. Solo recibirás recursos y objetos. Sin reembolso.",
     overlapPartial: "Ya tienes {owned}/{total} edificios. Los duplicados no se añadirán. Sin reembolso.",
-    starterNotice: "Los packs iniciales son para nuevos jugadores. Si ya tienes edificios, solo recibirás recursos y objetos. Sin reembolso."
+    starterNotice: "Los packs iniciales son para nuevos jugadores. Si ya tienes edificios, solo recibirás recursos y objetos. Sin reembolso.",
+    "buyWallet": "Pagar desde la billetera", "confirmBalance": "¿Confirmar {price} GRAM?", "buyBalance": "Comprar con el saldo"
   },
   countdown: {
     days: "días",
@@ -1928,7 +1957,8 @@ export default {
       minBet: "Apuesta mínima: {n}",
       maxBet: "Apuesta máxima: {n}",
       dailyCap: "Límite diario de apuestas en GRAM: {n}",
-      generic: "Error"
+      generic: "Error",
+    "tooFast": "Demasiado rápido. Deja pasar al menos medio segundo entre apuestas en GRAM.", "groupInRound": "Ya hay una apuesta de una cuenta vinculada en esta ronda. La ronda es compartida, así que se acepta una apuesta por grupo.", "groupCap": "Límite diario común de las cuentas vinculadas: {n} GRAM. Varias cuentas no dan varios límites."
     },
     hints: {
       crash: {
@@ -1992,7 +2022,8 @@ export default {
       wrongDoor: "¡Puerta equivocada! Apuesta perdida",
       summit: "¡Cima! Ganaste {amount}",
       cashoutBtn: "Retirar ×{m} = {amount}"
-    }
+    },
+    "abuseNote": "Está prohibido usar varias cuentas para saltarse los límites. Las apuestas de cuentas vinculadas se cuentan juntas y sus retiros se revisan a mano."
   },
   lite: {
     buildCity: "Construir tu ciudad"
@@ -2251,7 +2282,8 @@ export default {
     rallyShieldActive: "El Rey tiene escudo activo. ¡Aporta tropas mientras esperas!",
     rallyGlobalCooldown: "Espera tras el último asedio",
     rallyPrevKingClan: "El clan del rey anterior no puede atacar al nuevo",
-    rallySiegeQueue: "Cola de asedio (por poder del clan)"
+    rallySiegeQueue: "Cola de asedio (por poder del clan)",
+    "noHistory": "Aún no hay historial", "logJoined": "se unió", "logLeft": "salió", "logKicked": "expulsado", "logNewLeader": "ahora es líder"
   },
   bank: {
     landTitle: 'Ahorro para tierra — Crownville 2.0',
@@ -2436,7 +2468,8 @@ export default {
     sendReinforce: "Enviar refuerzos",
     reinforceHint: "Las tropas defienden al Rey de ataques. Se devuelven al final del reinado. Las pérdidas se distribuyen proporcionalmente.",
     globalCooldown: "Espera tras el último asedio",
-    prevKingClan: "El clan del rey anterior no puede atacar al nuevo"
+    prevKingClan: "El clan del rey anterior no puede atacar al nuevo",
+    "aboutKing": "El Rey es el gobernante más fuerte de Crownville. Recibe una parte de la actividad de todos los jugadores, y en su tesoro se acumula un gran botín.", "soonJackpot": "Por ahora el Rey aún no está en juego: todavía no puedes atacarlo. Pronto un clan podrá reunir un ejército, atacar al Rey y llevarse el botín del tesoro."
   },
   tonConfirm: {
     balance: "Tu saldo",
@@ -2575,7 +2608,8 @@ export default {
     dropArtifact: "Artefacto {rarity}"
   },
   clanWar: {
-    openBtn: "Guerra de clanes"
+    openBtn: "Guerra de clanes",
+    "endingNow": "Terminando…", "title": "Guerra de clanes", "disabled": "La Guerra de clanes empieza pronto en beta. Atento a las noticias.", "season": "Temporada", "endsIn": "Termina en", "pool": "Fondo de premios", "yourClan": "Tu clan esta temporada", "points": "pts", "joinAClan": "Únete a un clan para participar en la Guerra de clanes", "leaderboard": "Tabla de líderes", "noScores": "Aún no hay puntos: derrota al Rey para entrar en la tabla.", "lastWinners": "Ganadores de la temporada pasada"
   },
   autoTrain: {
     title: "Auto-entrenamiento",
@@ -2603,7 +2637,8 @@ export default {
     perTypeNeedSub: "requiere la suscripción de arriba",
     plateTitle: "Auto-entrenamiento del ejército",
     plateTitleShort: "Auto-entrenamiento",
-    plateActive: "Auto-entrenamiento activo"
+    plateActive: "Auto-entrenamiento activo",
+    "armyFull": "Tu ejército ya está lleno: no hay nada que autoentrenar. No necesitas comprar y no se te cobró."
   },
   captcha: {
     title: "Confirma que no eres un bot",
@@ -3209,6 +3244,7 @@ export default {
     "tipClanDef": "Bono de clan a defensa/HP",
     "tipGarrisonArchers": "Arqueros en las torres del fuerte",
     "tipGarrisonCatapults": "Catapultas en las torres del fuerte",
+    "spearArmyTitle": "🔱 La lanza alimenta al ejército", "spearArmyText": "La Lanza del Walker está clavada en el fogón: alimenta y calienta a tus tropas ({n}). El ejército está alimentado y abrigado: no hace falta ración y combatirá todo el invierno.",
   },
   boux: {
     "errLoad": "Error al cargar la bolsa",
@@ -3482,7 +3518,7 @@ export default {
     "rating": "rating",
     "techOutcome": "Resultado técnico:",
     "noBattle": "sin batalla",
-    "techWinNote": "Rating otorgado. En la tabla W-L esto es un walkover (no una victoria de combate). Las tropas y los recursos no se vieron afectados.",
+    "techWinNote": "Rating otorgado. En la tabla W-L esto es un victoria por incomparecencia (no una victoria de combate). Las tropas y los recursos no se vieron afectados.",
     "techLossNote": "Rating reducido. Las tropas y los recursos no se vieron afectados.",
     "powerHeader": "Comparación de poder de los ejércitos",
     "myBasePower": "Tu poder base: {base} → con carga:",
@@ -3812,14 +3848,14 @@ export default {
     "battlesWl": "Batallas (V/D)",
     "techWins": "Victorias téc.",
     "power": "Poder",
-    "powerWithBoost": "Poder (con power ×{mul})",
+    "powerWithBoost": "Poder (con poder ×{mul})",
     "powerWithCharge": "Poder (con carga +{pct}%)",
     "youHave": "Tienes",
     "chargeOne": "carga",
     "chargeFew": "cargas",
     "chargeMany": "cargas",
-    "chargeMixed": "(power ×{mul} + paquete +{pct}%)",
-    "chargePowerOnly1": "— power-boost ",
+    "chargeMixed": "(poder ×{mul} + paquete +{pct}%)",
+    "chargePowerOnly1": "— impulso de poder ",
     "chargePowerOnly2": " para la próxima batalla",
     "chargePackOnly": "— +{atk}% de ataque y +{def}% de defensa por una próxima batalla (cuando pulsas \"Aceptar\" o el rival acepta tu desafío)",
     "yourCurrentPrize": "Tu premio actual:",
@@ -3873,7 +3909,7 @@ export default {
     "timerTitleOutgoing": "El rival no respondió en 1 h — pronto se te acreditará una victoria téc. (rating, sin batalla)",
     "timerTitleIncoming": "Se acabó el tiempo de respuesta — se acerca una derrota téc. Aún puedes aceptar la batalla hasta que el servidor cierre el desafío",
     "timerTitleActive": "Debes responder en {time} (límite de 1 h desde el desafío)",
-    "expiredHintOutgoing": "El rival no respondió — el desafío se cierra automáticamente, se te otorga rating (walkover).",
+    "expiredHintOutgoing": "El rival no respondió — el desafío se cierra automáticamente, se te otorga rating (victoria por incomparecencia).",
     "expiredHintIncoming": "Pulsa \"Aceptar\" con urgencia o será derrota téc. (−3 rating, sin pérdidas de tropas).",
     "acceptUrgent": "Aceptar ya",
     "accept": "Aceptar",
@@ -3893,9 +3929,9 @@ export default {
     "ratingWord": "rating",
     "noPacksData": "Sin datos de paquetes.",
     "chargesLabel": "Cargas",
-    "chargesSub": "power: {power} · usadas: {used}",
+    "chargesSub": "poder: {power} · usadas: {used}",
     "armyPower": "Poder del ejército",
-    "powerBoostSub": "power-boost: ×{mul} · paquete: +{atk}% ataque",
+    "powerBoostSub": "impulso de poder: ×{mul} · paquete: +{atk}% ataque",
     "powerBoostCardSub": "×2 poder del ejército por 1 ataque · {n}/día (MSK)",
     "buyTon": "Comprar {price} GRAM",
     "limitToday": "Límite de hoy",
@@ -3914,7 +3950,7 @@ export default {
     "tonPriceWarn": "El precio ({price} GRAM) supera el premio máximo del 1er puesto ({top} GRAM). Es un boost, no una inversión — puede que no recuperes el costo.",
     "packsHint1": "Cada paquete añade ",
     "packsHintCharge": "1 carga",
-    "packsHint2": " (+{atk}% ataque / +{def}% defensa). Power-boost — ",
+    "packsHint2": " (+{atk}% ataque / +{def}% defensa). Impulso de poder — ",
     "packsHintBoost": "×2",
     "packsHint3": " poder (1 GRAM, 3/día). La carga se gasta cuando ",
     "packsHintYouStart": "tú inicias una batalla",
@@ -3954,8 +3990,8 @@ export default {
     "toastChallengeAdded": "Nuevo desafío añadido",
     "toastResourcePackBought": "¡Paquete de recursos #{n} comprado! +1 carga",
     "toastTonPackBought": "¡Paquete GRAM #{n} comprado! +1 carga",
-    "toastPowerBoostLimit": "Límite de power-boost de hoy agotado (3/día MSK)",
-    "toastPowerBoostBought": "¡Power-boost comprado! ×2 poder por 1 ataque (quedan hoy: {left})",
+    "toastPowerBoostLimit": "Límite de impulso de poder de hoy agotado (3/día MSK)",
+    "toastPowerBoostBought": "¡Impulso de poder comprado! ×2 poder por 1 ataque (quedan hoy: {left})",
     "toastChallengeRejected": "Desafío rechazado",
     "toastChallengeCancelled": "Desafío retirado",
     "unitD": "d",
@@ -4011,6 +4047,18 @@ export default {
     "prepareLocked": "🔒 La preparación está cerrada — un día antes de la llegada de los Caminantes la ciudad ya no puede fortificar la Muralla ni comprar el Amuleto. Enfrentamos a los Caminantes con lo que logramos reunir.",
     "prepareClosedBtn": "🔒 Preparación cerrada",
     "winterLore": "❄️ El invierno que se acerca promete ser muy severo. Lo más probable es que cada habitante de la ciudad necesite 2, o incluso 3 🥚 huevos al día para alimentarse. Todos los desamparados y hambrientos engrosarán el ejército de los Caminantes.",
+    "ruinTitle_ruin": "🏚️ La Muralla está en ruinas",
+    "ruinLore_ruin": "Durante varios inviernos los Caminantes no vinieron y la ciudad olvidó la Muralla. Sus piedras acabaron en las estufas, los andamios se pudrieron y la nieve llenó las brechas. Solo queda una décima parte de la antigua fortaleza.\nEn el norte vuelven a arder fuegos azules. Una Muralla así cae con facilidad. Trae comida, madera y mineral: ¡reconstruyamos antes de que sea tarde!",
+    "ruinTitle_repair": "🏗️ La Muralla se levanta",
+    "ruinLore_repair": "Se cierran las brechas y vuelven a arder hogueras en las torres. Los albañiles trabajan día y noche, pero aún quedan huecos y los Caminantes los encontrarán. ¡No paremos!",
+    "ruinTitle_strong": "🏰 La Muralla está restaurada",
+    "ruinLore_strong": "La ciudad lo logró: la Muralla se alza como en los viejos tiempos. Que vengan. Una piedra más nunca sobra.",
+    "lossHeld": "🛡️ Si la Muralla resiste:",
+    "lossFell": "💀 Si la Muralla cae:",
+    "lossRow": "tributo pagado: pierdes {paid}%; sin pagar: {unpaid}% de los recursos",
+    "ruinPaidTail": "Si la Muralla resiste, los Caminantes no te tocarán. El Mercado está abierto.",
+    "ruinClan": "👁️ Cada clan tiene su tramo de la Muralla. Todos ven cuál es más fuerte.",
+    "ruinNeedTail": "Si no pagas antes del Invierno, los Caminantes se llevarán el {held}% de tus recursos, o el {fell}% si la Muralla cae, y cerrarán el Mercado.",
     "wallTitle": "Muralla del Reino",
     "wallPower": "Poder:",
     "wallYourContrib": "tu aporte:",
@@ -4141,6 +4189,7 @@ export default {
     "sendAll": "Enviar a todos los libres ({n})",
     "laborFooter": "👷 El pago y los préstamos por trabajadores están cancelados — es un aporte voluntario a la defensa de la Muralla. La gente sale de tus casas hacia la construcción.",
     "progressCap": "🏗️ Construcción de la Muralla del Reino — progreso. Por extraño que parezca, parece que la Muralla se terminará después de todo y, para la llegada de los Caminantes, estará equipada con tropas — y la defensa de Crownville resistirá. Pero eso no es seguro.",
+    "bhSub": "Congela al Basilisk y, con {pct}% de probabilidad, gana su Amuleto de Drakaris. Todo el año, una vez por semana en tu día al azar.", "bhToday": "🐉 ¡Hoy es tu día! Puedes congelar al Basilisk e intentar llevarte el Amuleto.", "bhHuntBtn": "Congelar al Basilisk ({pct}%)", "bhWon": "🎉 ¡Congelaste al Basilisk y GANASTE {amulet}! Ahora protege tu castillo.", "bhLost": "❄️ Congelaste al Basilisk, pero el Amuleto no salió. Inténtalo en tu día de la próxima semana.", "bhWonPast": "🐉 ¡Esta semana ya ganaste {amulet}!", "bhUsed": "Ya usaste tu oportunidad de esta semana. La próxima es en tu día al azar de la semana que viene.", "bhNextDay": "Tu día de caza de esta semana es {day}. Entra ese día para intentarlo.", "bhIHold": "🐉 Ya tienes {amulet}: el Basilisk protege tu castillo.", "bhTaken": "El Amuleto de Drakaris lo tiene {name}: el Basilisk no lo tiene.", "bhRented": "🪄 Tienes el Báculo alquilado: la oportunidad de caza vale mientras dure el alquiler.", "bhLendTitle": "🪄 Prestar el Báculo a un jugador (le da una oportunidad de caza)", "bhLendDaysPh": "días", "bhLendBtn": "Prestar", "bhLendDone": "🪄 Báculo prestado a {name} por {days} d.", "bhBannerTitle": "🐉 ¡Hoy puedes llevarte {name}!", "bhBannerSub": "Tu día de caza: congela al Basilisk e intenta ganar el Amuleto ({pct}%)", "dowMon": "Lun", "dowTue": "Mar", "dowWed": "Mié", "dowThu": "Jue", "dowFri": "Vie", "dowSat": "Sáb", "dowSun": "Dom", "feedTitle": "📜 Actividad del clan", "feedRes": "aportó {amt} recursos al Muro", "feedGold": "aportó {amt} 🪙 al Muro", "feedWorkers": "envió {amt} trabajadores al Muro", "feedTreasury": "añadió al tesoro del clan: {amt}", "feedEmpty": "Por ahora todo tranquilo: aún no hay aportes.", "feedPausedNote": "El Muro está en pausa: aquí se ve quién llena el tesoro del clan.", "feedGoalLeft": "Faltan {left} para la meta del clan ({pct}%)", "feedGoalDone": "Meta del clan cumplida 🛡️", "feedAgoNow": "ahora mismo", "feedAgoMin": "hace {n} min", "feedAgoHour": "hace {n} h", "feedAgoDay": "hace {n} d",
   },
   whx: {
     "weeklyTransfer": "🔄 Una vez por semana el contenido del cofre pasa a tu saldo principal — el 10% queda en el cofre.",
@@ -4226,4 +4275,6 @@ export default {
     castleRemoved: "Castillo quitado de la pantalla",
     castleOne: "En pantalla cabe un castillo: «Colocar» lo reemplaza.",
   },
+    "crownTreasury": { "title": "Tesoro de la Corona: oro restante", "body": "La Corona compra recursos y huevos a los jugadores, y el tesoro se derrite. Cuando se vacíe, la compra recaerá solo en quienes quieran comprar tierra en las Nuevas Tierras.", "empty": "El tesoro está agotado. De ahora en adelante solo los lords pueden comprar y vender todo lo necesario.", "cta": "Nuevas Tierras" },
+    "profile": { "changeName": "Cambiar nombre" },
 };

@@ -89,6 +89,7 @@ export default {
         'Eggs accumulate in the Warehouse (Gems tab) — send them to Basilisk from there.',
         'Use MAX to spin all available spins at once.',
       ],
+    "body": { "4": "Artifacts you win go to your Hero's inventory; you can equip them, upgrade them in the Forge or sell them on the Item Market." },
     },
     market: {
       title: 'Resource market',
@@ -98,6 +99,7 @@ export default {
         'Buying fills the best matching orders. Marketplace fee is 10%.',
         'The "Items" tab trades boosts, shields and artifacts.',
       ],
+    "body": { "4": "The “Items” tab is a separate market for boosts, domes and artifacts." },
     },
     itemMarket: {
       title: 'Item market',
@@ -107,6 +109,7 @@ export default {
         'Marketplace sale fee is 10%.',
         'Cancel your listings in the "Mine" tab — the item returns to inventory.',
       ],
+    "body": { "4": "You can remove your listings in the “Mine” tab — the item returns to your inventory (the listing fee isn't refunded)." },
     },
     shop: {
       title: 'Shop',
@@ -115,6 +118,7 @@ export default {
         'You can enter a custom number of hours. Each item has a weekly cap.',
         'Purchased shields and speed-ups go into shared pools (see Warehouse).',
       ],
+    "body": { "3": "Domes and speed-ups you buy go into shared pools and are spent automatically over time (see Warehouse → “Boosts” tab)." },
     },
     bank: {
       title: 'Bank',
@@ -122,6 +126,7 @@ export default {
         'Deposit resources/GRAM and earn yield over time.',
         'Check the deposit terms before confirming.',
       ],
+    "body": { "2": "Check the deposit terms and rate carefully before confirming." },
     },
     clan: {
       title: 'Clan',
@@ -130,6 +135,7 @@ export default {
         'Clan research boosts every member.',
         'Take part in clan wars for rewards.',
       ],
+    "body": { "3": "Take part in clan wars: victories bring rewards and a place in the clan rankings." },
     },
     hero: {
       title: 'Heroes',
@@ -138,6 +144,7 @@ export default {
         'Combat and resource heroes use different artifact types.',
         'Upgrade artifacts in the Forge (crafting) and sell them on the market.',
       ],
+    "body": { "3": "Artifacts can be upgraded in the Forge (merged into rarer ones) and sold on the Item Market." },
     },
     tournament: {
       title: 'Tournament',
@@ -145,6 +152,7 @@ export default {
         'Compete against other players for leaderboard spots.',
         'Rewards depend on your final placement each season.',
       ],
+    "body": { "2": "Rewards are given out at the end of the season and depend on your place — the higher, the better the prize." },
     },
     quests: {
       title: 'Quests',
@@ -152,6 +160,7 @@ export default {
         'Complete quests and claim rewards with the "Claim" button.',
         'Quests refresh — check back regularly.',
       ],
+    "body": { "2": "Quests refresh regularly — check in often so you don't miss rewards." },
     },
     tasks: {
       title: 'Tasks',
@@ -159,6 +168,7 @@ export default {
         'Daily and one-off tasks grant resources, gold and other rewards.',
         'The reward unlocks once the condition is met.',
       ],
+    "body": { "2": "Daily tasks reset every day, so come back for a new batch of rewards." },
     },
     packs: {
       title: 'Packs',
@@ -166,6 +176,7 @@ export default {
         'Packs grant resources, shields, speed-ups and other bonuses.',
         'Shields and speed-ups from packs go into shared pools (see Warehouse).',
       ],
+    "body": { "2": "Domes and speed-ups from packs go into shared pools and are used up over time (see Warehouse)." },
     },
     games: {
       title: 'Mini-games',
@@ -173,6 +184,7 @@ export default {
         'Place a bet and play. Payout and risk depend on the game.',
         'Play responsibly — the house keeps a mathematical edge.',
       ],
+    "body": { "2": "Play responsibly — the house always has a small mathematical edge." },
     },
     rankings: {
       title: 'Rankings',
@@ -180,6 +192,7 @@ export default {
         'Leaderboards of the best players by various metrics.',
         'Climb higher by growing your city, army and production.',
       ],
+    "body": { "2": "Climb higher by growing your city, army and resource gathering." },
     },
     king: {
       title: 'King',
@@ -188,6 +201,7 @@ export default {
         'The king earns a commission but can be attacked.',
         'You can send reinforcements to the shared attack pool.',
       ],
+    "body": { "3": "Holding the throne isn't easy: be ready for quick attempts to overthrow you." },
     },
     research: {
       title: 'Research',
@@ -195,6 +209,7 @@ export default {
         'Invest resources into research for permanent bonuses.',
         'One research runs at a time; watch the timer.',
       ],
+    "body": { "2": "The higher the research level, the costlier and longer the next one, but the stronger the effect." },
     },
     crafting: {
       title: 'Forge',
@@ -202,6 +217,7 @@ export default {
         'Combine several artifacts to craft a rarer one.',
         'The number of inputs depends on rarity.',
       ],
+    "body": { "2": "Low-rarity artifacts you don't need are handy to use in crafting instead of selling." },
     },
     warehouse: {
       title: 'Warehouse',
@@ -210,6 +226,7 @@ export default {
         'The "Gems" tab holds Basilisk eggs and NFTs.',
         'Shield and speed-up pools are spent automatically over time.',
       ],
+    "body": { "3": "Artifacts from the Warehouse can be equipped on your Hero, upgraded in the Forge or listed on the market." },
     },
     battle: {
       title: 'Battle',
@@ -234,6 +251,7 @@ export default {
         'Build and upgrade buildings — they raise production and limits.',
         'Upgrades take time and can be sped up.',
       ],
+    "body": { "2": "Plan your queue: strong buildings need more resources and time, but pay back more." },
     },
   },
   demo: {
@@ -301,6 +319,7 @@ export default {
     noData: 'No data',
     collect: 'Collect',
     accruing: 'Resources accruing...',
+    "refresh": "Refresh", "hourShort": "h", "minuteShort": "m",
   },
 
   res: {
@@ -373,6 +392,7 @@ export default {
     baseUpkeep: 'Base upkeep',
     graceReduction: 'Grace period',
     garrisonLow: 'production reduced',
+    "leftToFull": "Left to full",
   },
 
   bld: {
@@ -450,6 +470,7 @@ export default {
     collapse: 'Collapse',
     expand: 'Expand',
     contributeLocked: 'Since the army cap activated on May 9, sending troops to pools (king / clan siege) is locked — this is part of the artifact rollout and PvP rebalance. Troops already in the pool can be pulled back with "Withdraw".',
+    "openExchange": "Exchange army for artifacts", "notEnoughForItem": "Not enough points for one item", "exchangeOk": "Burned {units} {unit} → {items} {item}", "panelTitle": "Army Exchange", "pickUnit": "Unit type", "pickItem": "Item", "unitsToBurn": "Units to burn", "owned": "owned", "needMore": "Pick more units to produce at least 1 item", "confirm": "Burn & receive",
   },
 
   crafting: {
@@ -660,6 +681,7 @@ export default {
     exit: '🚪 Exit',
     language: 'Language',
     connectHint: 'Connect a GRAM wallet to deposit and withdraw',
+    "history": "History", "walletLoading": "Loading wallet...",
   },
 
   city: {
@@ -909,6 +931,7 @@ export default {
     statAtk: 'ATK',
     statHp: 'HP',
     statDef: 'DEF',
+    "continuePvp": "Continue PvP",
   },
 
   rankings: {
@@ -1074,6 +1097,7 @@ export default {
     priceChart: 'Price Chart',
     noChartData: 'No chart data available',
     recentTrades: 'Recent Trades',
+    "byDate": "By date",
   },
 
   research: {
@@ -1306,6 +1330,7 @@ export default {
       confirmBuy: 'Buy {{name}} for {{price}}?',
       notEnoughResources: 'Not enough resources',
       notEnoughTon: 'Not enough GRAM',
+    "forgeUnknown": "Forging failed, try again", "chooseFor": "Choose artifact for", "nothingCompatible": "Nothing compatible in your inventory.",
     },
   },
 
@@ -1791,6 +1816,7 @@ export default {
     overlapAll: 'You already have all buildings from this pack. Only resources and items will be granted. No refunds.',
     overlapPartial: 'You already have {owned}/{total} buildings. Duplicates won\'t be added. No refunds.',
     starterNotice: 'Starter packs are for new players. If you already have buildings, you will only receive resources and items. Funds are non-refundable.',
+    "buyWallet": "Pay from wallet", "confirmBalance": "Confirm {price} GRAM?", "buyBalance": "Buy from balance",
   },
 
   countdown: {
@@ -2417,6 +2443,7 @@ export default {
     rallyGlobalCooldown: 'Cooldown after last siege',
     rallyPrevKingClan: 'Previous king clan cannot attack the new King',
     rallySiegeQueue: 'Siege Queue (by clan power)',
+    "noHistory": "No history yet", "logJoined": "joined", "logLeft": "left", "logKicked": "kicked", "logNewLeader": "became leader",
   },
 
   bank: {
@@ -2606,6 +2633,7 @@ export default {
     reinforceHint: 'Troops defend the King from attacks. Returned when reign ends. Losses distributed proportionally on defeat.',
     globalCooldown: 'Cooldown after last siege',
     prevKingClan: 'Previous king clan cannot attack the new King',
+    "aboutKing": "The King is the mightiest ruler of Crownville. He takes a share of all players' activity, and a big jackpot piles up in his treasury.", "soonJackpot": "The King isn't in the game yet, so he can't be attacked. Soon a clan will be able to gather an army, attack the King and take the jackpot from the treasury.",
   },
 
   tonConfirm: {
@@ -2752,6 +2780,7 @@ export default {
 
   clanWar: {
     openBtn: 'Clan War',
+    "endingNow": "Closing...", "title": "Clan War", "disabled": "Clan War is launching on beta soon. Stay tuned.", "season": "Season", "endsIn": "Ends in", "pool": "Winner pool", "yourClan": "Your clan this season", "points": "pts", "joinAClan": "Join a clan to participate in Clan War", "leaderboard": "Leaderboard", "noScores": "No scores yet — win a king battle to get on the board.", "lastWinners": "Last season winners",
   },
 
   autoTrain: {
@@ -4190,6 +4219,18 @@ export default {
     "prepareLocked": "🔒 Preparation is closed — a day before the Walkers arrive the city can no longer fortify the Wall or buy out the Amulet. We face the Walkers with what we managed to gather.",
     "prepareClosedBtn": "🔒 Preparation closed",
     "winterLore": "❄️ The coming winter promises to be brutally harsh. Each citizen will likely need 2, perhaps even 3 🥚 eggs per day to survive. All who are left destitute and unfed will swell the army of the Walkers.",
+    "ruinTitle_ruin": "🏚️ The Wall has crumbled",
+    "ruinLore_ruin": "For several winters the Walkers did not come, and the city forgot the Wall. Its stones went into stoves, the scaffolding rotted, snow filled the breaches. Only a tenth of the old stronghold remains.\nNow blue fires burn in the north again. A Wall like this is easy to break. Bring food, wood and ore: we rebuild before it is too late!",
+    "ruinTitle_repair": "🏗️ The Wall is rising",
+    "ruinLore_repair": "The breaches are being filled and fires burn on the towers again. Masons work day and night, but gaps remain, and the Walkers will find them. Keep going!",
+    "ruinTitle_strong": "🏰 The Wall is restored",
+    "ruinLore_strong": "The city did it: the Wall stands as in the old days. Let them come. One more stone never hurts.",
+    "lossHeld": "🛡️ If the Wall holds:",
+    "lossFell": "💀 If the Wall falls:",
+    "lossRow": "tribute paid — you lose {paid}%, unpaid — {unpaid}% of resources",
+    "ruinPaidTail": "If the Wall holds, the Walkers won't touch you. The Market is open.",
+    "ruinClan": "👁️ Each clan has its own section of the Wall. Everyone can see whose section is stronger.",
+    "ruinNeedTail": "If you don't pay before Winter, the Walkers will take {held}% of your resources, or {fell}% if the Wall falls, and close the Market.",
     "wallTitle": "Kingdom Wall",
     "wallPower": "Power:",
     "wallYourContrib": "your contribution:",
@@ -4436,4 +4477,5 @@ export default {
     castleRemoved: "Castle removed from the screen",
     castleOne: "One castle can stand on screen: “Place” replaces it.",
   },
+    "profile": { "changeName": "Change name" },
 };

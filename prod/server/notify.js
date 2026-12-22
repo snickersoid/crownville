@@ -2,6 +2,7 @@
 // реферальные награды). Fire-and-forget, через основной бот (BOT_TOKEN).
 // Уважает тумблер player.notifications (по умолчанию включено).
 import db from './db.js';
+import { trMsg, msgLang } from './tr-msg.js';
 
 const BOT_TOKEN = process.env.BOT_TOKEN || '';
 
@@ -22,7 +23,7 @@ export function notifyPlayer(playerId, text) {
     if (!playerId) return;
     const p = db.getPlayer(String(playerId));
     if (p && p.notifications === false) return; // игрок отключил
-    void tgSend(playerId, text);
+    void tgSend(playerId, trMsg(text, msgLang(p))); // на языке игрока
   } catch (_) { /* ignore */ }
 }
 

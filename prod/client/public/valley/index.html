@@ -2,6 +2,7 @@
 <html lang="ru">
 <head>
 <meta charset="utf-8">
+<script src="i18n.js?v=1"></script>
 <title>Битва за долину</title>
 <meta name="claude:search" content="Играбельный прототип PvP-боя для стратегии про замки: штурм и оборона крепости в долине. Игрок выпускает отряды пехоты, лучников, конницы и катапульт по трём дорогам, берёт заставы, ломает ворота или защищает их брёвнами, смолой и вылазками. Вертикальный экран, вид на долину сверху под углом, армии под знамёнами. Жанр: осада, tower defense, lane battle.">
 <meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
@@ -133,7 +134,7 @@ function P(x,y){const M=curMap();if(M){const py=itp(M.ys,M.py,y)*KX+M.oy,a=itp(M
  if(FLIP){x=100-x;y=96-y;}const s=1/(1+y/100*PK);return{x:360+(x-50)*7.4*s,y:HOR+(BOT-HOR)*((s-SMIN)/(1-SMIN)),s};}
 function rngOf(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const BAL={aHp:1.15};
+const BAL={aHp:1.15,aAtk:1,base:.95,pow:.9,lo:.3,hi:6,powA:.65,loA:.4,hiA:4}; // FIELDWIN-2212: здоровье и удар штурмующих растут от (сила штурма/обороны)
 let ENEMY='Лорд Варг',EXT=null,AUTO=false;
 // «Авто» держится и в следующих боях, пока не выключишь (Олег 17.12)
 function autoSaved(){try{return localStorage.getItem('valley_auto')==='1';}catch(e){return false;}}
@@ -164,14 +165,14 @@ function spawn(side,type,lane,free){
  const pc=k=>rb(side,'all_troops_'+k+'_pct')+rb(side,type+'_'+k+'_pct'),h0=u.hp*(side==='A'?BAL.aHp:1)*(1+pc('hp')/100);
  const s={id:++uid,side,type,lane,y,hp:h0,max:h0,lx:LANES[lane]+((uid%3)-1)*3.2,hold:type==='archers'?88:type==='cavalry'?84:85,sortie:false,moving:true,fight:false,shotT:G.rng(),hitT:0,dead:false,men,logHit:{}};
  {const a=pc('atk'),d=pc('def'),h=pc('hp'),sum=a+d+h;s.rank=sum>=30?3:sum>=15?2:sum>=5?1:0;const mx=Math.max(a,d,h);s.aura=mx<5?null:mx===a?'255,90,60':mx===d?'80,150,255':'90,220,110';}
- s.atkK=1+pc('atk')/100;s.defK=1+pc('def')/100;s.spdK=1+rb(side,'march_speed_pct')/100;
+ s.atkK=(1+pc('atk')/100)*(side==='A'?BAL.aAtk:1);s.defK=1+pc('def')/100;s.spdK=1+rb(side,'march_speed_pct')/100;
  G.squads.push(s);G.stats.dep[side].push(s);if(!headless&&G.human&&side!==G.human&&G.t>1)feed('👁 Враг вывел: '+nm(side,type)+' на '+LANE_NAME[lane]+' дороге','#a8c8ff');if(side==='A'&&!free&&!headless&&EXT&&EXT.wave){nextOff();G.waveSent++;waveSend(type);}return true;
 }
 /* Бой пачками (Дрон 17.12): каждый выпущенный отряд — на сервер; он отвечает, хватает ли уже сил (fate). */
 let waveQ=Promise.resolve();
 function waveSend(type){const id=EXT.wave.id;waveQ=waveQ.then(()=>fetch('/api/battle/wave/deploy',{method:'POST',headers:liveHdr(),body:JSON.stringify({id,type})}).then(r=>r.json()).then(j=>{if(j&&j.vasilisk&&G&&G.state==='battle'){EXT.fate='loss';say('🐉 Василиск сжёг выпущенный отряд!');for(const t of TYPES)G.A.cards[t]=0;for(const q of G.squads)if(q.side==='A'&&!q.dead){q.hp=0;q.dead=true;fx('fire',q.lx,q.y,1.2);}finish('D');return;}
  if(!G||G.state!=='battle')return;if(!j||!j.fate){G.waveN++;if(j&&j.error==='wave_gone')waveGone();return;}const was=EXT.fate;EXT.fate=j.fate;G.waveN++;
- if(j.fate==='win'){if(was!=='win')say('Сил хватает — ворота падут!');}else say('Пока мало сил — выпускай ещё отряды');}).catch(()=>{if(G&&G.state==='battle')G.waveN++;}));}
+ if(j.fate==='win'){if(was!=='win')say('Сил хватает — ворота падут!');}}).catch(()=>{if(G&&G.state==='battle')G.waveN++;}));}
 /* WAVEGONE-1912 (Ден Is: «урон не идёт, хотя время есть, потом проигрыш»): ответ сервера с ошибкой тоже считаем —
    иначе G.waveN<G.waveSent и бой молча тянулся до таймера. Бой пропал на сервере (перезапуск) — честно закрываем, войска не списаны. */
 function waveGone(){if(!G||G._gone)return;G._gone=true;say('⚠ Связь с боем потеряна (сервер обновлялся). Войска целы — начни бой заново.');G.msgT=5;setTimeout(closeExt,2600);}
@@ -181,7 +182,8 @@ function rb(side,k){const r=EXT&&(side==='A'?EXT.atkRes:EXT.defRes);return r?Num
 function resLine(side){const a=t=>rb(side,'all_troops_'+t+'_pct');const p=[];if(a('atk'))p.push('атака +'+a('atk')+'%');if(a('def'))p.push('защита +'+a('def')+'%');if(a('hp'))p.push('здоровье +'+a('hp')+'%');for(const [ty,n] of [['infantry','пехота'],['archers','лучники'],['cavalry','конница'],['catapults','катапульты']]){const s=rb(side,ty+'_atk_pct')+rb(side,ty+'_hp_pct');if(s)p.push(n+' +'+s+'%');}const m=rb(side,'march_speed_pct');if(m)p.push('марш +'+m+'%');return p.join(', ');}
 function dmg(s,v,c){if(s.dead)return;v/=(s.defK||1);if((s.defK||1)>1.08&&!headless&&G.rng()<.035*(s.defK-1)*10)fx('shield',s.lx,s.y,.45);
  if(c&&!headless&&G.hurt&&s.side===G.human)G.hurt[c]=(G.hurt[c]||0)+Math.min(v,s.hp);
- s.hp-=v;s.hitT=.15;if(s.hp<=0){s.hp=0;s.dead=true;fx('dust',s.lx,s.y,1);if(!headless&&G.human)feed(s.side===G.human?'💀 Пал твой отряд: '+nm(s.side,s.type)+(c?' — '+hurtName(c):''):'⚔ Разбит отряд врага: '+nm(s.side,s.type),s.side===G.human?'#ff9a8a':'#8fe08a');}}
+ s.hp-=v;s.hitT=.15;if(c)s.lastC=c;if(LIVE&&!headless&&s.hp<1)s.hp=1;if(s.hp<=0){s.hp=0;s.dead=true;fell(s);}}
+function fell(s){const c=s.lastC;fx('dust',s.lx,s.y,1);if(!headless&&G.human)feed(s.side===G.human?'💀 Пал твой отряд: '+nm(s.side,s.type)+(c?' — '+hurtName(c):''):'⚔ Разбит отряд врага: '+nm(s.side,s.type),s.side===G.human?'#ff9a8a':'#8fe08a');}
 /* Понятный бой (Дрон 18.12: «почему я крепость ломаю, почему они меня давят»): кто бьёт твои отряды и лента событий */
 const HURT={spikes:'Шипы',towers:'Башни лучников',outpost:'Заставы',logs:'Брёвна',tar:'Смола',volley:'Залп стрел',castlecat:'Катапульты замка'};
 function hurtName(c){return c.slice(0,2)==='u:'?(nm(G.human==='A'?'D':'A',c.slice(2))||'Отряд')+' врага':HURT[c]||c;}
@@ -501,7 +503,8 @@ function render(){
  if(G.sel&&G.state==='battle'){const a=.35+.25*Math.sin(G.t*6);for(const l of LANES){const y0=G.human==='A'?13:86,p=P(l,y0);ctx.fillStyle=`rgba(255,235,140,${a})`;ctx.beginPath();const d=-1;ctx.moveTo(p.x-26*p.s,p.y);ctx.lineTo(p.x,p.y+d*34*p.s);ctx.lineTo(p.x+26*p.s,p.y);ctx.closePath();ctx.fill();}}
  ctx.setTransform(1,0,0,1,0,0);
  if(G.mode!=='auto')hud();
- if(G.state==='finale'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,560,W,130);ctx.fillStyle='#ffd98a';ctx.font='bold 54px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(G.winner==='A'?'Крепость взята!':'Крепость выстояла!',360,645);}
+ if(G.state==='finale'){ctx.fillStyle='rgba(0,0,0,.35)';ctx.fillRect(0,560,W,130);ctx.fillStyle='#ffd98a';ctx.font='bold 54px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(G.winner==='A'?'Крепость взята!':'Крепость выстояла!',360,630);
+  if(G.human){const gp=Math.ceil(G.gate.hp/G.gate.max*100);ctx.font='bold 22px system-ui,sans-serif';ctx.fillStyle='#fff';ctx.fillText(G.winner==='A'?'Ворота пробиты за '+Math.round(G.t)+' с':G.t>=MAXT-1?'Время вышло, у ворот осталось '+gp+'%':'Штурмующих не осталось, у ворот '+gp+'%',360,668);}}
 }
 function rr(x,y,w,h,r){ctx.beginPath();ctx.moveTo(x+r,y);ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();}
 function hud(){
@@ -512,10 +515,10 @@ function hud(){
  const left=Math.max(0,MAXT-G.t);ctx.fillStyle=left<20?'#ff8a7a':'#ffd98a';ctx.font='bold 32px system-ui,sans-serif';ctx.fillText(((left/60)|0)+':'+String((left%60)|0).padStart(2,'0'),360,35);
  bar(210,76,300,18,G.gate.hp/G.gate.max,'#e9c96a');ctx.fillStyle='#fff';ctx.font='bold 15px system-ui,sans-serif';ctx.fillText('Ворота '+Math.ceil(G.gate.hp)+' / '+G.gate.max,360,86);
  hudExplain();
- if(G.msgT>0){ctx.globalAlpha=Math.min(1,G.msgT*2);ctx.fillStyle='rgba(0,0,0,.6)';rr(160,120,400,54,12);ctx.fill();ctx.fillStyle='#ffd98a';ctx.font='bold 28px system-ui,sans-serif';ctx.fillText(G.msg,360,148);ctx.globalAlpha=1;}
+ if(G.msgT>0){ctx.globalAlpha=Math.min(1,G.msgT*2);ctx.fillStyle='rgba(0,0,0,.6)';ctx.font='bold 24px system-ui,sans-serif';{const w=Math.min(704,ctx.measureText(G.msg).width+36);rr(360-w/2,152,w,42,12);}ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillText(G.msg,360,174,680);ctx.globalAlpha=1;}
  if(G.state!=='battle')return;
  ctx.fillStyle=AUTO?'#2e8b3d':'rgba(20,15,9,.8)';rr(588,104,122,42,10);ctx.fill();ctx.strokeStyle='#e9c96a';ctx.lineWidth=2;rr(588,104,122,42,10);ctx.stroke();ctx.fillStyle='#fff';ctx.font='bold 18px system-ui,sans-serif';ctx.fillText(AUTO?'Авто: вкл':'Авто',649,126);G.btns.push({x:588,y:104,w:122,h:42,k:'auto'});
- if(!LIVE){ctx.fillStyle=SPEED>1?'#8a5a12':'rgba(20,15,9,.8)';rr(500,104,80,42,10);ctx.fill();ctx.strokeStyle='#e9c96a';rr(500,104,80,42,10);ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('×'+SPEED,540,126);G.btns.push({x:500,y:104,w:80,h:42,k:'speed'});}
+ if(!LIVE||soloOn()){ctx.fillStyle=SPEED>1?'#8a5a12':'rgba(20,15,9,.8)';rr(500,104,80,42,10);ctx.fill();ctx.strokeStyle='#e9c96a';rr(500,104,80,42,10);ctx.stroke();ctx.fillStyle='#fff';ctx.fillText('×'+SPEED,540,126);G.btns.push({x:500,y:104,w:80,h:42,k:'speed'});}
  else{ctx.fillStyle='rgba(180,30,30,.85)';rr(470,104,110,42,10);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 16px system-ui,sans-serif';ctx.fillText('● Живой бой',525,126);}
  ctx.fillStyle='rgba(20,15,9,.9)';ctx.fillRect(0,1084,W,196);
  for(let i=0;i<10;i++){ctx.fillStyle=i<Math.floor(S.energy)?'#ffd24a':i<S.energy?'#8a6f2a':'#3a3020';rr(14+i*47,1091,43,14,4);ctx.fill();}
@@ -541,16 +544,31 @@ function hud(){
  ctx.textBaseline='alphabetic';
 }
 
+/* Подсказка по полю (FIELDWIN-2212, жалоба «это не стратегия» 22.12): говорит, где враг, чем его бить и какая дорога открыта */
+const LANE_UP=['Левая','Средняя','Правая'];
+function counterOf(e,cards){let b=null,v=1.15;for(const t of ['infantry','archers','cavalry']){if(!(cards[t]>0))continue;const k=CNT[t][e]/CNT[e][t];if(k>v){v=k;b=t;}}return b;}
+function advice(hs){const S=G[hs],fs=hs==='A'?'D':'A',al=G.squads.filter(s=>!s.dead),any=TYPES.some(t=>S.cards[t]>0);
+ const mine=l=>al.filter(s=>s.side===hs&&s.lane===l),foes=l=>al.filter(s=>s.side===fs&&s.lane===l);
+ if(hs==='A'&&G.gate.hp<G.gate.max*.35)return 'Ворота трещат — дави!';
+ if(!any)return hs==='A'?'Все отряды в бою — помогай умениями':'Гарнизон весь на стенах — помогай умениями';
+ for(const l of [0,1,2].sort((a,b)=>foes(b).length-foes(a).length)){const m=mine(l),f=foes(l);if(!f.length||(hs==='A'&&!m.length))continue;
+  const e=f.slice().sort((a,b)=>b.hp-a.hp)[0].type;if(m.some(s=>CNT[s.type][e]>1.1))continue;const c=counterOf(e,S.cards);
+  if(c)return LANE_UP[l]+' дорога: против «'+nm(fs,e)+'» сильнее всего «'+nm(hs,c)+'»';}
+ if(hs==='D'){for(let l=0;l<3;l++)if(foes(l).length&&!mine(l).length)return LANE_UP[l]+' дорога без охраны — враг идёт туда';return 'Береги приказы: ответь тем, кто бьёт врага';}
+ for(let l=0;l<3;l++){const m=mine(l);if(m.length&&m.every(s=>s.type==='catapults')&&(S.cards.infantry>0||S.cards.cavalry>0))return LANE_UP[l]+' дорога: прикрой «'+nm(hs,'catapults')+'»';}
+ for(const l of [0,2,1])if(!foes(l).length&&!G.forts.some(f=>f.lane===l&&f.owner==='D'))return LANE_UP[l]+' дорога без защиты — бей туда';
+ const fo=G.forts.find(f=>f.owner==='D');if(fo&&S.cards.catapults>0)return LANE_UP[fo.lane]+' дорога: «'+nm(hs,'catapults')+'» быстро сломают заставу';
+ return 'Собери 2–3 отряда на одной дороге — так прорвёшься';}
+let advT=0,advS='';function adviceNow(){const n=Date.now();if(n-advT>1800||!advS){advT=n;advS=advice(G.human);}return advS;}
 function hudExplain(){
  const hs=G.human;if(!hs)return;ctx.textBaseline='middle';
- // штурм пачками: хватает ли выпущенных сил, чтобы ворота пали (решает сервер по всей армии защитника)
- if(EXT&&EXT.wave&&hs==='A'&&G.state==='battle'){const any=TYPES.some(t=>G.A.cards[t]>0),win=EXT.fate==='win'&&G.waveN>0;
-  const [txt,bgc]=win?['✅ Сил хватает — ворота падут','rgba(30,110,45,.92)']:!G.waveN?['Выпускай отряды — копи силу','rgba(20,15,9,.85)']:any?['⚠ Сил мало — выпускай ещё','rgba(150,35,25,.92)']:['⚠ Сил не хватило — ворота устоят','rgba(150,35,25,.92)'];
-  ctx.fillStyle=bgc;rr(166,100,328,30,9);ctx.fill();ctx.fillStyle='#fff';ctx.font='bold 15px system-ui,sans-serif';ctx.textAlign='center';ctx.fillText(txt,330,116);}
+ // FIELDWIN-2212: вместо «мало сил — выпускай ещё» — подсказка по полю: куда и кем
+ if(G.state==='battle'){const tx=EXT&&EXT.wave&&G.waveN&&EXT.fate!=='win'&&!TYPES.some(t=>G.A.cards[t]>0)?'Отряды кончились':adviceNow();
+  if(tx){ctx.font='bold 18px system-ui,sans-serif';ctx.textAlign='center';const w=Math.min(700,ctx.measureText(tx).width+32);ctx.fillStyle='rgba(20,15,9,.82)';rr(360-w/2,1002,w,36,10);ctx.fill();ctx.fillStyle='#ffd98a';ctx.fillText(tx,360,1021,680);}}
  // кто бьёт твои отряды (доля урона) и счёт
  const H=G.hurt,tot=Object.values(H).reduce((a,b)=>a+b,0),top=Object.keys(H).filter(c=>H[c]/tot>=.04).sort((a,b)=>H[b]-H[a]).slice(0,4);
  const mine=G.stats.dep[hs],foe=G.stats.dep[hs==='A'?'D':'A'],kM=mine.filter(s=>s.dead).length,kF=foe.filter(s=>s.dead).length;
- let y=158;
+ let y=200;
  if(tot>0||kM||kF){const ph=40+top.length*24;ctx.fillStyle='rgba(10,8,5,.62)';rr(8,y,262,ph,10);ctx.fill();ctx.textAlign='left';
   ctx.font='bold 15px system-ui,sans-serif';ctx.fillStyle='#8fe08a';ctx.fillText('Разбито: '+kF,18,y+15);ctx.fillStyle='#ff9a8a';ctx.fillText('Пало твоих: '+kM,120,y+15);
   if(top.length){ctx.fillStyle='#ffd98a';ctx.font='13px system-ui,sans-serif';ctx.fillText('Кто бьёт твоих:',18,y+33);}
@@ -651,7 +669,7 @@ const TUT_A=[
  [[0,1108,720,86],'Нажми на <b>отряд</b>, чтобы выбрать его. «×5» — сколько таких отрядов у тебя в запасе.'],
  [[0,150,720,890],'Потом коснись <b>дороги</b> — левой, средней или правой. Отряд выйдет и пойдёт по ней к замку.'],
  [null,'Твои отряды — под <b>красными</b> знамёнами, враги — под <b>синими</b>. Слева вверху: <b>кто бьёт твоих</b> (башни, шипы, отряды врага) и что сейчас происходит.'],
- [[160,96,340,40],'Эта строка говорит, <b>хватает ли сил</b>. Красная — сил мало: ворота устоят, даже если ты их бьёшь, выпускай ещё отряды. Зелёная — ворота падут.'],
+ [[20,998,680,44],'Здесь <b>подсказка</b>: какая дорога открыта и кто лучше бьёт врага. Победу решает бой: <b>сломаешь ворота за 2 минуты — победил</b>.'],
  [null,'Кто кого бьёт: <b>пехота → конница → лучники → пехота</b>. <b>Катапульты</b> ломают заставы и ворота — прикрывай их. Взятая застава ускоряет приказы.'],
  [[0,1194,720,82],'Умения. <b>Залп стрел</b>: выбери и коснись дороги — стрелы накроют её. <b>Натиск</b>: все твои отряды на время ускоряются.'],
  [[584,100,130,50],'Не хочешь управлять сам — включи <b>Авто</b>, войска пойдут без тебя. Нажми ещё раз — снова вручную.'],
@@ -679,31 +697,33 @@ function tutShow(){
  $('tutText').innerHTML=st[1];
  $('tutNext').textContent=TUT.i===TUT.steps.length-1?'В бой!':'Дальше';
 }
-function tutStart(hs){TUT={side:hs,steps:(hs==='A'?TUT_A:TUT_D).filter(st=>!(st[0]&&st[0][1]===96)||(EXT&&EXT.wave)),i:0};$('tut').classList.add('on');tutShow();}
+function tutStart(hs){TUT={side:hs,steps:(hs==='A'?TUT_A:TUT_D),i:0};$('tut').classList.add('on');tutShow();}
 function tutEnd(){if(TUT){try{localStorage.setItem('valley_tut_'+TUT.side,'1');}catch(e){}}TUT=null;$('tut').classList.remove('on');}
-function tutMaybe(){if(!G||AUTO||LIVE)return;let seen=null;try{seen=localStorage.getItem('valley_tut_'+G.human);}catch(e){}if(!seen)tutStart(G.human);}
+function tutMaybe(){if(!G||AUTO||(LIVE&&!LIVE.solo))return;let seen=null;try{seen=localStorage.getItem('valley_tut_'+G.human);}catch(e){}if(!seen)tutStart(G.human);}
 $('tutNext').onclick=()=>{if(!TUT)return;if(TUT.i<TUT.steps.length-1){TUT.i++;tutShow();}else tutEnd();};
 $('tutSkip').onclick=()=>tutEnd();
 $('helpBtn').onclick=()=>{if(G&&G.state==='battle')tutStart(G.human);};
 let helpOn=false;
-function helpVis(v){if(v!==helpOn){helpOn=v;$('helpBtn').classList.toggle('on',v);$('sndBtn').classList.toggle('on',v);$('exitBtn').classList.toggle('on',v&&!!EXT&&!LIVE);}}
+function helpVis(v){const key=v+':'+soloOn();if(key!==helpOn){helpOn=key;$('helpBtn').classList.toggle('on',v);$('sndBtn').classList.toggle('on',v);$('exitBtn').classList.toggle('on',v&&!!EXT&&(!LIVE||soloOn()));}}
 // Выход из боя всегда (Олег 17.12: «не могут выйти»): без отрядов — сразу и без последствий, с отрядами — второе нажатие.
 let exitArm=0;$('exitBtn').onclick=()=>{if(!G||!EXT)return;const hs=G.human,dep=hs?G.stats.dep[hs].length:0;
- if(!dep||Date.now()-exitArm<3500){closeExt();return;}exitArm=Date.now();say('Ещё раз ✕ — выйти. Засчитают выпущенные отряды');};
+ if(!dep||Date.now()-exitArm<3500){if(LIVE){liveCmd({k:'leave'});if(dep){say('Отступаем…');return;}}closeExt();return;}exitArm=Date.now();say('Ещё раз ✕ — выйти. Засчитают выпущенные отряды');};
 
 /* ===== Живой бой (17.12): бой ведёт сервер (тот же движок), здесь — показ и ходы ===== */
 function liveSnap(){ // зовёт сервер (server/live-battle.js)
- return {t:+G.t.toFixed(2),state:G.state,winner:G.winner,gate:{hp:Math.round(G.gate.hp),max:G.gate.max},
+ return {srv:G.srv||null,t:+G.t.toFixed(2),state:G.state,winner:G.winner,gate:{hp:Math.round(G.gate.hp),max:G.gate.max},
   A:{energy:G.A.energy,cards:G.A.cards,cd:G.A.cd,rush:G.A.rush},D:{energy:G.D.energy,cards:G.D.cards,cd:G.D.cd,logsLeft:G.D.logsLeft},
   forts:G.forts.map(f=>({lane:f.lane,hp:Math.round(f.hp),max:f.max,owner:f.owner})),logs:G.logs.map(l=>({lane:l.lane,y:+l.y.toFixed(2),id:l.id})),fortsTaken:G.stats.fortsTaken,
   squads:G.squads.map(s=>({id:s.id,side:s.side,type:s.type,lane:s.lane,y:+s.y.toFixed(2),lx:+s.lx.toFixed(2),hp:Math.round(s.hp),max:Math.round(s.max),dead:s.dead,fight:s.fight,moving:s.moving,sortie:s.sortie,rank:s.rank,aura:s.aura}))};}
 function liveApply(sn){
+ if(G.srv&&G.srv.solo&&sn.srv&&!sn.srv.solo){say('🛡 Соперник сам встал на стены!');G.msgT=3;}if(sn.srv)G.srv=sn.srv;
  G.t=sn.t;G.gate.hp=sn.gate.hp;G.gate.max=sn.gate.max;Object.assign(G.A,sn.A);Object.assign(G.D,sn.D);
  sn.forts.forEach((f,i)=>{if(G.forts[i])Object.assign(G.forts[i],f);});
  G.logs=sn.logs.map(l=>Object.assign(G.logs.find(o=>o.id===l.id)||{},l));G.stats.fortsTaken=sn.fortsTaken;
  const byId=new Map(G.squads.map(s=>[s.srv,s])),keep=[];
  for(const q of sn.squads){let s=byId.get(q.id);
   if(!s){spawn(q.side,q.type,q.lane,true);s=G.squads.pop();s.srv=q.id;}
+  if(q.dead&&!s.dead)fell(s);
   if(Math.abs(s.y-q.y)>4)s.y=q.y;else s.y+=(q.y-s.y)*.6;
   Object.assign(s,{lane:q.lane,lx:q.lx,hp:q.hp,max:q.max,dead:q.dead,fight:q.fight,moving:q.moving,sortie:q.sortie,rank:q.rank,aura:q.aura});keep.push(s);}
  G.squads=keep;}
@@ -712,7 +732,7 @@ function liveHdr(){const h={'Content-Type':'application/json'};try{const d=paren
 function liveCmd(c){if(!LIVE)return;fetch('/api/td3live/cmd',{method:'POST',headers:liveHdr(),body:JSON.stringify(Object.assign({id:LIVE.id},c))}).then(r=>r.json()).then(j=>{if(j&&j.ok===false&&c.k!=='auto')say('Не вышло: мало приказов');}).catch(()=>{});}
 function livePoll(){if(!LIVE||livePend||liveFinal||!G)return;livePend=true;
  fetch('/api/td3live/state?id='+encodeURIComponent(LIVE.id),{headers:liveHdr(),cache:'no-store'}).then(r=>r.json()).then(j=>{livePend=false;
-  if(!j||j.gone){liveFinal={gone:true};if(G.state==='battle'){G._srv=1;finish('D');}return;}
+  if(!j||j.gone){liveFinal={gone:true};if(LIVE.side==='A'){waveGone();return;}if(G.state==='battle'){G._srv=1;finish('D');}return;}
   if(j.snap&&G.state==='battle')liveApply(j.snap);
   if(j.over){liveFinal=j.final||{};if(G.state==='battle'){G._srv=1;finish(j.winner||'D');}}}).catch(()=>{livePend=false;});}
 setInterval(livePoll,300);
@@ -763,17 +783,21 @@ function frame(ts){
  const raw=Math.min(.05,(ts-last)/1000||0);last=ts;
  if(G){
   let dt=raw;if(G.slow>0){G.slow-=raw;dt=raw*.35;}
-  if(G.state==='battle'){if(!TUT&&!FOE){const n=LIVE?1:SPEED;for(let i=0;i<n;i++)if(G.state==='battle')step(dt);}}else if(G.state==='finale')stepFinale(raw);
+  if(G.state==='battle'){if(!TUT&&!FOE&&!(LIVE&&G.srv&&G.srv.paused)){const n=LIVE?(soloOn()?G.srv.speed||1:1):SPEED;for(let i=0;i<n;i++)if(G.state==='battle')step(dt);}}else if(G.state==='finale')stepFinale(raw);
   else if(G.state==='over'&&G.mode==='auto')newGame('auto');
   const c=G.cam;if(c.hold>0){c.hold-=raw;if(c.hold<=0){c.tz=1;c.tx=360;c.ty=640;}}
   const e=Math.min(1,raw*4);c.z+=(c.tz-c.z)*e;c.x+=(c.tx-c.x)*e;c.y+=(c.ty-c.y)*e;
   const hw=360/c.z,hh=640/c.z;c.x=clamp(c.x,hw,W-hw);c.y=clamp(c.y,hh,H-hh);
   if(G.shake>0)G.shake=Math.max(0,G.shake-raw);
   render();
-  helpVis(G.state==='battle'&&G.mode!=='auto');sndGate();
+  helpVis(G.state==='battle'&&G.mode!=='auto');sndGate();soloSync();
  }
  requestAnimationFrame(frame);
 }
+/* FIELDWIN-2212: бой против компьютера тоже ведёт сервер (solo) — здесь пауза на обучение/карточку и скорость */
+function soloOn(){return !!(LIVE&&G&&G.srv&&G.srv.solo);}
+let soloAt=0;function soloSync(){if(!soloOn()||G.state!=='battle'||liveFinal)return;const now=Date.now();if(now-soloAt<700)return;const want=!!(TUT||FOE);
+ if(want!==!!G.srv.paused){soloAt=now;liveCmd({k:'pause',v:want});}else if(!want&&(G.srv.speed||1)!==SPEED){soloAt=now;liveCmd({k:'speed',v:SPEED});}else if(!!G.srv.auto!==!!AUTO){soloAt=now;liveCmd({k:'auto',v:!!AUTO});}}
 function esc(s){return String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));}
 function extBtns(box,att){if(!EXT)return;const mk=(txt,msg)=>{const b=document.createElement('button');b.className='bN';b.textContent=txt;b.onclick=()=>{try{parent.postMessage({valley:msg},location.origin);}catch(e){}};box.appendChild(b);};mk(att?'🛡 Перейти в оборону':'⚔ Перейти в штурм','switch');if(att)mk('🔄 Другой соперник','next');}
 // Окно «Битва» убрано (Дрон 17.12): бой открывается сразу, «Другой соперник» — до первого выпущенного отряда (тратит разведку).
@@ -784,6 +808,7 @@ function nextOn(){if(document.getElementById('vFoe'))return;FOE=true;const f=(EX
  const d=document.createElement('div');d.id='vFoe';d.style.cssText='position:absolute;z-index:15;left:4%;right:4%;top:15%;background:linear-gradient(#2b2218,#1b150e);border:2px solid #b9924a;border-radius:14px;padding:10px 12px;box-shadow:0 8px 30px rgba(0,0,0,.6);text-align:center';
  d.innerHTML=`<div style="font-size:clamp(17px,4.6vw,22px);font-weight:800;color:#ffd98a">🎯 ${esc(ENEMY)}</div>`+
   `<p style="margin:4px 0">${f.th?'Ратуша '+f.th+' · ':''}Сила <b>${n(f.pow||EXT.defPow)}</b>${f.myPow?' (у тебя '+n(f.myPow)+')':''}</p>`+
+  (f.hard?`<p style="margin:4px 0;padding:6px;border-radius:8px;background:#5a1a10;color:#ffb38a;font-weight:700">⚠ Соперник намного сильнее тебя. Пробить ворота почти нереально — лучше «Дальше».</p>`:'')+
   (f.vasilisk?`<p style="margin:4px 0;padding:6px;border-radius:8px;background:#5a1a10;color:#ffb38a;font-weight:700">🐉 Замок охраняет Василиск! Выпустишь отряд — пламя сожжёт его. Пока не выпускал — потерь нет, жми «Дальше».</p>`:'')+
   `<p style="margin:2px 0">Войск в обороне: <b>${n(f.men)}</b></p><p class="sm" style="margin:2px 0">Укрепления: ${fo}</p>`+
   (()=>{const L=f.loot||{},parts=[['💰',L.gold],['🍖',L.food],['🪵',L.wood],['⛏',L.ore]].filter(x=>x[1]>0).map(x=>x[0]+n(x[1]));if(L.tons>0)parts.push('💎'+(+L.tons).toFixed(3)+' GRAM');
@@ -811,12 +836,14 @@ function applyExt(c){EXT=c;SKN=UNAMES[c.atkStyle||c.style]||null;if(SKN){const l
  for(const t of ['infantry','archers','cavalry'])ARMY.D[t]=Number(c.defTroops&&c.defTroops[t])||0;
  Object.assign(SQ.A,c.sqA||split(ARMY.A,TYPES,12));Object.assign(SQ.D,split(ARMY.D,['infantry','archers','cavalry'],8));
  if(c.store){STORE.food=+c.store.food||0;STORE.wood=+c.store.wood||0;STORE.ore=+c.store.ore||0;}
- const r=(Number(c.atkPow)||1)/Math.max(1,Number(c.defPow)||1);BAL.aHp=clamp(1.15*Math.sqrt(r),.75,1.7);
+ const r=(Number(c.atkPow)||1)/Math.max(1,Number(c.defPow)||1);BAL.aHp=clamp(BAL.base*Math.pow(r,BAL.pow),BAL.lo,BAL.hi);BAL.aAtk=clamp(Math.pow(r,BAL.powA),BAL.loA,BAL.hiA);
  ENEMY=(c.enemyName==='Учебный штурм'?'Вражеское войско':c.enemyName)||'Соперник';themeKey=c.style==='ice'?'ice':'classic';addSkinMaps(c.style);}
 loadMaps();loadAtlases();if(EXT_OK())loadBanners();
 function EXT_OK(){try{return !!(window.parent!==window&&window.parent.__valleyCfg);}catch(e){return false;}}
 let ext=null;try{ext=window.parent!==window&&window.parent.__valleyCfg;}catch(e){}
-if(ext&&ext.live){applyExt(ext);LIVE=ext.live;AUTO=autoSaved();loadSprites();loadFort();buildBg();newGame(LIVE.side==='A'?'attack':'defense',1);G.ctl={A:'remote',D:'remote'};G.squads=[];show(null);say(LIVE.side==='D'?'На тебя напали! Защищайся':'Живой бой!');if(AUTO)setTimeout(()=>liveCmd({k:'auto',v:true}),400);}
+if(ext&&ext.live){applyExt(ext);LIVE=ext.live;AUTO=autoSaved();loadSprites();loadFort();buildBg();newGame(LIVE.side==='A'?'attack':'defense',1);G.ctl={A:'remote',D:'remote'};G.squads=[];G.stats.dep={A:[],D:[]};show(null);
+ if(LIVE.solo){G.srv={solo:true,paused:true,speed:1};tutMaybe();if(ext.foe&&(ext.foe.hard||!ext.skipFoe))nextOn();else say('Пробей ворота за 2 минуты!');}
+ else say(LIVE.side==='D'?'На тебя напали! Защищайся':'Живой бой!');if(AUTO)setTimeout(()=>liveCmd({k:'auto',v:true}),400);}
 else if(ext&&ext.real&&ext.wave&&ext.mode!=='defense'){applyExt(ext);AUTO=autoSaved();loadSprites();loadFort();buildBg();newGame('attack');show(null);tutMaybe();if(ext.skipFoe){say('Выпускай отряды!');}else{nextOn();say('Штурм: '+ENEMY);}}
 else if(ext){applyExt(ext);loadSprites();loadFort();buildBg();newGame('auto');showBrief(ext.mode==='defense'?'defense':'attack');}else{buildBg();newGame('auto');}
 requestAnimationFrame(frame);

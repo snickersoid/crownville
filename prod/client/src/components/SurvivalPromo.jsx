@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback } from 'react';
 import { useT } from '../i18n';
 import './SurvivalPromo.css';
@@ -62,13 +63,13 @@ export default function SurvivalPromo() {
             <span className="survpromo-sub">{t('survivalPromo.soon')} · {timer}</span>
           </div>
           <button className="survpromo-cta" onClick={openSurv}>{t('survivalPromo.cta')}</button>
-          <button className="survpromo-x" onClick={closeBanner} aria-label="close">✕</button>
+          <button className="survpromo-x" onClick={closeBanner} aria-label={trx("Закрыть")}>✕</button>
         </div>
       )}
       {modalOpen && (
         <div className="survpromo-overlay" onClick={closeModal}>
           <div className="survpromo-modal" onClick={(e) => e.stopPropagation()}>
-            <button className="survpromo-x survpromo-x--modal" onClick={closeModal} aria-label="close">✕</button>
+            <button className="survpromo-x survpromo-x--modal" onClick={closeModal} aria-label={trx("Закрыть")}>✕</button>
             <img className="survpromo-modal-emoji" src={ICON} alt="" />
             <div className="survpromo-modal-title">{t('survivalPromo.title')}</div>
             <div className="survpromo-modal-soon">{t('survivalPromo.soon')}</div>

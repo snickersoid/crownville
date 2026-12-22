@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import * as api from '../api';
 import { useT } from '../i18n/index.jsx';
@@ -1086,7 +1087,7 @@ export default function ClanPanel({ clanInfo, playerPower, playerTons, playerRes
                           window.open(shareUrl, '_blank');
                         }}
                       >
-                        {t('clan.shareInvite') || 'Поделиться'}
+                        {t('clan.shareInvite') || trx("Поделиться")}
                       </button>
                     </div>
 
@@ -1112,8 +1113,8 @@ export default function ClanPanel({ clanInfo, playerPower, playerTons, playerRes
                           <div className={`clan-panel__request-result ${requestResult.ok ? 'clan-panel__request-result--ok' : 'clan-panel__request-result--err'}`}>
                             {requestResult.ok
                               ? (requestResult.action === 'approve'
-                                ? `✅ ${requestResult.name} ${t('clan.requestApproved') || 'принят в клан'}`
-                                : `❌ ${t('clan.requestRejected') || 'Заявка'} ${requestResult.name} ${t('clan.rejected') || 'отклонена'}`)
+                                ? `✅ ${requestResult.name} ${t('clan.requestApproved') || trx("принят в клан")}`
+                                : `❌ ${t('clan.requestRejected') || trx("Заявка")} ${requestResult.name} ${t('clan.rejected') || trx("отклонена")}`)
                               : `⚠️ ${requestResult.name}: ${requestResult.error}`}
                             <button onClick={() => setRequestResult(null)}>✕</button>
                           </div>
@@ -1582,10 +1583,10 @@ export default function ClanPanel({ clanInfo, playerPower, playerTons, playerRes
               <button className="clan-panel__close" onClick={() => setShowTreasury(false)}>✕</button>
               <div className="clan-panel__modal-title">💰 {t('clan.treasuryTitle')}</div>
               <div className="clan-treasury__balances">
-                <div className="clan-treasury__bal">🪙 <span>{formatNumber(Math.floor(treasury.gold || 0))}</span> <small>gold</small></div>
-                <div className="clan-treasury__bal">🍖 <span>{formatNumber(Math.floor(treasury.food || 0))}</span> <small>food</small></div>
-                <div className="clan-treasury__bal">🪵 <span>{formatNumber(Math.floor(treasury.wood || 0))}</span> <small>wood</small></div>
-                <div className="clan-treasury__bal">⛏️ <span>{formatNumber(Math.floor(treasury.ore || 0))}</span> <small>ore</small></div>
+                <div className="clan-treasury__bal">🪙 <span>{formatNumber(Math.floor(treasury.gold || 0))}</span> <small>{t('res.gold')}</small></div>
+                <div className="clan-treasury__bal">🍖 <span>{formatNumber(Math.floor(treasury.food || 0))}</span> <small>{t('res.food')}</small></div>
+                <div className="clan-treasury__bal">🪵 <span>{formatNumber(Math.floor(treasury.wood || 0))}</span> <small>{t('res.wood')}</small></div>
+                <div className="clan-treasury__bal">⛏️ <span>{formatNumber(Math.floor(treasury.ore || 0))}</span> <small>{t('res.ore')}</small></div>
                 <div className="clan-treasury__bal">💎 <span>{(treasury.tons || 0).toFixed(2)}</span> <small>GRAM</small></div>
               </div>
               <div className="clan-treasury__info">{(() => {
@@ -1717,7 +1718,7 @@ export default function ClanPanel({ clanInfo, playerPower, playerTons, playerRes
               </div>
               <div className="clan-treasury__log-filters">
                 <select value={treasuryLogFilter} onChange={e => { setTreasuryLogFilter(e.target.value); loadTreasuryLog(e.target.value, treasuryLogSort); }}>
-                  <option value="all">{t('clan.filterAll') || 'Все'}</option>
+                  <option value="all">{t('clan.filterAll') || trx("Все")}</option>
                   <option value="income">📥 {t('clan.filterIncome') || 'Income'}</option>
                   <option value="donate">🎁 {t('clan.filterDonations') || 'Donations'}</option>
                   <option value="distribute">📤 {t('clan.filterDistributions') || 'Distributions'}</option>

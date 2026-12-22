@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState } from 'react';
 import { formatTime } from '../utils';
 import { useT } from '../i18n/index.jsx';
@@ -265,7 +266,7 @@ export default function InventoryContent({ inventory, itemConfig, productionBoos
       {dome && !dome.active && dome.inCooldown && (
         <div className="inv-active-boost" style={{ borderColor: '#88888866', background: '#22222266', opacity: 0.85 }}>
           <span className="inv-active-boost__icon">⏳</span>
-          <span>{t('inventory.domeCooldown') || 'Купол: перезарядка'}</span>
+          <span>{t('inventory.domeCooldown') || trx("Купол: перезарядка")}</span>
           <span className="inv-active-boost__time">{formatTime(dome.cooldownRemainingSec, t)}</span>
         </div>
       )}
@@ -290,9 +291,9 @@ export default function InventoryContent({ inventory, itemConfig, productionBoos
         // do I craft with these?" — this banner closes that gap with a
         // persistent navigation hint rather than just the empty-state copy.
         <div className="inv-parts-hint">
-          <div className="inv-parts-hint__title">{t('inventory.partsHintTitle') || 'Где скрафтить?'}</div>
+          <div className="inv-parts-hint__title">{t('inventory.partsHintTitle') || trx("Где скрафтить?")}</div>
           <div className="inv-parts-hint__text">
-            {t('inventory.partsHintText') || 'Закрой Склад → тапни по зданию «Кузница» или «Лаборатория» в деревне → кнопка «⚒ Мастерская». Там обменяй детали на артефакты и зелья.'}
+            {t('inventory.partsHintText') || trx("Закрой Склад → тапни по зданию «Кузница» или «Лаборатория» в деревне → кнопка «⚒ Мастерская». Там обменяй детали на артефакты и зелья.")}
           </div>
         </div>
       )}
@@ -328,12 +329,12 @@ export default function InventoryContent({ inventory, itemConfig, productionBoos
               : t('invx.hardDomeHint', { hrs });
           } else if (isDome && domeLocked) {
             if (dome.active) {
-              domeHint = (t('inventory.domeHintActive') || 'Уже активен') + ' — ' + formatTime(dome.remainingSec, t);
+              domeHint = (t('inventory.domeHintActive') || trx("Уже активен")) + ' — ' + formatTime(dome.remainingSec, t);
             } else if (dome.inCooldown) {
-              domeHint = (t('inventory.domeHintCooldown') || 'Кулдаун купола') + ' — ' + formatTime(dome.cooldownRemainingSec, t);
+              domeHint = (t('inventory.domeHintCooldown') || trx("Кулдаун купола")) + ' — ' + formatTime(dome.cooldownRemainingSec, t);
             }
           } else if (isDome) {
-            domeHint = t('inventory.domeHintIdle') || 'Активирует купол на 6ч, далее 12ч перезарядки';
+            domeHint = t('inventory.domeHintIdle') || trx("Активирует купол на 6ч, далее 12ч перезарядки");
           }
           return (
             <ItemCard

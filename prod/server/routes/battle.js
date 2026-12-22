@@ -336,6 +336,7 @@ function grantArtifactDrop(player, rarity, source) {
 // TON падает ТОЛЬКО в двух последних (высших) лигах — платиновой (idx 4) и
 // высшей (idx 5) — и только за ПОБЕДУ (Olegka 2026-08-20). Это делает TON
 // призом за настоящую конкуренцию наверху, а не «размазанным» по всем боям.
+const PVP_BONUS_MIN_DEF_RATIO = 0.10; // ZEROBONUS-2112: бонус за бой только против соперника ≥10% силы
 const TON_DROP_MIN_LEAGUE_IDX = 4; // 6 лиг: [нищая0,бронза1,серебро2,золото3,платина4,высшая5]
 
 // Olegka 2026-08-20: пересмотр PvP-дропа под «доходы дома». Казна (SYSTEM)
@@ -1227,7 +1228,14 @@ function finalizeBattle(battle, baseDamagePct, forfeited) {
   // купол — за любой PvP-бой. TON — ТОЛЬКО за победу в атаке, и держателям надетого
   // меча реликта его падает больше. Размазаны по ~1000 — см. rollPvpBonusDrops.
   let pvpBonus = null;
-  if (isPvP) {
+  // ZEROBONUS-2112 (Олег 21.12): пустой аккаунт (сила ~0, войск нет) — не соперник.
+  // Без этого фармили бонус-дроп по 300 атак/сутки, ничего не теряя. Бонус даём,
+  // только если сила защитника ≥ 10% силы атакующего.
+  const _defPow = Number(battle.enemyPower) || 0;
+  const _atkPow = Number(battle.playerPower) || 0;
+  const _realOpponent = _defPow > 0 && _defPow >= _atkPow * PVP_BONUS_MIN_DEF_RATIO;
+  if (isPvP && !_realOpponent) console.log(`[PVP-BONUS] ${telegram_id} skip: weak target ePow=${Math.round(_defPow)} pPow=${Math.round(_atkPow)}`);
+  if (isPvP && _realOpponent) {
     // Лига атакующего по тому же кэшу power-рейтинга, что и вкладка «Лиги».
     // TON капает только в двух высших лигах (idx 4/5) — см. rollPvpBonusDrops.
     const _lgMap = getLeagueIndexMap();

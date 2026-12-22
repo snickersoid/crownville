@@ -1,3 +1,4 @@
+import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback } from 'react';
 import { useT } from '../i18n/index.jsx';
 import { formatNumber } from '../utils';
@@ -502,7 +503,7 @@ export default function BankPanel({ player, onClose, onReload, initialSection, b
                       </span>
                     </div>
                     <div className="bank-deposit__details">
-                      {t('bank.term')} {dep.termDays}d • {t('bank.rate')} {+(dep.rate * 100).toFixed(4)}%/day •
+                      {t('bank.term')} {dep.termDays}{t('common.day')} • {t('bank.rate')} {+(dep.rate * 100).toFixed(4)}{trx("%/день")} •
                       {t('bank.accrued')} <span className="bank-deposit__interest">+{fmtAmt(dep.resource, dep.interest)}</span>
                     </div>
                     {(() => {
