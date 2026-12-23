@@ -390,18 +390,21 @@ export default function WalkersPanel({ onClose, onReload, myGold = 0, myRes = {}
           )}
           <div className="walkers-note walkers-note--tight">{t('wpx.wallResHint')}</div>
           <div className="walkers-res-row" id="wall-give">
-            <input
-              type="number" min="0" inputMode="numeric" placeholder={t('wpx.phFood')}
-              value={wallFood} onChange={(e) => setWallFood(e.target.value)}
-            />
-            <input
-              type="number" min="0" inputMode="numeric" placeholder={t('wpx.phWood')}
-              value={wallWood} onChange={(e) => setWallWood(e.target.value)}
-            />
-            <input
-              type="number" min="0" inputMode="numeric" placeholder={t('wpx.phOre')}
-              value={wallOre} onChange={(e) => setWallOre(e.target.value)}
-            />
+            {/* Кнопка Max под каждым полем — подставляет весь запас ресурса (Олег 23.12) */}
+            {[
+              [wallFood, setWallFood, myFood, 'wpx.phFood'],
+              [wallWood, setWallWood, myWood, 'wpx.phWood'],
+              [wallOre, setWallOre, myOre, 'wpx.phOre'],
+            ].map(([val, setVal, max, ph]) => (
+              <div className="walkers-res-cell" key={ph}>
+                <input
+                  type="number" min="0" inputMode="numeric" placeholder={t(ph)}
+                  value={val} onChange={(e) => setVal(e.target.value)}
+                />
+                <button type="button" className="walkers-res-max" disabled={!(max > 0)}
+                  onClick={() => setVal(String(max))}>Max</button>
+              </div>
+            ))}
           </div>
           {(() => {
             const f = Math.floor(Number(wallFood) || 0);

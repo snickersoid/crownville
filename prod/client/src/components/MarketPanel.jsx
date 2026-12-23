@@ -1,5 +1,6 @@
 import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { createPortal } from 'react-dom';
 import { formatNumber, timeAgo } from '../utils';
 import { getMarketOrders, createMarketOrder, buyMarketOrder, cancelMarketOrder, getMarketHistory, getMarketStats, createBuyMarketOrder, fillBuyMarketOrder } from '../api';
 import GameIcon from './GameIcon';
@@ -1195,7 +1196,8 @@ export default function MarketPanel({
         />
       )}
 
-      {showCreateModal && (
+      {/* MODALPORTAL-2212: окна лота рендерим в body — иначе нижняя панель зданий перекрывала кнопку и тап уводил с рынка */}
+      {showCreateModal && createPortal(
         <div className="mp-modal-overlay" onClick={() => { setShowCreateModal(false); setUnderpricedConfirmed(false); }}>
           <div className="mp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="mp-modal__header">
@@ -1302,10 +1304,11 @@ export default function MarketPanel({
               {underpricedConfirmed ? t('market.confirmUnderpriced') : t('market.createTitle')}
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
-      {showBidModal && (
+      {showBidModal && createPortal(
         <div className="mp-modal-overlay" onClick={() => setShowBidModal(false)}>
           <div className="mp-modal" onClick={(e) => e.stopPropagation()}>
             <div className="mp-modal__header">
@@ -1393,7 +1396,8 @@ export default function MarketPanel({
               {t('market.bidTitle') || trx("Создать ордер")}
             </button>
           </div>
-        </div>
+        </div>,
+        document.body
       )}
 
       {tonConfirm && (
