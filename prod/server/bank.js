@@ -116,9 +116,13 @@ function spendableTons(player) {
 }
 
 // BANKGOLD-1412: проценты по золоту — свой ключ bank_gold_interest, еда/дерево/руда — прежний bank_interest (закрыт).
+// BANKRES-2412 (Олег 24.12.2026): проценты по еде/дереву/руде снова включены по той же сниженной ставке, что у золота
+// (BANK_RATES.resources, ÷3 к дорелизной). Откат: RES_INTEREST_ON = false.
+const RES_INTEREST_ON = true;
 function interestOpen(resource) {
   if (resource === 'tons') return true;
-  return faucetOpen(resource === 'gold' ? 'bank_gold_interest' : 'bank_interest');
+  if (resource === 'gold') return faucetOpen('bank_gold_interest');
+  return RES_INTEREST_ON || faucetOpen('bank_interest');
 }
 const pctStr = (x) => `${+(x * 100).toFixed(4)}%`;   // ставки мелкие: 0.0333%, а не 0.0%
 
