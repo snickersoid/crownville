@@ -164,6 +164,7 @@ class DB {
     this._migrateViksurShieldExtend20261219();
     this._migrateMarketClearReturn20261219();
     this._migrateTraderDomeSpeedupRollback20261220();
+    this._migrateLandRefundIvan20261225();
     await this._migratePackQuestGrantVictor20261213();
     // Гидратация оверлея аренды реликтов после миграций (аренды переживают рестарт).
     try { refreshReliktRentalOverlay((this.data.settings.artifactRentals || {}).listings || []); } catch { /* ignore */ }
@@ -870,6 +871,33 @@ class DB {
   // fairHistory.spent) и снимаем часы из пулов (кламп в 0). Источник — player.fairHistory
   // (game='trader', itemId dome_1h/speedup_1h) — аудит-лог покупок у Торговца.
   // Бэкап: archive/trader-dome-speedup-rollback-20261220/. Идемпотентно (флаг).
+  // Олег 25.12.2026: Иван🐣CoCoGram (5504716880) по ошибке положил 53 330 голды в «копилку на землю»
+  // (25.12 02:32 UTC, хотел вложить руду). Возврат: копилка −53 330, голда на руки +53 330.
+  // Идемпотентно (флаг) + сверка: копилка не меньше 240 256 (значение после ошибочного взноса).
+  // Бэкап: backup-land-refund-ivan-20261225.json. Откат: обратная операция по журналу.
+  _migrateLandRefundIvan20261225() {
+    if (this.data.settings.landRefundIvan20261225) return;
+    const id = '5504716880', AMT = 53330, EXPECT_MIN = 240256;
+    const p = this.data.players[id];
+    if (!p) { console.log('[migrate] landRefundIvan20261225: player not found, skip'); return; }
+    const deposits = (p.bankDeposits || []).map((d) => ({ ...d }));
+    const dep = deposits.find((d) => d && d.locked);
+    const landBefore = dep ? Math.floor(Number(dep.amount) || 0) : 0;
+    if (!dep || landBefore < EXPECT_MIN) {
+      console.log(`[migrate] landRefundIvan20261225: land=${landBefore} < ${EXPECT_MIN}, skip (не сходится)`);
+      return;
+    }
+    const goldBefore = Number((p.resources || {}).gold) || 0;
+    dep.amount = landBefore - AMT;
+    this.updatePlayer(id, {
+      resources: { ...(p.resources || {}), gold: +(goldBefore + AMT).toFixed(1) },
+      bankDeposits: deposits,
+      _noLootSkim: true,
+    });
+    this.setSetting('landRefundIvan20261225', { at: Math.floor(Date.now() / 1000), amount: AMT, landBefore, goldBefore });
+    console.log(`[migrate] landRefundIvan20261225: ${id} land ${landBefore} -> ${dep.amount}, gold ${goldBefore} -> ${goldBefore + AMT}`);
+  }
+
   _migrateTraderDomeSpeedupRollback20261220() {
     if (this.data.settings.traderDomeSpeedupRollback20261220) return;
     const SEC_PER_UNIT = 3600;

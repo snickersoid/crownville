@@ -232,6 +232,15 @@ export default function BankPanel({ player, onClose, onReload, initialSection, b
     finally { setLoading(false); }
   };
 
+  // LANDCONFIRM-2512 (Олег): голду из копилки снять нельзя — перед взносом спрашиваем подтверждение с суммой.
+  const handleLandSave = () => {
+    const amt = Math.floor(+landAmt);
+    if (!(amt > 0)) return;
+    const msg = t('bank.landConfirm', { amount: amt.toLocaleString('en-US') });
+    const tg = typeof window !== 'undefined' ? window.Telegram?.WebApp : null;
+    if (tg?.showConfirm) { tg.showConfirm(msg, (ok) => { if (ok) doLandSave(); }); return; }
+    if (typeof window !== 'undefined' && window.confirm(msg)) doLandSave();
+  };
   const doLandSave = async () => {
     setError(null); setSuccess(null); setLoading(true);
     try { await api.bankLandSave(Math.floor(+landAmt)); setLandAmt(''); setSuccess(t('bank.landSaved')); setTimeout(() => setSuccess(null), 3000); await loadBank(); onReload?.(); }
@@ -471,22 +480,6 @@ export default function BankPanel({ player, onClose, onReload, initialSection, b
           </button>
         </div>
 
-        {/* Копилка на землю Кроунвиль 2.0 (Олег 11.12): снять нельзя, только докладывать; тратится на владение/замок в Новых Землях */}
-        <div className="bank-land" style={{ margin: '10px 0', padding: 12, borderRadius: 12, border: '1px solid rgba(255,200,80,.45)', background: 'rgba(255,190,60,.08)' }}>
-          <div style={{ fontWeight: 800, marginBottom: 4 }}>🏰 {t('bank.landTitle')}</div>
-          <div style={{ fontSize: 13, marginBottom: 6 }}><ResourceIcon res="gold" size={16} /> {fmtAmt('gold', landDep ? landDep.amount : 0)}</div>
-          <div style={{ fontSize: 11, opacity: .8, marginBottom: 8 }}>{t('bank.landHint')}</div>
-          <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
-            <input type="number" min="1" inputMode="numeric" value={landAmt} onChange={e => setLandAmt(e.target.value)}
-              placeholder={`${t('bank.amount')} (${balOf('gold').toLocaleString('en-US')})`}
-              style={{ flex: 1, minWidth: 0, padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(140,140,140,.35)', background: 'transparent', color: 'inherit', fontSize: 13 }} />
-            <button type="button" style={maxBtnStyle} onClick={() => setLandAmt(String(balOf('gold')))} disabled={loading || balOf('gold') <= 0}>MAX</button>
-            <button type="button" className="bank-deposit__btn" style={{ width: 'auto', flex: '0 0 auto', padding: '8px 14px' }}
-              onClick={doLandSave} disabled={loading || !(+landAmt > 0) || +landAmt > balOf('gold')}>{t('bank.landSave')}</button>
-          </div>
-          <button type="button" className="bank-deposit__btn bank-deposit__btn--mature" onClick={openLands}>🗺 {t('bank.landBuy')}</button>
-        </div>
-
         {listDeps.length > 0 && (
           <>
             <div className="bank-panel__section-title">{t('bank.myDeposits')} ({listDeps.length}/{maxDeps})</div>
@@ -586,6 +579,23 @@ export default function BankPanel({ player, onClose, onReload, initialSection, b
             {t('bank.noDeposits')}
           </div>
         )}
+
+        {/* Копилка на землю Кроунвиль 2.0 (Олег 11.12): снять нельзя, только докладывать; тратится на владение/замок в Новых Землях.
+            LANDCONFIRM-2512: блок ниже «Моих вкладов» (не рядом с формой вклада) + подтверждение суммы перед взносом. */}
+        <div className="bank-land" style={{ margin: '10px 0', padding: 12, borderRadius: 12, border: '1px solid rgba(255,200,80,.45)', background: 'rgba(255,190,60,.08)' }}>
+          <div style={{ fontWeight: 800, marginBottom: 4 }}>🏰 {t('bank.landTitle')}</div>
+          <div style={{ fontSize: 13, marginBottom: 6 }}><ResourceIcon res="gold" size={16} /> {fmtAmt('gold', landDep ? landDep.amount : 0)}</div>
+          <div style={{ fontSize: 11, opacity: .8, marginBottom: 8 }}>{t('bank.landHint')}</div>
+          <div style={{ display: 'flex', gap: 6, marginBottom: 6 }}>
+            <input type="number" min="1" inputMode="numeric" value={landAmt} onChange={e => setLandAmt(e.target.value)}
+              placeholder={`${t('bank.amount')} (${balOf('gold').toLocaleString('en-US')})`}
+              style={{ flex: 1, minWidth: 0, padding: '8px 10px', borderRadius: 8, border: '1px solid rgba(140,140,140,.35)', background: 'transparent', color: 'inherit', fontSize: 13 }} />
+            <button type="button" style={maxBtnStyle} onClick={() => setLandAmt(String(balOf('gold')))} disabled={loading || balOf('gold') <= 0}>MAX</button>
+            <button type="button" className="bank-deposit__btn" style={{ width: 'auto', flex: '0 0 auto', padding: '8px 14px' }}
+              onClick={handleLandSave} disabled={loading || !(+landAmt > 0) || +landAmt > balOf('gold')}>{t('bank.landSave')}</button>
+          </div>
+          <button type="button" className="bank-deposit__btn bank-deposit__btn--mature" onClick={openLands}>🗺 {t('bank.landBuy')}</button>
+        </div>
         </>)}
       </div>
     </div>

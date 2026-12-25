@@ -2289,6 +2289,7 @@ export default {
     landTitle: 'Ahorro para tierra — Crownville 2.0',
     landHint: 'El oro aquí se ahorra para un dominio (desde 800M) y un castillo (100M) en New Lands. No se puede retirar, solo añadir.',
     goldOnlyLand: "El oro ganado después del 12 de diciembre se puede poner en un depósito con interés: necesitas 20 habitantes en el departamento de depósitos. El oro anterior al Nuevo Mundo sigue en el ahorro para tierra (abajo): sin intereses ni retiro, se gasta en tierra y castillo en New Lands.",
+    landConfirm: "¿Poner {amount} de oro en el ahorro para tierra? NO se puede retirar — solo gastar en tierra y castillo en New Lands.",
     landSave: 'Ahorrar',
     landBuy: 'Comprar tierra en New Lands',
     landSaved: 'Oro ahorrado',
