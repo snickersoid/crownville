@@ -2289,6 +2289,7 @@ export default {
     landTitle: 'Poupança para terra — Crownville 2.0',
     landHint: 'O ouro aqui é guardado para um domínio (a partir de 800M) e um castelo (100M) em New Lands. Não pode ser sacado, apenas adicionado.',
     goldOnlyLand: "O ouro ganho após 12 de dezembro pode ir para um depósito com juros: são necessários 20 moradores no departamento de depósitos. O ouro de antes do Novo Mundo fica na poupança para terra (abaixo): sem juros e sem saque, é gasto em terra e castelo em New Lands.",
+    landConfirm: "Colocar {amount} de ouro na poupança para terra? NÃO pode ser sacado — só gasto em terra e castelo em New Lands.",
     landSave: 'Poupar',
     landBuy: 'Comprar terra em New Lands',
     landSaved: 'Ouro guardado',

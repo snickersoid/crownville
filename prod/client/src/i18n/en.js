@@ -2450,6 +2450,7 @@ export default {
     landTitle: 'Land savings — Crownville 2.0',
     landHint: 'Gold saved here goes to a domain (from 800M) and a castle (100M) in New Lands. It cannot be withdrawn — you can only add.',
     goldOnlyLand: "Gold earned after Dec 12 can go into an interest deposit: you need 20 residents in the Deposit department. Gold from before the New World stays in the land savings below: no interest, no withdrawal, spent on land and a castle in New Lands.",
+    landConfirm: "Put {amount} gold into the land savings? It CANNOT be withdrawn — only spent on land and a castle in New Lands.",
     landSave: 'Save',
     landBuy: 'Buy land in New Lands',
     landSaved: 'Gold saved',

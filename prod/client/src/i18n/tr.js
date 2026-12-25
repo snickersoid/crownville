@@ -2289,6 +2289,7 @@ export default {
     landTitle: 'Arazi kumbarası — Crownville 2.0',
     landHint: 'Buradaki altın New Lands\'te bir mülk (800M\'den) ve kale (100M) için birikir. Çekilemez, sadece eklenebilir.',
     goldOnlyLand: "12 Aralık'tan sonra kazanılan altın faizli mevduata yatırılabilir: mevduat bölümünde 20 sakin gerekir. Yeni Dünya öncesi altın aşağıdaki arazi kumbarasında kalır: faiz yok, çekilemez; New Lands'te arazi ve kale için harcanır.",
+    landConfirm: "{amount} altın arazi kumbarasına konulsun mu? Geri ÇEKİLEMEZ — sadece New Lands'te arazi ve kale için harcanır.",
     landSave: 'Biriktir',
     landBuy: 'New Lands\'te arazi al',
     landSaved: 'Altın biriktirildi',
