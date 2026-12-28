@@ -25,6 +25,7 @@ export const FAUCET_KEYS = [
   'free_entry_bonus',  // приветственные ресурсы за Basilisk
   'referral_res',      // ресурсы за вход по ссылке амбассадора
   'golden_eggs',       // изготовление золотых яиц и их отправка в Basilisk (продажа за CROWN) и в Miner
+  'rubezh',            // RUBEZH-2612: золото за победы в квесте «Рубеж» (без него бои идут, но выдаются только искры)
 ];
 
 let cache = {};

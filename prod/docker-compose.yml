@@ -46,7 +46,7 @@ services:
       - LEGENDARY_MELT_MODE=off   # 12.12 ~21:25 МСК: выключена по слову владельца (источник гигантских лотов)
       # 12.12 NFT-скины Royal Tap: скин действует у держателя NFT (слово владельца). Выключить = убрать ROYALTAP_FOLLOW; ключи в .env.prod
       - ROYALTAP_FOLLOW=1
-      - NFT_PUZZLES_EXTRA=goth,cyber   # 20.12 + кибер «Взлом ядра» (Олег); головоломка готики на проде (Олег); убрать строку = готика закрыта
+      - NFT_PUZZLES_EXTRA=goth,cyber,zone   # 27.12 + зона (Олег); 20.12 + кибер «Взлом ядра» (Олег); головоломка готики на проде (Олег); убрать строку = готика закрыта
       - ROYALTAP_API=https://nft.babayoga.pro/rt
       - AUTOCARE=1   # автоопека 1657473399 до 08.11.2026, выключить: 0
       - TZ=Europe/Moscow
@@ -288,7 +288,7 @@ services:
       - TAPPER_STANDALONE=1
       # 12.12 NFT-скины Royal Tap: скин действует у держателя NFT (слово владельца). Выключить = убрать ROYALTAP_FOLLOW; ключи в .env.prod
       - ROYALTAP_FOLLOW=1
-      - NFT_PUZZLES_EXTRA=goth,cyber   # 20.12 + кибер «Взлом ядра» (Олег); головоломка готики на проде (Олег); убрать строку = готика закрыта
+      - NFT_PUZZLES_EXTRA=goth,cyber,zone   # 27.12 + зона (Олег); 20.12 + кибер «Взлом ядра» (Олег); головоломка готики на проде (Олег); убрать строку = готика закрыта
       - ROYALTAP_API=https://nft.babayoga.pro/rt
       - TAPPER_PORT=3002
       - TAPPER_PG_POOL=30

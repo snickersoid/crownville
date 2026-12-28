@@ -1,0 +1,177 @@
+{
+ "v": 1,
+ "models": {
+  "c_knight": {
+   "file": "c_knight.glb",
+   "bytes": 45788,
+   "tris": 720,
+   "lod": 330,
+   "from": "unit_knight.glb",
+   "srcTris": 7662
+  },
+  "c_skull": {
+   "file": "c_skull.glb",
+   "bytes": 14600,
+   "tris": 150,
+   "lod": 0,
+   "from": "skel_bot.glb",
+   "srcTris": 3089
+  },
+  "c_necro": {
+   "file": "c_necro.glb",
+   "bytes": 50056,
+   "tris": 850,
+   "lod": 400,
+   "from": "spirit_rigged.glb",
+   "srcTris": 21452
+  },
+  "c_wolf": {
+   "file": "c_wolf.glb",
+   "bytes": 42512,
+   "tris": 800,
+   "lod": 380,
+   "from": "planet_wolf_rig.glb",
+   "srcTris": 6996
+  },
+  "c_archer": {
+   "file": "c_archer.glb",
+   "bytes": 52616,
+   "tris": 779,
+   "lod": 360,
+   "from": "worker_peasant.glb",
+   "srcTris": 9849
+  },
+  "c_guard": {
+   "file": "c_guard.glb",
+   "bytes": 52348,
+   "tris": 850,
+   "lod": 400,
+   "from": "warrior_rigged.glb",
+   "srcTris": 9999
+  },
+  "c_smith": {
+   "file": "c_smith.glb",
+   "bytes": 50476,
+   "tris": 700,
+   "lod": 0,
+   "from": "worker_regular.glb",
+   "srcTris": 8838
+  },
+  "lord": {
+   "file": "lord.glb",
+   "bytes": 223096,
+   "tris": 5200,
+   "lod": 0,
+   "from": "warrior_rigged.glb",
+   "srcTris": 9999
+  },
+  "horse": {
+   "file": "horse.glb",
+   "bytes": 209240,
+   "tris": 2713,
+   "lod": 0,
+   "from": "horse_royal.glb",
+   "srcTris": 2713
+  },
+  "morak": {
+   "file": "morak.glb",
+   "bytes": 391544,
+   "tris": 4600,
+   "lod": 0,
+   "from": "planet_morak.glb",
+   "srcTris": 7172
+  },
+  "king": {
+   "file": "king.glb",
+   "bytes": 348356,
+   "tris": 5599,
+   "lod": 0,
+   "from": "king_rigged_v4.glb",
+   "srcTris": 14716
+  },
+  "surmag": {
+   "file": "surmag.glb",
+   "bytes": 481200,
+   "tris": 6500,
+   "lod": 0,
+   "from": "surmag3d.glb",
+   "srcTris": 41232
+  },
+  "basilisk": {
+   "file": "basilisk.glb",
+   "bytes": 374444,
+   "tris": 6000,
+   "lod": 0,
+   "from": "dragon_basilisk.glb",
+   "srcTris": 22576
+  },
+  "townhall": {
+   "file": "townhall.glb",
+   "bytes": 231728,
+   "tris": 5199,
+   "lod": 0,
+   "from": "townhall_3_v2.glb",
+   "srcTris": 23996
+  },
+  "house_a": {
+   "file": "house_a.glb",
+   "bytes": 208916,
+   "tris": 4800,
+   "lod": 0,
+   "from": "house_2_v2.glb",
+   "srcTris": 38822
+  },
+  "rock": {
+   "file": "rock.glb",
+   "bytes": 37636,
+   "tris": 899,
+   "lod": 0,
+   "from": "planet_rock.glb",
+   "srcTris": 3122
+  },
+  "crag": {
+   "file": "crag.glb",
+   "bytes": 95612,
+   "tris": 2599,
+   "lod": 0,
+   "from": "planet_crag.glb",
+   "srcTris": 11751
+  },
+  "pine": {
+   "file": "pine.glb",
+   "bytes": 46224,
+   "tris": 212,
+   "lod": 0,
+   "from": "planet_pine.glb",
+   "srcTris": 212
+  },
+  "deadtree": {
+   "file": "deadtree.glb",
+   "bytes": 44660,
+   "tris": 1000,
+   "lod": 0,
+   "from": "planet_deadtree.glb",
+   "srcTris": 2873
+  },
+  "crates": {
+   "file": "crates.glb",
+   "bytes": 46692,
+   "tris": 1300,
+   "lod": 0,
+   "from": "planet_crate.glb",
+   "srcTris": 7030
+  },
+  "lamp": {
+   "file": "lamp.glb",
+   "bytes": 28520,
+   "tris": 900,
+   "lod": 0,
+   "from": "hz_59.glb",
+   "srcTris": 4000
+  }
+ },
+ "atlas": {
+  "file": "atlas.webp",
+  "bytes": 54246
+ }
+}

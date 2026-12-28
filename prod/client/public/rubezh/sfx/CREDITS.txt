@@ -1,0 +1,18 @@
+Sounds of the quest "Rubezh" (all from OpenGameArt.org, re-used from our own Crownville builds)
+
+Attribution required:
+- "Fleshy Fight Sounds" by will_leamon, OGA-BY 3.0, https://opengameart.org/content/fleshy-fight-sounds
+
+CC0:
+- "Heartfelt Battle (Loopable)" (music_battle: shortened to a loop, mono, re-encoded), https://opengameart.org/content/heartfelt-battle-loopable-fantasy-stringspianohorn
+- "War Horns" by Eldritch Grim, https://opengameart.org/node/153572
+- "Horde War Drums loop" by William Hector, https://opengameart.org/node/176112
+- "20 Sword Sound Effects (Attacks and Clashes)" and "10 Impact/Shield Blocks" by StarNinjas, https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes , https://opengameart.org/content/10-impactshield-blocks
+- "Swishes Sound Pack", "RPG Sound Pack" by artisticdude, https://opengameart.org/content/swishes-sound-pack , https://opengameart.org/content/rpg-sound-pack
+- "Monster or Beast Sounds" by pauliuw, https://opengameart.org/content/monster-or-beast-sounds
+- "Medieval Sound Effects: Weapon Textures" by Ben Jaszczak & Brian Nelson (StillNorthMedia), https://opengameart.org/content/medieval-sound-effects-weapon-textures
+- "25 CC0 bang / firework SFX", "100 CC0 metal and wood SFX", "100 CC0 SFX #2" by rubberduck, https://opengameart.org/node/92774 , https://opengameart.org/content/100-cc0-metal-and-wood-sfx , https://opengameart.org/content/100-cc0-sfx-2
+- "Fast Hammer SFX" by themightyglider, https://opengameart.org/node/79003
+- "50 RPG sound effects" by Kenney, https://opengameart.org/content/50-rpg-sound-effects
+
+Sleigh bells, clock chimes and the winter jingle are synthesised in js/audio.js; the tune was written for this quest.

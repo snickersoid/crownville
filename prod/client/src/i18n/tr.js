@@ -664,6 +664,8 @@ export default {
     garrisonSurrenderSub: "Birlikler senin tarafına geçiyor",
     garrisonSurrenderNote: "Garnizon senin tarafına geçti",
     pvpBonus: "Savaş bonusu",
+    emptyLoot: "Rakibin deposu boştu, yağmalanacak bir şey yoktu.",
+    weakBonusLimit: "Zayıf rakipler için bugünkü bonus bitti ({limit}/{limit}), 00:00 MSK'da yenilenir. Güçlü rakipler sınırsız bonus verir.",
     lootedTon: "Kasadan yağmalandı",
     minShort: "dk",
     scoutSword: "Relik Kılıç (NFT)",

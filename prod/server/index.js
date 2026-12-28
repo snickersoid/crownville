@@ -1,5 +1,6 @@
 import fs from 'fs';
 import td3Routes, { liveRouter as td3LiveRoutes } from "./routes/td3.js"; // «Битва за долину» (15.12.2026)
+import rubezhRoutes from './routes/rubezh.js'; // RUBEZH-2612: квест «Рубеж»
 import { payoutBack1212 } from './payout-back.js';
 import express from 'express';
 import cors from 'cors';
@@ -228,6 +229,7 @@ app.use('/api/market-items', telegramAuth, apiLimiter, marketItemRoutes);
 app.use('/api/wallet', telegramAuth, walletLimiter, walletRoutes);
 app.use('/api/battle', telegramAuth, apiLimiter, battleRoutes);
 app.use('/api/td3', telegramAuth, apiLimiter, td3Routes); // «Битва за долину» (15.12.2026)
+app.use('/api/rubezh', telegramAuth, apiLimiter, rubezhRoutes); // RUBEZH-2612
 app.use('/api/td3live', telegramAuth, rateLimit({ windowMs: 60 * 1000, max: 900, standardHeaders: true, legacyHeaders: false, keyGenerator: (req) => req.telegramId || req.ip }), td3LiveRoutes); // живая оборона 17.12
 app.use('/api/clan', telegramAuth, apiLimiter, clanRoutes);
 app.use('/api/shop', telegramAuth, shopLimiter, shopRoutes);

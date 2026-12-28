@@ -5,6 +5,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import db from '../db.js';
+import { rubezhAllowed } from './rubezh.js'; // RUBEZH-2612
 import { likesTop } from '../kingdom.js'; // рейтинг «Лайки»
 import { listPresaleChests, openPresaleChest as _openPresaleChest, ensurePresaleChests } from '../presale-chests.js';
 import { getReferralRate, planReferralRes } from '../referral.js';
@@ -1570,6 +1571,7 @@ function buildFullResponse(telegramId, { isStageBot = false } = {}) {
       tasks: process.env.TASKS_ENABLED === 'true',
       artifacts: process.env.ARTIFACTS_ENABLED === 'true',
       itemMarket: process.env.ITEM_MARKET_ENABLED === 'true',
+      rubezh: rubezhAllowed(db, player.telegramId || player.id), // RUBEZH-2612: показывать ли кнопку «Рубеж»
     },
     research: player.research || {},
     researchSlots: player.researchSlots || { laboratory: 1, forge: 1 },

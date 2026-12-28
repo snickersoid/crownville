@@ -664,6 +664,8 @@ export default {
     garrisonSurrenderSub: "As tropas estão passando para o seu lado",
     garrisonSurrenderNote: "A guarnição passou para o seu lado",
     pvpBonus: "Bônus de batalha",
+    emptyLoot: "O armazém do rival estava vazio, nada para saquear.",
+    weakBonusLimit: "O bônus por rivais fracos de hoje acabou ({limit} de {limit}), renova às 00:00 MSK. Rivais fortes dão bônus sem limite.",
     lootedTon: "Saqueado do depósito",
     minShort: "min",
     scoutSword: "Espada Relíquia (NFT)",

@@ -55,6 +55,9 @@ const WalkersSiegeGame = lazyPanel(() => import('./components/WalkersSiegeGame')
 const SiegePanel = lazyPanel(() => import('./components/SiegePanel'));
 const FortressPanel = lazyPanel(() => import('./components/FortressPanel'));
 const ValleyScreen = lazyPanel(() => import('./components/ValleyScreen')); // «Битва за долину» 15.12
+const RubezhScreen = lazyPanel(() => import('./components/RubezhScreen')); // RUBEZH-2612
+const RUBEZH_NAME = { ru: 'Рубеж', en: 'The Outpost', uk: 'Рубіж', tr: 'Sınır', pt: 'A Fronteira', es: 'La Frontera', ar: 'الثغر' };
+const RUBEZH_DEMO = { ru: 'ДЕМО', en: 'DEMO', uk: 'ДЕМО', tr: 'DEMO', pt: 'DEMO', es: 'DEMO', ar: 'تجريبي' };
 import LootNotification from './components/LootNotification';
 import AnniversaryIntro, { shouldShowAnniversary } from './components/AnniversaryIntro';
 const PacksScreen = lazyPanel(() => import('./components/PacksScreen'));
@@ -1390,6 +1393,12 @@ export default function App() {
   const [autoExpand, setAutoExpand] = useState({ type: null, sig: 0 });
   const [showBattle, setShowBattle] = useState(false);
   const [showValley, setShowValley] = useState(null); // 'attack' | 'defense' — «Битва за долину»
+  // RUBEZH-2612: «!» на кнопке, пока сегодня не заходил
+  const { lang: rubezhLang } = useT();
+  const [showRubezh, setShowRubezh] = useState(false);
+  const rubezhDay = new Date(Date.now() + 3 * 3600e3).toISOString().slice(0, 10);
+  const [rubezhBadge, setRubezhBadge] = useState(() => { try { return localStorage.getItem('cv.rubezh.day') !== rubezhDay; } catch { return false; } });
+  const openRubezh = () => { try { localStorage.setItem('cv.rubezh.day', rubezhDay); } catch { /* */ } setRubezhBadge(false); setShowRubezh(true); };
   // Живая оборона (17.12, Олег): раз в 5 с спрашиваем «на меня напали?» — заодно сервер знает, что я в сети.
   const [liveAlert, setLiveAlert] = useState(null);
   const liveSkipRef = useRef(new Set());
@@ -2067,7 +2076,7 @@ export default function App() {
   // screens again. Reporters: Lulu, plus several others post-quest-fab
   // rollout on 2026-05-07.
   const isMainView = !selectedNavId
-    && !showBattle && !showShop && !showGarden && !showFair && !showRankings
+    && !showBattle && !showRubezh && !showShop && !showGarden && !showFair && !showRankings
     && !showQuests && !showTasks && !showClan && !showTournament && !showKing && !showBankBasilisk
     && !showArmyExchange && !showWalkers && !showWalkersSiege && !showSiege
     && !siegeBattleData && !spectatorMode
@@ -2698,8 +2707,9 @@ export default function App() {
         visibleIds={onboardNavIds}
         arrowId={onboardStep}
       />
+      {showRubezh && createPortal(<RubezhScreen onClose={() => { setShowRubezh(false); try { reload(); } catch { /* */ } }} />, document.body)}
       {showValley && createPortal(<ValleyScreen mode={typeof showValley === 'object' ? 'defense' : showValley} liveId={typeof showValley === 'object' ? showValley.live : undefined} onClose={() => setShowValley(null)} onAttack={() => { setShowValley(null); setShowBattle('valley'); }} />, document.body)}
-      {liveAlert && !showValley && createPortal(
+      {liveAlert && !showValley && !showRubezh && createPortal(
         <div style={{ position: 'fixed', inset: 0, zIndex: 7000, background: 'rgba(0,0,0,.72)', display: 'flex', alignItems: 'center', justifyContent: 'center', padding: 16 }}>
           <div style={{ background: 'linear-gradient(#2b2218,#1b150e)', border: '2px solid #b9924a', borderRadius: 16, padding: 20, maxWidth: 360, width: '100%', textAlign: 'center', color: '#f3ead6' }}>
             <div style={{ fontSize: 22, fontWeight: 800, color: '#ffd98a', marginBottom: 8 }}>{trx("⚔️ На твой замок напали!")}</div>
@@ -3053,6 +3063,18 @@ export default function App() {
               )}
             </div>
           </div>
+          {/* RUBEZH-2612: квест «Рубеж». Место рядом со «Скинами», кнопку можно перетащить. */}
+          {state.featureFlags?.rubezh && !onboardStep && (
+          <div style={{ position: 'fixed', right: 90, bottom: 225, width: 52, height: 52, zIndex: 55 }}>
+            <Drag id="rubezh">
+              <button className="skins-float-btn" onClick={openRubezh} aria-label={(RUBEZH_NAME[rubezhLang] || RUBEZH_NAME.ru) + ' · ' + (RUBEZH_DEMO[rubezhLang] || RUBEZH_DEMO.ru)} title={(RUBEZH_NAME[rubezhLang] || RUBEZH_NAME.ru) + ' · ' + (RUBEZH_DEMO[rubezhLang] || RUBEZH_DEMO.ru)}>
+                <img src="/rubezh/img/tree.webp" alt="" draggable={false} style={{ position: 'absolute', left: 7, top: 5, width: 34, height: 38, objectFit: 'contain' }} />
+                <span style={{ position: 'absolute', left: '50%', top: -15, zIndex: 3, transform: 'translateX(-50%)', padding: '1px 5px', borderRadius: 6, border: '1px solid #ffd9a0', background: '#a3152a', color: '#fff6e0', fontSize: 9, lineHeight: '12px', fontWeight: 700, whiteSpace: 'nowrap', pointerEvents: 'none' }}>{RUBEZH_DEMO[rubezhLang] || RUBEZH_DEMO.ru}</span>
+                {rubezhBadge && <span className="king-float-btn__alert">!</span>}
+              </button>
+            </Drag>
+          </div>
+          )}
           {/* Скины (прод 2026-12-02): своя fixed-кнопка рядом с «Ходоками», вне
               рейлов — сетка рейлов (4×52) и остальные кнопки не сдвигаются. */}
           {!onboardStep && (
