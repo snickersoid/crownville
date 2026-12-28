@@ -793,6 +793,8 @@ export default {
     enemyLoss: 'Enemy losses:',
     lootFound: '🎁 Items found:',
     pvpBonus: 'Battle bonus',
+    emptyLoot: "The enemy's storage was empty, nothing to loot.",
+    weakBonusLimit: "Today's bonus for weak opponents is used up ({limit} of {limit}), resets at 00:00 MSK. Strong opponents give a bonus with no limit.",
     lootedTon: 'Looted from vault',
     minShort: 'min',
     hideReport: '▲ Hide report',

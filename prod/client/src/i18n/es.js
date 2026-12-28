@@ -664,6 +664,8 @@ export default {
     garrisonSurrenderSub: "Las tropas se pasan a tu bando",
     garrisonSurrenderNote: "La guarnición se pasó a tu bando",
     pvpBonus: "Bonificación de batalla",
+    emptyLoot: "El almacén del rival estaba vacío, no había nada que saquear.",
+    weakBonusLimit: "El bono por rivales débiles de hoy se agotó ({limit} de {limit}), se renueva a las 00:00 MSK. Los rivales fuertes dan bono sin límite.",
     lootedTon: "Saqueado del almacén",
     minShort: "min",
     scoutSword: "Espada Reliquia (NFT)",

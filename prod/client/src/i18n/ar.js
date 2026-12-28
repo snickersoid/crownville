@@ -664,6 +664,8 @@ export default {
     garrisonSurrenderSub: "القوات تنضم إلى صفك",
     garrisonSurrenderNote: "انضمت الحامية إلى صفك",
     pvpBonus: "مكافأة المعركة",
+    emptyLoot: "مخزن الخصم كان فارغًا، لا شيء للنهب.",
+    weakBonusLimit: "انتهت مكافأة الخصوم الضعفاء لليوم ({limit} من {limit})، تتجدد عند 00:00 بتوقيت موسكو. الخصوم الأقوياء يمنحون مكافأة بلا حد.",
     lootedTon: "منهوب من الخزنة",
     minShort: "دق",
     scoutSword: "سيف الأثر (NFT)",

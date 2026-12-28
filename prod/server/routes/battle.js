@@ -337,6 +337,10 @@ function grantArtifactDrop(player, rarity, source) {
 // высшей (idx 5) — и только за ПОБЕДУ (Olegka 2026-08-20). Это делает TON
 // призом за настоящую конкуренцию наверху, а не «размазанным» по всем боям.
 const PVP_BONUS_MIN_DEF_RATIO = 0.10; // ZEROBONUS-2112: бонус за бой только против соперника ≥10% силы
+// WEAKBONUS-2712 (Олег 27.12): за победу над слабым/пустым аккаунтом — малый бонус:
+// ресы ×0.25, яйца/ускорение/купол урезаны, TON нет; не больше 10 таких бонусов в сутки (МСК).
+const PVP_WEAK_BONUS_PER_DAY = 100; // WEAK100-2812 (Олег 28.12): 10→100, голду есть куда тратить
+const PVP_WEAK_BONUS_RES_MULT = 0.25;
 const TON_DROP_MIN_LEAGUE_IDX = 4; // 6 лиг: [нищая0,бронза1,серебро2,золото3,платина4,высшая5]
 
 // Olegka 2026-08-20: пересмотр PvP-дропа под «доходы дома». Казна (SYSTEM)
@@ -1228,13 +1232,45 @@ function finalizeBattle(battle, baseDamagePct, forfeited) {
   // купол — за любой PvP-бой. TON — ТОЛЬКО за победу в атаке, и держателям надетого
   // меча реликта его падает больше. Размазаны по ~1000 — см. rollPvpBonusDrops.
   let pvpBonus = null;
+  let pvpBonusNote = null; // EMPTYWIN-2812: почему бонуса нет (для пояснения на экране победы)
   // ZEROBONUS-2112 (Олег 21.12): пустой аккаунт (сила ~0, войск нет) — не соперник.
   // Без этого фармили бонус-дроп по 300 атак/сутки, ничего не теряя. Бонус даём,
   // только если сила защитника ≥ 10% силы атакующего.
   const _defPow = Number(battle.enemyPower) || 0;
   const _atkPow = Number(battle.playerPower) || 0;
   const _realOpponent = _defPow > 0 && _defPow >= _atkPow * PVP_BONUS_MIN_DEF_RATIO;
-  if (isPvP && !_realOpponent) console.log(`[PVP-BONUS] ${telegram_id} skip: weak target ePow=${Math.round(_defPow)} pPow=${Math.round(_atkPow)}`);
+  // WEAKBONUS-2712: слабая цель — малый бонус только за победу, с суточным лимитом.
+  let _weakBonusFields = null;
+  if (isPvP && !_realOpponent) {
+    const _wKey = mskDayKey(Math.floor(Date.now() / 1000));
+    const _wUsed = player.weakBonusDayKey === _wKey ? (Number(player.weakBonusToday) || 0) : 0;
+    if (!isDefeat && _wUsed < PVP_WEAK_BONUS_PER_DAY) {
+      const b = rollPvpBonusDrops({ win: true, sword: false, leagueIdx: -1 });
+      b.tons = 0;
+      if (b.res) {
+        for (const r of Object.keys(b.res)) {
+          b.res[r] = Math.floor(b.res[r] * PVP_WEAK_BONUS_RES_MULT);
+          if (!(b.res[r] > 0)) delete b.res[r];
+        }
+        if (!Object.keys(b.res).length) b.res = null;
+      }
+      b.eggs = b.eggs ? 1 : 0;
+      b.speedupSec = Math.floor(b.speedupSec / 2);
+      b.domeSec = Math.floor(b.domeSec / 2);
+      _weakBonusFields = { weakBonusToday: _wUsed + 1, weakBonusDayKey: _wKey };
+      if (b.eggs || b.speedupSec || b.domeSec || b.res) pvpBonus = b;
+      if (b.res) {
+        for (const r of ['gold', 'food', 'wood', 'ore']) {
+          const add = Math.max(0, Math.floor(b.res[r] || 0));
+          if (add > 0) playerRes[r] = +((Number(playerRes[r]) || 0) + add).toFixed(1);
+        }
+      }
+      console.log(`[PVP-BONUS] ${telegram_id} weak target ePow=${Math.round(_defPow)} pPow=${Math.round(_atkPow)} small bonus ${_wUsed + 1}/${PVP_WEAK_BONUS_PER_DAY}`);
+    } else {
+      if (!isDefeat) pvpBonusNote = { reason: 'weak_limit', limit: PVP_WEAK_BONUS_PER_DAY };
+      console.log(`[PVP-BONUS] ${telegram_id} skip: weak target ePow=${Math.round(_defPow)} pPow=${Math.round(_atkPow)} used=${_wUsed}`);
+    }
+  }
   if (isPvP && _realOpponent) {
     // Лига атакующего по тому же кэшу power-рейтинга, что и вкладка «Лиги».
     // TON капает только в двух высших лигах (idx 4/5) — см. rollPvpBonusDrops.
@@ -1259,6 +1295,7 @@ function finalizeBattle(battle, baseDamagePct, forfeited) {
     inventory: player.inventory,
     artifactInventory: player.artifactInventory,
     ...(isDefeat ? {} : dailyWinFields(player, battle.createdAt)),
+    ...(_weakBonusFields || {}),
   };
   if (pvpBonus) {
     if (pvpBonus.tons) attackerUpdate.tons = +(((Number(player.tons) || 0) + pvpBonus.tons).toFixed(6));
@@ -1292,7 +1329,7 @@ function finalizeBattle(battle, baseDamagePct, forfeited) {
   }
   db.updatePlayer(telegram_id, attackerUpdate);
 
-  return { resourceLoss, buildingDamage, isDefeat, defenderLosses, battleDrops, artifactDrop, pvpBonus, lootedTons };
+  return { resourceLoss, buildingDamage, isDefeat, defenderLosses, battleDrops, artifactDrop, pvpBonus, pvpBonusNote, lootedTons };
 }
 
 router.get('/dome', (req, res) => {
@@ -3254,7 +3291,7 @@ router.post('/complete', (req, res) => {
   const elapsed = now - battle.createdAt;
   const expectedDuration = battle.expectedDuration || 60;
   const pct = Math.min(1, Math.max(0.1, elapsed / expectedDuration));
-  const { resourceLoss, buildingDamage, isDefeat, defenderLosses, battleDrops, artifactDrop, pvpBonus, lootedTons } = finalizeBattle(battle, pct, !!forfeited);
+  const { resourceLoss, buildingDamage, isDefeat, defenderLosses, battleDrops, artifactDrop, pvpBonus, pvpBonusNote, lootedTons } = finalizeBattle(battle, pct, !!forfeited);
 
   let damageSummary = null;
   if (isDefeat && buildingDamage > 0) {
@@ -3308,6 +3345,7 @@ router.post('/complete', (req, res) => {
     ],
     artifactDrop: artifactDrop ? { ...artifactDrop, def: ARTIFACT_CONFIG[artifactDrop.kind] || null } : null,
     pvpBonus: pvpBonus || null,
+    pvpBonusNote: pvpBonusNote || null,
     // Olegka 2026-08-23: TON, вынесенные из склада грабежа защитника (5% за пробой).
     lootedTons: lootedTons || 0,
     // Owner easter-egg for Дрон (446223925): a photo + praise at the end of every battle.

@@ -6,9 +6,9 @@
 import crypto from 'node:crypto';
 
 // Новый скин сначала включают переменной NFT_PUZZLES_EXTRA=goth (стейдж), на проде - в день выхода его ролика.
-export const READY = new Set(['ice', ...(process.env.NFT_PUZZLES_EXTRA || '').split(',').map((x) => x.trim()).filter((x) => x === 'goth' || x === 'cyber')]); // CYBERPUZ-2012: + cyber
+export const READY = new Set(['ice', ...(process.env.NFT_PUZZLES_EXTRA || '').split(',').map((x) => x.trim()).filter((x) => x === 'goth' || x === 'cyber' || x === 'zone')]); // CYBERPUZ-2012: + cyber; ZONEPUZ-2612: + zone
 // Олег 18.12.2026: минт начиная с Киберпанка - без головоломок (лёд и готика по-прежнему с замком).
-export const NO_PUZZLE = new Set(['zone', 'atlantis', 'coast', 'istanbul']);
+export const NO_PUZZLE = new Set(['atlantis', 'coast', 'istanbul']); // 27.12 (Олег 26.12): зона — с головоломкой «Слушай треск»
 export const puzzlesOn = () => process.env.NFT_PUZZLES !== 'off';
 const WARM_MS = 4500;                     // шар греют 5 с, запас на сеть
 const FREE_FAILS = 2, PAUSE_S = 30, HARD_FAILS = 5, HARD_S = 3600;
@@ -55,11 +55,25 @@ function cyberFlashes(sec, rnd = crypto.randomInt) {
 }
 const CYBER_FAILS = 3, CYBER_LOCK_S = 24 * 3600;
 
+// Аномальная зона «Слушай треск» (Олег 23.12/26.12, ZONEPUZ-2612). Три невидимые аномалии на поле, у каждого игрока свои.
+// Места уходят на телефон (как лучи льда): издалека гиря клонится к ближней, вблизи трещит, на треске надо замереть.
+// Ответ — точки, где игрок выстоял; сервер сверяет с секретом. Срыв с удержания — op 'fail', обычные паузы.
+// Разгадку в посты и граф не писать.
+export function makeZone(rnd = crypto.randomInt) {
+  for (;;) {
+    const p = Array.from({ length: 3 }, () => [12 + rnd(77), 14 + rnd(60)]);  // %, низ поля (старт гири) свободен
+    const far = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1]) >= 25;
+    if (far(p[0], p[1]) && far(p[1], p[2]) && far(p[0], p[2]) && p.every((q) => Math.hypot(q[0] - 50, q[1] - 84) >= 22)) return p;
+  }
+}
+const ZONE_R = 11;   // % — насколько точка игрока может отстоять от аномалии
+
 // secret = верный ответ; show - что получает телефон; okNum - допустимые числа в ответе; warm - нужен ли прогрев шара.
 const KIND = {
   ice: { make: makeIce, warm: true, show: (s) => ({ rays: s }), okNum: (x) => x >= 0 && x < 6 },
   goth: { make: makeGoth, warm: false, show: (s) => ({ row: [...s].reverse() }), okNum: (x) => x >= 1 && x <= 4, hint: true },
   cyber: { make: makeCyber, warm: true, warmMs: 9500, show: (s) => (s.st === 2 ? { stage: 2, rhythm: s.r } : { stage: 1, flashes: cyberFlashes(s) }), multi: true },
+  zone: { make: makeZone, warm: false, show: (s) => ({ pts: s }), zone: true }, // ZONEPUZ-2612
 };
 const HINT_FAILS = 5, HINT_MS = 24 * 3600 * 1000;
 
@@ -108,6 +122,23 @@ export async function puzzle(pool, tid, skin, op, answer) {
     else if (op === 'reveal') {
       if (K.warm && !(K.multi && r.secret.st === 2) && (!r.warm_at || Date.now() - new Date(r.warm_at).getTime() < (K.warmMs || WARM_MS))) out = { ok: false, error: 'cold' };
       else { await upd('shown=true'); out = { ok: true, ...K.show(r.secret), ...hint(r.fails_total) }; }
+    } else if (K.zone && (op === 'answer' || op === 'fail')) { // ZONEPUZ-2612
+      const bump = async () => {
+        const f = r.fails + 1;
+        const s = f >= HARD_FAILS ? HARD_S : f > FREE_FAILS ? PAUSE_S : 0;
+        await upd('fails=$3, fails_total=fails_total+1, locked_until=CASE WHEN $4::int>0 THEN now()+make_interval(secs=>$4::int) ELSE NULL END', [f >= HARD_FAILS ? 0 : f, s]);
+        return s;
+      };
+      const a = Array.isArray(answer) ? answer : [];
+      if (!r.shown) out = { ok: false, error: 'cold' };
+      else if (op === 'fail') out = { ok: false, error: 'wrong', wait: await bump() };
+      else if (a.length !== 3 || !a.every((q) => Array.isArray(q) && q.length === 2 && q.every((v) => Number.isFinite(v) && v >= 0 && v <= 100))) out = { ok: false, error: 'bad_answer' };
+      else {
+        const used = new Set();
+        const hit = a.every((q) => { const i = r.secret.findIndex((s, k) => !used.has(k) && Math.hypot(s[0] - q[0], s[1] - q[1]) <= ZONE_R); if (i < 0) return false; used.add(i); return true; });
+        if (hit) { await upd('solved_at=now(), fails=0'); out = { ok: true, solved: true }; console.log('[nft-puzzle] решил', tid, skin, 'ошибок', r.fails_total); }
+        else out = { ok: false, error: 'wrong', wait: await bump() };
+      }
     } else if (op === 'answer' && K.multi) { // CYBERPUZ-2012
       const a = Array.isArray(answer) ? answer : [];
       const sec = r.secret;

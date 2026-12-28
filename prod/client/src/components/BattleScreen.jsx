@@ -1314,6 +1314,13 @@ function BattleResult({ battleData, troopConfig, onClose, onReload, onRepair, on
           <div className="battle-result-section">
             <div className="battle-result-label">{t('battle.reward')}</div>
             <div className="battle-result-items">{RES_KEYS.map(r => battleData.rewards[r] > 0 ? <span key={r}><ResIcon res={r} size={18} /> {formatNumber(battleData.rewards[r])}</span> : null)}</div>
+            {/* EMPTYWIN-2812: пустая награда — объясняем почему, а не показываем пустой блок */}
+            {battleData.isPvP && !RES_KEYS.some(r => battleData.rewards[r] > 0) && (
+              <div style={{ fontSize: 13, color: 'rgba(255,255,255,0.75)', lineHeight: 1.35 }}>
+                {t('battle.emptyLoot')}
+                {battleData.pvpBonusNote?.reason === 'weak_limit' && <div style={{ marginTop: 4, color: '#fbbf24' }}>{t('battle.weakBonusLimit', { limit: battleData.pvpBonusNote.limit || 10 })}</div>}
+              </div>
+            )}
           </div>
         )}
         {!won && battleData.resourceLoss && Object.values(battleData.resourceLoss).some(v => v > 0) && (

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import './nft-puzzle.css';
 import './nft-cyber.css'; // CYBERPUZ-2012
+import './nft-zone.css'; // ZONEPUZ-2612
 
 const TXT = {
   ru: { solve: 'Разгадать головоломку', need: 'Минт открывается после головоломки.', soon: 'Головоломка этого скина ещё не открылась, минт пока закрыт.', vid: 'Хотите минтить NFT — смотрите видео.', watch: 'Смотреть видео',
@@ -55,7 +56,7 @@ export default function MintGate({ skin, lang, mintLabel, onMint }) {
   useEffect(load, [load]);
   if (!st) return <small>…</small>;
   if (st.fail) return <button type="button" className="tp-mint-go" onClick={load}>{T.err}</button>;
-  const Puzzle = skin === 'goth' ? GothPuzzle : skin === 'cyber' ? CyberPuzzle : IcePuzzle; // CYBERPUZ-2012
+  const Puzzle = skin === 'goth' ? GothPuzzle : skin === 'cyber' ? CyberPuzzle : skin === 'zone' ? ZonePuzzle : IcePuzzle; // CYBERPUZ-2012, ZONEPUZ-2612
   const game = play && createPortal(<Puzzle T={T} lang={lang} mintLabel={mintLabel} onMint={onMint} onSolved={() => setSt({ ok: true, ready: true, solved: true })} onClose={() => setPlay(false)} />, document.body);
   return ( // game всегда на одном месте дерева, иначе финальный экран пересоздаётся
     <>
@@ -510,6 +511,192 @@ function CyberPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
           <div className="ncy-beats" dir="ltr">{Array.from({ length: CY_BEATS }, (_, i) => <span key={i} className={beats[i] == null ? '' : beats[i] ? 'is-long' : 'is-short'} />)}</div>
         )}
         <span className="npz-msg" aria-live="polite">{lock > 0 ? C.wait.replace('{t}', mmss(lock)) : msg || (phase === 'cold' ? C.cold : '')}</span>
+        {phase === 'win' && <><button type="button" className="tp-mint-go" onClick={onMint}>{mintLabel}</button><button type="button" className="tp-mint-later" onClick={onClose}>{T.later}</button></>}
+      </div>
+    </div>
+  );
+}
+
+// Аномальная зона «Слушай треск» (Олег 23.12/26.12, ZONEPUZ-2612). Ответ сверяет только сервер (server/nft-puzzles.js).
+// Разгадку (наклон ведёт, на треске замри) в тексты и посты не писать — подсказка в ролике «Она висит криво».
+const ZN = {
+  ru: { h: 'Слушай треск.', intro: 'Возьми гирю и води ею по зоне.', found: 'Аномалия утихла', slip: 'Гиря сорвалась!', wait: 'Гиря раскачалась. Подожди {t}', win: 'Путь открыт' },
+  en: { h: 'Listen to the crackle.', intro: 'Take the weight and move it around the zone.', found: 'The anomaly has calmed', slip: 'The weight broke loose!', wait: 'The weight is swinging. Wait {t}', win: 'The way is open' },
+  uk: { h: 'Слухай тріск.', intro: 'Візьми гирю й води нею по зоні.', found: 'Аномалія вщухла', slip: 'Гиря зірвалася!', wait: 'Гиря розгойдалася. Зачекай {t}', win: 'Шлях відкрито' },
+  es: { h: 'Escucha el chisporroteo.', intro: 'Toma la bola y muévela por la zona.', found: 'La anomalía se ha calmado', slip: '¡La bola se ha soltado!', wait: 'La bola se balancea. Espera {t}', win: 'El camino está abierto' },
+  pt: { h: 'Ouça o estalo.', intro: 'Pegue a bola e mova-a pela zona.', found: 'A anomalia se acalmou', slip: 'A bola se soltou!', wait: 'A bola está balançando. Espere {t}', win: 'O caminho está aberto' },
+  tr: { h: 'Çıtırtıyı dinle.', intro: 'Gülleyi al ve bölgede gezdir.', found: 'Anomali yatıştı', slip: 'Gülle koptu!', wait: 'Gülle sallanıyor. Bekle: {t}', win: 'Yol açıldı' },
+  ar: { h: 'استمع إلى الطقطقة.', intro: 'خذ الكرة الحديدية وحرّكها في المنطقة.', found: 'هدأت الحالة الشاذة', slip: 'انفلتت الكرة!', wait: 'الكرة تتأرجح. انتظر {t}', win: 'الطريق مفتوح' },
+};
+const ZN_LIFT = 74;          // гиря висит над пальцем, чтобы палец её не закрывал
+const ZN_HEAR = 17;          // % поля: дальше треска нет
+const ZN_CORE = 6;           // % поля: «максимальный треск»
+const ZN_HOLD = 2000;        // мс неподвижно на треске
+const ZN_STILL = 13;         // px: дрожь пальца, которая ещё не считается рывком
+let znAC = null;
+function znAudio() { try { znAC = znAC || new (window.AudioContext || window.webkitAudioContext)(); if (znAC.state === 'suspended') znAC.resume(); } catch { znAC = null; } return znAC; }
+function znCrack(gain) { // короткий электрический щелчок
+  const ac = znAC; if (!ac) return;
+  try {
+    const t = ac.currentTime, len = Math.floor(ac.sampleRate * 0.03), b = ac.createBuffer(1, len, ac.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / len) ** 3;
+    const s = ac.createBufferSource(), f = ac.createBiquadFilter(), g = ac.createGain();
+    s.buffer = b; f.type = 'highpass'; f.frequency.value = 1800 + Math.random() * 2500; g.gain.value = gain;
+    s.connect(f).connect(g).connect(ac.destination); s.start(t);
+  } catch { /* */ }
+}
+function znSmash() { // удар и звон стекла
+  const ac = znAC; if (!ac) return;
+  try {
+    const t = ac.currentTime, o = ac.createOscillator(), og = ac.createGain();
+    o.frequency.setValueAtTime(120, t); o.frequency.exponentialRampToValueAtTime(40, t + 0.25);
+    og.gain.setValueAtTime(0.8, t); og.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(og).connect(ac.destination); o.start(t); o.stop(t + 0.32);
+    for (let i = 0; i < 6; i++) setTimeout(() => znCrack(0.35), 30 + i * 45);
+  } catch { /* */ }
+}
+const zig = (x1, y1, x2, y2, n = 7, amp = 9) => { // ломаная молния между двумя точками
+  const p = [[x1, y1]];
+  for (let i = 1; i < n; i++) { const k = i / n; p.push([x1 + (x2 - x1) * k + (Math.random() * 2 - 1) * amp, y1 + (y2 - y1) * k + (Math.random() * 2 - 1) * amp]); }
+  p.push([x2, y2]); return p.map((q) => q.join(',')).join(' ');
+};
+
+function ZonePuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
+  const Z = ZN[lang] || ZN.en;
+  const [phase, setPhase] = useState('idle'); // idle → play → final → win | slip
+  const [, setFrame] = useState(0);
+  const [msg, setMsg] = useState('');
+  const [lock, setLock] = useState(0);
+  const alive = useRef(true), field = useRef(null), pts = useRef(null), raf = useRef(0), ph = useRef('idle');
+  const S = useRef({ ball: null, finger: false, ring: 0, anchor: null, found: [], arcs: [], crackle: 0, tilt: 0, last: 0, spark: 0, nextClick: 0, slipAt: null, sparks: '' });
+  ph.current = phase;
+  useEffect(() => { alive.current = true; return () => { alive.current = false; cancelAnimationFrame(raf.current); }; }, []);
+  useEffect(() => {
+    if (!lock) return undefined;
+    const t = setInterval(() => setLock((x) => Math.max(0, x - 1)), 1000);
+    return () => clearInterval(t);
+  }, [lock > 0]); // eslint-disable-line react-hooks/exhaustive-deps
+  const size = () => { const r = field.current?.getBoundingClientRect(); return r ? { w: r.width, h: r.height, l: r.left, t: r.top } : { w: 1, h: 1, l: 0, t: 0 }; };
+  const pct = (b) => { const z = size(); return [b.x / z.w * 100, b.y / z.h * 100]; };
+  const locked = (j) => { if (j && j.error === 'locked') { setLock(j.wait); return true; } return false; };
+  const win = () => { setPhase('win'); setMsg(''); buzz('ok'); onSolved(); };
+
+  const start = useCallback(async () => {
+    try {
+      const j = await call({ skin: 'zone', op: 'reveal' });
+      if (!alive.current || locked(j)) return;
+      if (j && j.solved) { win(); return; }
+      if (!j || !j.ok) throw new Error('x');
+      pts.current = j.pts;
+      const z = size(); const s = S.current;
+      s.ball = { x: z.w * 0.5, y: z.h * 0.84 }; s.found = []; s.arcs = []; s.ring = 0; s.anchor = null;
+      setPhase('play');
+    } catch { if (alive.current) setMsg(T.err); }
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { start(); }, [start]);
+
+  const nearest = () => { // ближайшая ещё не найденная аномалия: индекс, расстояние в % и смещение по x в %
+    const s = S.current; const [bx, by] = pct(s.ball); let best = null;
+    (pts.current || []).forEach((p, i) => { if (s.found.includes(i)) return; const d = Math.hypot(p[0] - bx, p[1] - by); if (!best || d < best.d) best = { i, d, dx: p[0] - bx }; });
+    return best;
+  };
+  const slip = async () => {
+    const s = S.current; s.ring = 0; s.anchor = null; s.finger = false; s.slipAt = { ...s.ball };
+    buzz('bad'); znSmash(); setMsg(Z.slip); setPhase('slip');
+    let j = null; try { j = await call({ skin: 'zone', op: 'fail' }); } catch { /* */ }
+    await sleep(1500); if (!alive.current) return;
+    s.slipAt = null;
+    if (j && j.wait) setLock(j.wait);
+    if (!locked(j)) setPhase('play');
+  };
+  const finish = async () => {
+    setPhase('final'); buzz('ok');
+    await sleep(1700); if (!alive.current) return;
+    try {
+      const j = await call({ skin: 'zone', op: 'answer', answer: S.current.arcs.map((a) => a.p) });
+      if (!alive.current) return;
+      if (j && j.solved) { win(); return; }
+      if (locked(j)) return;
+      throw new Error('x');
+    } catch { if (alive.current) { setMsg(T.err); setPhase('play'); } }
+  };
+
+  // один кадр: треск, кольцо, наклон
+  const tick = useCallback((now) => {
+    if (!alive.current) return;
+    const s = S.current; const dt = s.last ? Math.min(64, now - s.last) : 16; s.last = now;
+    if (ph.current === 'play' && s.ball && pts.current) {
+      const n = nearest();
+      s.crackle = n ? Math.max(0, 1 - n.d / ZN_HEAR) : 0;
+      s.tilt += ((n && !s.finger ? Math.max(-30, Math.min(30, n.dx * 0.9 + Math.sign(n.dx) * 6)) : 0) - s.tilt) * Math.min(1, dt / 260);
+      const core = n && n.d <= ZN_CORE;
+      if (s.finger && core) {
+        if (!s.anchor) s.anchor = { ...s.ball };
+        else if (Math.hypot(s.ball.x - s.anchor.x, s.ball.y - s.anchor.y) > ZN_STILL) { if (s.ring > 0.15) { slip(); } else { s.anchor = { ...s.ball }; s.ring = 0; } }
+        if (ph.current === 'play' && s.anchor) {
+          s.ring = Math.min(1, s.ring + dt / ZN_HOLD);
+          if (s.ring >= 1) {
+            s.found = [...s.found, n.i]; s.arcs = [...s.arcs, { p: pct(s.ball).map((v) => Math.round(v * 10) / 10), x: s.ball.x, y: s.ball.y }];
+            s.ring = 0; s.anchor = null; buzz('ok'); setMsg(Z.found);
+            if (s.found.length >= 3) finish();
+          }
+        }
+      } else if (s.ring > 0.15) slip();
+      else { s.ring = 0; s.anchor = null; }
+      if (s.crackle > 0.05 && now >= s.nextClick) { // чем ближе, тем чаще щелчки
+        znCrack(0.08 + s.crackle * 0.3); if (s.crackle > 0.5) buzz('light');
+        s.nextClick = now + 520 - s.crackle * 470 + Math.random() * 60;
+      }
+      if (now - s.spark > 70) { s.spark = now; s.sparks = s.crackle > 0.15 ? Array.from({ length: 2 + Math.round(s.crackle * 4) }, () => { const a = Math.random() * 6.28, r1 = 30, r2 = 34 + s.crackle * 40 * Math.random(); return zig(Math.cos(a) * r1, Math.sin(a) * r1, Math.cos(a) * r2, Math.sin(a) * r2, 3, 5); }) : []; }
+    }
+    setFrame((x) => (x + 1) % 1e6);
+    raf.current = requestAnimationFrame(tick);
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { raf.current = requestAnimationFrame(tick); return () => cancelAnimationFrame(raf.current); }, [tick]);
+
+  const toBall = (e) => { const z = size(); return { x: Math.max(18, Math.min(z.w - 18, e.clientX - z.l)), y: Math.max(18, Math.min(z.h - 18, e.clientY - z.t - ZN_LIFT)) }; };
+  const down = (e) => {
+    if (phase !== 'play' || lock) return;
+    e.preventDefault(); znAudio(); setMsg('');
+    try { e.currentTarget.setPointerCapture(e.pointerId); } catch { /* */ }
+    const s = S.current; s.finger = true; s.ball = toBall(e); s.anchor = null; s.ring = 0;
+  };
+  const move = (e) => { const s = S.current; if (!s.finger || phase !== 'play') return; s.ball = toBall(e); };
+  const up = () => { S.current.finger = false; };
+
+  const s = S.current; const z = size();
+  const b = s.slipAt || s.ball;
+  const shake = s.crackle > 0.3 && phase === 'play' ? (Math.random() * 2 - 1) * s.crackle * 3 : 0;
+  const head = phase === 'win' ? Z.win : Z.h;
+  return (
+    <div className={`npz nzn nzn--${phase}`} dir={lang === 'ar' ? 'rtl' : 'ltr'} onPointerDown={(e) => e.stopPropagation()} onClick={(e) => e.stopPropagation()} onContextMenu={(e) => e.preventDefault()}>
+      <button type="button" className="npz-x" aria-label={T.later} onClick={onClose}>✕</button>
+      <b className="npz-h" aria-live="polite">{head}</b>
+      <div className="nzn-field" ref={field} onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} onLostPointerCapture={up}>
+        <svg className="nzn-svg" width={z.w} height={z.h} viewBox={`0 0 ${z.w} ${z.h}`}>
+          {s.arcs.map((a, i) => <polyline key={'a' + i} className="nzn-arc" points={zig(a.x - 26, a.y + 8, a.x + 26, a.y - 8, 5, 7)} />)}
+          {(phase === 'final' || phase === 'win') && s.arcs.length === 3 && [0, 1].map((k) => (
+            <polyline key={'l' + k} className="nzn-bolt" points={zig(s.arcs[k].x, s.arcs[k].y, s.arcs[k + 1].x, s.arcs[k + 1].y, 9, 12)} />
+          ))}
+          {b && phase !== 'win' && (
+            <g transform={`translate(${b.x + shake} ${b.y})`}><g className={`nzn-ball${s.finger ? ' is-held' : ''}${phase === 'slip' ? ' is-slip' : ''}`}>
+              <g transform={`rotate(${s.finger ? 0 : s.tilt} 0 -118)`}>
+                <line className="nzn-chain" x1="0" y1="-118" x2="0" y2="-36" />
+                <image href="/assets/tapper/obj/zone-0.webp" x="-40" y="-46" width="80" height="92" style={{ filter: s.crackle > 0.05 ? `drop-shadow(0 0 ${4 + s.crackle * 14}px rgba(120,200,255,${0.4 + s.crackle * 0.5}))` : 'none' }} />
+                {(s.sparks || []).map((p, i) => <polyline key={i} className="nzn-spark" points={p} />)}
+              </g>
+              {s.ring > 0 && <circle className="nzn-ring" r="54" pathLength="1" style={{ strokeDashoffset: 1 - s.ring }} transform="rotate(-90)" />}
+            </g></g>
+          )}
+        </svg>
+        {phase === 'slip' && s.slipAt && (
+          <svg className="nzn-crack" viewBox={`0 0 ${z.w} ${z.h}`}>
+            {Array.from({ length: 12 }, (_, i) => { const a = i * 0.52 + 0.2, L = Math.max(z.w, z.h); return <polyline key={i} points={zig(s.slipAt.x, s.slipAt.y, s.slipAt.x + Math.cos(a) * L, s.slipAt.y + Math.sin(a) * L, 6, 14)} />; })}
+          </svg>
+        )}
+      </div>
+      <div className="npz-foot">
+        <span className="npz-msg" aria-live="polite">{lock > 0 ? Z.wait.replace('{t}', mmss(lock)) : msg || (phase === 'play' && !s.arcs.length ? Z.intro : '')}</span>
         {phase === 'win' && <><button type="button" className="tp-mint-go" onClick={onMint}>{mintLabel}</button><button type="button" className="tp-mint-later" onClick={onClose}>{T.later}</button></>}
       </div>
     </div>
