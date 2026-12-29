@@ -291,6 +291,9 @@ async function sendStartArt(chatId, art, caption, replyMarkup) {
   return false;
 }
 
+// TG-LINKS 29.12 (Олег): канал и чат под картинкой /start
+const TG_LINKS = {"ru":["Канал","Чат"],"uk":["Канал","Чат"],"en":["Channel","Chat"],"es":["Canal","Chat"],"pt":["Canal","Chat"],"de":["Kanal","Chat"],"tr":["Kanal","Sohbet"],"id":["Kanal","Obrolan"],"vi":["Kênh","Trò chuyện"],"zh":["频道","聊天"],"ja":["チャンネル","チャット"],"ko":["채널","채팅"],"hi":["चैनल","चैट"],"ar":["القناة","الدردشة"]};
+const tgLinks = (l) => { const x = TG_LINKS[l] || TG_LINKS.en; return [{ text: '📢 ' + x[0], url: 'https://t.me/hificrownville' }, { text: '💬 ' + x[1], url: 'https://t.me/chathificrownville' }]; };
 // START-ART-14 04.12 (Олег): приветствие /start на 14 языках. be/kk и без кода — ru, прочие — en.
 // [заголовок, обычный текст, текст приглашённому, «Канал», «Чат», вторая кнопка, главная кнопка (как на картинке)]
 const START_TEXT = {
@@ -395,7 +398,8 @@ async function handleUpdate(update) {
     var startKb = {
       inline_keyboard: [
         [{ text: '▶️ ' + st[6], web_app: { url: WEBAPP_URL } }],
-        [{ text: st[5], url: 'https://wiki.crownville.online' }]
+        [{ text: st[5], url: 'https://wiki.crownville.online' }],
+        tgLinks(sl)
       ]
     };
 
