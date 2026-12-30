@@ -11,7 +11,7 @@ export const READY = new Set(['ice', ...(process.env.NFT_PUZZLES_EXTRA || '').sp
 export const NO_PUZZLE = new Set(['atlantis', 'coast', 'istanbul']); // 27.12 (Олег 26.12): зона — с головоломкой «Слушай треск»
 export const puzzlesOn = () => process.env.NFT_PUZZLES !== 'off';
 const WARM_MS = 4500;                     // шар греют 5 с, запас на сеть
-const FREE_FAILS = 2, PAUSE_S = 30, HARD_FAILS = 5, HARD_S = 3600;
+// PUZFREE-3012 (Олег 30.12: «Сними у всех»): пауз после ошибок нет ни у одной головоломки, было 30 с с третьей и час после пятой
 
 // Лёд: 4 разных луча снежинки из 6 (0 - верхний, дальше по часовой). Подряд по кругу не даём - это угадывают.
 export function makeIce(rnd = crypto.randomInt) {
@@ -36,24 +36,24 @@ export function makeGoth(rnd = crypto.randomInt) {
 // Кибер «Взлом ядра» (Олег 20.12, CYBERPUZ-2012). Три замка подряд:
 // 1) не трогать ядро 10 с — в помехах мелькают 4 бирюзовых знака из 8 и 3 малиновых ложных; порядок задаёт ЯРКОСТЬ, а не время показа;
 // 2) свести кольцо: закрепить 4 знака под «оком» в этом порядке — сервер проверяет и только тогда отдаёт ритм;
-// 3) простучать ритм «ока» (5 вспышек, коротко=0 / долго=1). Ошибка на любом шаге — ядро перезагружается с новым секретом;
-// 3 ошибки — ядро закрыто на сутки. Разгадку в посты и граф не писать.
+// 3) простучать ритм «ока» (3 вспышки, коротко=0 / долго=1). Ошибка на любом шаге — ядро перезагружается с новым секретом;
+// попыток сколько угодно (CYBERFREE-3012). Разгадку в посты и граф не писать.
 export function makeCyber(rnd = crypto.randomInt) {
   const a = [0, 1, 2, 3, 4, 5, 6, 7];
   for (let i = 7; i > 0; i--) { const j = rnd(i + 1); [a[i], a[j]] = [a[j], a[i]]; }
   for (;;) {
-    const r = Array.from({ length: 5 }, () => rnd(2));
+    const r = Array.from({ length: 3 }, () => rnd(2)); // CYBERBEAT3-3012 (Олег): 3 касания, было 5
     const ones = r.reduce((x, y) => x + y, 0);
-    if (ones >= 2 && ones <= 3) return { g: a.slice(0, 4), d: a.slice(4, 7), r, st: 1 };
+    if (ones >= 1 && ones <= 2) return { g: a.slice(0, 4), d: a.slice(4, 7), r, st: 1 };
   }
 }
 function cyberFlashes(sec, rnd = crypto.randomInt) {
-  const L = [100, 80, 62, 46];                       // яркость, % — первый знак самый яркий
+  const L = [100, 66, 43, 27];                       // яркость, % — первый знак самый яркий; CYBERFIX-3012: ступени заметнее (было 100/80/62/46)
   const it = [...sec.g.map((g, i) => ({ g, c: 1, l: L[i] })), ...sec.d.map((g) => ({ g, c: 0, l: 55 + rnd(45) }))];
   for (let i = it.length - 1; i > 0; i--) { const j = rnd(i + 1); [it[i], it[j]] = [it[j], it[i]]; }
   return it.map((x) => ({ ...x, x: 22 + rnd(57), y: 24 + rnd(53) })); // место в % от ядра
 }
-const CYBER_FAILS = 3, CYBER_LOCK_S = 24 * 3600;
+// CYBERFREE-3012 (Олег 30.12: «сколько надо, столько и пытаются»): лимита и замка у Кибера нет, было 3 ошибки = сутки
 
 // Аномальная зона «Слушай треск» (Олег 23.12/26.12, ZONEPUZ-2612). Три невидимые аномалии на поле, у каждого игрока свои.
 // Места уходят на телефон (как лучи льда): издалека гиря клонится к ближней, вблизи трещит, на треске надо замереть.
@@ -72,7 +72,7 @@ const ZONE_R = 11;   // % — насколько точка игрока мож�
 const KIND = {
   ice: { make: makeIce, warm: true, show: (s) => ({ rays: s }), okNum: (x) => x >= 0 && x < 6 },
   goth: { make: makeGoth, warm: false, show: (s) => ({ row: [...s].reverse() }), okNum: (x) => x >= 1 && x <= 4, hint: true },
-  cyber: { make: makeCyber, warm: true, warmMs: 9500, show: (s) => (s.st === 2 ? { stage: 2, rhythm: s.r } : { stage: 1, flashes: cyberFlashes(s) }), multi: true },
+  cyber: { make: makeCyber, warm: true, warmMs: 9500, show: (s) => (s.st === 2 ? { stage: 2, rhythm: s.r } : { stage: 1, flashes: cyberFlashes(s) }), multi: true, hint: true, hintFails: 3 }, // CYBERHINT-3012 (Олег): намёк после трёх ошибок
   zone: { make: makeZone, warm: false, show: (s) => ({ pts: s }), zone: true }, // ZONEPUZ-2612
 };
 const HINT_FAILS = 5, HINT_MS = 24 * 3600 * 1000;
@@ -114,7 +114,7 @@ export async function puzzle(pool, tid, skin, op, answer) {
     const r = (await c.query('SELECT * FROM tapper_puzzles WHERE tid=$1 AND skin=$2 FOR UPDATE', [tid, skin])).rows[0];
     const upd = (set, args = []) => c.query(`UPDATE tapper_puzzles SET ${set} WHERE tid=$1 AND skin=$2`, [tid, skin, ...args]);
     // вторая подсказка: после пяти ошибок или через сутки
-    const hint = (fails) => (K.hint && (fails >= HINT_FAILS || Date.now() - new Date(r.created_at).getTime() > HINT_MS) ? { hint: true } : {});
+    const hint = (fails) => (K.hint && (fails >= (K.hintFails || HINT_FAILS) || Date.now() - new Date(r.created_at).getTime() > HINT_MS) ? { hint: true } : {});
     let out;
     if (r.solved_at) out = { ok: true, solved: true };
     else if (wait(r)) out = { ok: false, error: 'locked', wait: wait(r), ...hint(r.fails_total) };
@@ -124,10 +124,8 @@ export async function puzzle(pool, tid, skin, op, answer) {
       else { await upd('shown=true'); out = { ok: true, ...K.show(r.secret), ...hint(r.fails_total) }; }
     } else if (K.zone && (op === 'answer' || op === 'fail')) { // ZONEPUZ-2612
       const bump = async () => {
-        const f = r.fails + 1;
-        const s = f >= HARD_FAILS ? HARD_S : f > FREE_FAILS ? PAUSE_S : 0;
-        await upd('fails=$3, fails_total=fails_total+1, locked_until=CASE WHEN $4::int>0 THEN now()+make_interval(secs=>$4::int) ELSE NULL END', [f >= HARD_FAILS ? 0 : f, s]);
-        return s;
+        await upd('fails=fails+1, fails_total=fails_total+1, locked_until=NULL');
+        return 0;
       };
       const a = Array.isArray(answer) ? answer : [];
       if (!r.shown) out = { ok: false, error: 'cold' };
@@ -151,11 +149,8 @@ export async function puzzle(pool, tid, skin, op, answer) {
         if (st2) { await upd('solved_at=now(), fails=0'); out = { ok: true, solved: true }; console.log('[nft-puzzle] решил', tid, skin, 'ошибок', r.fails_total); }
         else { await upd('secret=$3', [JSON.stringify({ ...sec, st: 2 })]); out = { ok: true, stage: 2, rhythm: sec.r }; }
       } else {
-        const f = r.fails + 1;
-        const lockS = f >= CYBER_FAILS ? CYBER_LOCK_S : 0;
-        await upd('secret=$3, shown=false, warm_at=NULL, fails=$4, fails_total=fails_total+1, locked_until=CASE WHEN $5::int>0 THEN now()+make_interval(secs=>$5::int) ELSE NULL END',
-          [JSON.stringify(K.make()), f >= CYBER_FAILS ? 0 : f, lockS]);
-        out = { ok: false, error: 'wrong', reboot: true, wait: lockS, left: f >= CYBER_FAILS ? 0 : CYBER_FAILS - f };
+        await upd('secret=$3, shown=false, warm_at=NULL, fails=0, fails_total=fails_total+1, locked_until=NULL', [JSON.stringify(K.make())]);
+        out = { ok: false, error: 'wrong', reboot: true, wait: 0, ...hint(r.fails_total + 1) };
       }
     } else if (op === 'answer') {
       const a = Array.isArray(answer) ? answer : [];
@@ -163,10 +158,8 @@ export async function puzzle(pool, tid, skin, op, answer) {
       else if (a.length !== r.secret.length || !a.every((x) => Number.isInteger(x) && K.okNum(x))) out = { ok: false, error: 'bad_answer' };
       else if (a.every((x, i) => x === r.secret[i])) { await upd('solved_at=now(), fails=0'); out = { ok: true, solved: true }; console.log('[nft-puzzle] решил', tid, skin, 'ошибок', r.fails_total); }
       else {
-        const f = r.fails + 1;
-        const s = f >= HARD_FAILS ? HARD_S : f > FREE_FAILS ? PAUSE_S : 0;
-        await upd('fails=$3, fails_total=fails_total+1, locked_until=CASE WHEN $4::int>0 THEN now()+make_interval(secs=>$4::int) ELSE NULL END', [f >= HARD_FAILS ? 0 : f, s]);
-        out = { ok: false, error: 'wrong', wait: s, ...hint(r.fails_total + 1) };
+        await upd('fails=fails+1, fails_total=fails_total+1, locked_until=NULL');
+        out = { ok: false, error: 'wrong', wait: 0, ...hint(r.fails_total + 1) };
       }
     } else out = { ok: false, error: 'bad_op' };
     await c.query('COMMIT');

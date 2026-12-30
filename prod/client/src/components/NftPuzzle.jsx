@@ -325,15 +325,15 @@ function GothPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
 // Кибер «Взлом ядра» (Олег 20.12, CYBERPUZ-2012). Ответ знает только сервер (server/nft-puzzles.js).
 // Разгадку (порядок по яркости, только бирюзовые) в тексты и посты не писать — подсказка в серии Марины.
 const CYB = {
-  ru: { h: 'Не трогай ядро', cold: 'Ядро слушает. Не касайся его 10 секунд.', touched: 'Ты спугнул сигнал — начни заново', look: 'Смотри в помехи…', ring: 'Сведи знаки под оком', lock: 'Закрепить', clear: 'Стереть', send: 'Вскрыть', eye: 'Око говорит…', beat: 'Ответь ритмом — коротко и долго', wrong: 'Ядро перезагружено.', left: 'Попыток сегодня: {n}', wait: 'Ядро закрыто. Подожди {t}', win: 'Доступ к ядру открыт', again: 'Показать ещё раз' },
-  en: { h: 'Don’t touch the core', cold: 'The core is listening. Don’t touch it for 10 seconds.', touched: 'You scared the signal — start again', look: 'Watch the noise…', ring: 'Align the signs under the eye', lock: 'Lock', clear: 'Clear', send: 'Crack', eye: 'The eye is speaking…', beat: 'Answer with the rhythm — short and long', wrong: 'The core has rebooted.', left: 'Tries left today: {n}', wait: 'The core is locked. Wait {t}', win: 'Core access granted', again: 'Show again' },
-  uk: { h: 'Не чіпай ядро', cold: 'Ядро слухає. Не торкайся його 10 секунд.', touched: 'Ти сполохав сигнал — почни знову', look: 'Дивись у перешкоди…', ring: 'Зведи знаки під оком', lock: 'Закріпити', clear: 'Стерти', send: 'Зламати', eye: 'Око говорить…', beat: 'Відповідай ритмом — коротко й довго', wrong: 'Ядро перезавантажено.', left: 'Спроб сьогодні: {n}', wait: 'Ядро закрите. Зачекай {t}', win: 'Доступ до ядра відкрито', again: 'Показати ще раз' },
-  es: { h: 'No toques el núcleo', cold: 'El núcleo escucha. No lo toques durante 10 segundos.', touched: 'Has asustado la señal: empieza de nuevo', look: 'Mira las interferencias…', ring: 'Alinea los signos bajo el ojo', lock: 'Fijar', clear: 'Borrar', send: 'Abrir', eye: 'El ojo habla…', beat: 'Responde con el ritmo: corto y largo', wrong: 'El núcleo se ha reiniciado.', left: 'Intentos hoy: {n}', wait: 'El núcleo está cerrado. Espera {t}', win: 'Acceso al núcleo concedido', again: 'Mostrar otra vez' },
-  pt: { h: 'Não toque no núcleo', cold: 'O núcleo está ouvindo. Não toque nele por 10 segundos.', touched: 'Você assustou o sinal — comece de novo', look: 'Olhe as interferências…', ring: 'Alinhe os sinais sob o olho', lock: 'Fixar', clear: 'Apagar', send: 'Abrir', eye: 'O olho está falando…', beat: 'Responda com o ritmo — curto e longo', wrong: 'O núcleo reiniciou.', left: 'Tentativas hoje: {n}', wait: 'O núcleo está fechado. Espere {t}', win: 'Acesso ao núcleo liberado', again: 'Mostrar de novo' },
-  tr: { h: 'Çekirdeğe dokunma', cold: 'Çekirdek dinliyor. 10 saniye dokunma.', touched: 'Sinyali ürküttün — baştan başla', look: 'Parazite bak…', ring: 'İşaretleri gözün altında hizala', lock: 'Sabitle', clear: 'Sil', send: 'Kır', eye: 'Göz konuşuyor…', beat: 'Ritimle yanıt ver — kısa ve uzun', wrong: 'Çekirdek yeniden başladı.', left: 'Bugün kalan deneme: {n}', wait: 'Çekirdek kilitli. Bekle: {t}', win: 'Çekirdeğe erişim açıldı', again: 'Tekrar göster' },
-  ar: { h: 'لا تلمس النواة', cold: 'النواة تُصغي. لا تلمسها لمدة 10 ثوانٍ.', touched: 'أخفت الإشارة — ابدأ من جديد', look: 'انظر إلى التشويش…', ring: 'اجعل الرموز تحت العين', lock: 'ثبّت', clear: 'امسح', send: 'افتح', eye: 'العين تتكلم…', beat: 'أجب بالإيقاع — قصير وطويل', wrong: 'أُعيد تشغيل النواة.', left: 'المحاولات المتبقية اليوم: {n}', wait: 'النواة مغلقة. انتظر {t}', win: 'تم فتح الوصول إلى النواة', again: 'أعد العرض' },
+  ru: { h: 'Не трогай ядро', cold: 'Ядро слушает. Не касайся его 10 секунд.', touched: 'Ты спугнул сигнал — начни заново', look: 'Смотри в помехи…', ring: 'Сведи знаки под оком', lock: 'Закрепить', clear: 'Стереть', send: 'Вскрыть', eye: 'Око говорит…', beat: 'Ответь ритмом — коротко и долго', wrong: 'Ядро перезагружено.', left: 'Попыток сегодня: {n}', wait: 'Ядро закрыто. Подожди {t}', win: 'Доступ к ядру открыт', again: 'Показать ещё раз', hint: 'Не все сигналы одинаково сильны.' },
+  en: { h: 'Don’t touch the core', cold: 'The core is listening. Don’t touch it for 10 seconds.', touched: 'You scared the signal — start again', look: 'Watch the noise…', ring: 'Align the signs under the eye', lock: 'Lock', clear: 'Clear', send: 'Crack', eye: 'The eye is speaking…', beat: 'Answer with the rhythm — short and long', wrong: 'The core has rebooted.', left: 'Tries left today: {n}', wait: 'The core is locked. Wait {t}', win: 'Core access granted', again: 'Show again', hint: 'Not all signals are equally strong.' },
+  uk: { h: 'Не чіпай ядро', cold: 'Ядро слухає. Не торкайся його 10 секунд.', touched: 'Ти сполохав сигнал — почни знову', look: 'Дивись у перешкоди…', ring: 'Зведи знаки під оком', lock: 'Закріпити', clear: 'Стерти', send: 'Зламати', eye: 'Око говорить…', beat: 'Відповідай ритмом — коротко й довго', wrong: 'Ядро перезавантажено.', left: 'Спроб сьогодні: {n}', wait: 'Ядро закрите. Зачекай {t}', win: 'Доступ до ядра відкрито', again: 'Показати ще раз', hint: 'Не всі сигнали однаково сильні.' },
+  es: { h: 'No toques el núcleo', cold: 'El núcleo escucha. No lo toques durante 10 segundos.', touched: 'Has asustado la señal: empieza de nuevo', look: 'Mira las interferencias…', ring: 'Alinea los signos bajo el ojo', lock: 'Fijar', clear: 'Borrar', send: 'Abrir', eye: 'El ojo habla…', beat: 'Responde con el ritmo: corto y largo', wrong: 'El núcleo se ha reiniciado.', left: 'Intentos hoy: {n}', wait: 'El núcleo está cerrado. Espera {t}', win: 'Acceso al núcleo concedido', again: 'Mostrar otra vez', hint: 'No todas las señales son igual de fuertes.' },
+  pt: { h: 'Não toque no núcleo', cold: 'O núcleo está ouvindo. Não toque nele por 10 segundos.', touched: 'Você assustou o sinal — comece de novo', look: 'Olhe as interferências…', ring: 'Alinhe os sinais sob o olho', lock: 'Fixar', clear: 'Apagar', send: 'Abrir', eye: 'O olho está falando…', beat: 'Responda com o ritmo — curto e longo', wrong: 'O núcleo reiniciou.', left: 'Tentativas hoje: {n}', wait: 'O núcleo está fechado. Espere {t}', win: 'Acesso ao núcleo liberado', again: 'Mostrar de novo', hint: 'Nem todos os sinais são igualmente fortes.' },
+  tr: { h: 'Çekirdeğe dokunma', cold: 'Çekirdek dinliyor. 10 saniye dokunma.', touched: 'Sinyali ürküttün — baştan başla', look: 'Parazite bak…', ring: 'İşaretleri gözün altında hizala', lock: 'Sabitle', clear: 'Sil', send: 'Kır', eye: 'Göz konuşuyor…', beat: 'Ritimle yanıt ver — kısa ve uzun', wrong: 'Çekirdek yeniden başladı.', left: 'Bugün kalan deneme: {n}', wait: 'Çekirdek kilitli. Bekle: {t}', win: 'Çekirdeğe erişim açıldı', again: 'Tekrar göster', hint: 'Sinyallerin hepsi aynı güçte değil.' },
+  ar: { h: 'لا تلمس النواة', cold: 'النواة تُصغي. لا تلمسها لمدة 10 ثوانٍ.', touched: 'أخفت الإشارة — ابدأ من جديد', look: 'انظر إلى التشويش…', ring: 'اجعل الرموز تحت العين', lock: 'ثبّت', clear: 'امسح', send: 'افتح', eye: 'العين تتكلم…', beat: 'أجب بالإيقاع — قصير وطويل', wrong: 'أُعيد تشغيل النواة.', left: 'المحاولات المتبقية اليوم: {n}', wait: 'النواة مغلقة. انتظر {t}', win: 'تم فتح الوصول إلى النواة', again: 'أعد العرض', hint: 'ليست كل الإشارات بالقوة نفسها.' },
 };
-const CY_QUIET_MS = 10000, CY_LONG_MS = 330, CY_BEATS = 5, CY_SIGNS = 4;
+const CY_QUIET_MS = 10000, CY_LONG_MS = 330, CY_BEATS = 3, CY_SIGNS = 4; // CYBERBEAT3-3012 (Олег): 3 касания, было 5; точное число берём из ритма сервера
 // 8 неоновых знаков (свои, рисуем кодом): поле 100×100
 const GLYPHS = [
   'M50 14 L86 80 L14 80 Z',
@@ -360,6 +360,7 @@ function CyberPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
   const [beats, setBeats] = useState([]);
   const [msg, setMsg] = useState('');
   const [lock, setLock] = useState(0);
+  const [hint, setHint] = useState(false);     // CYBERHINT-3012: намёк после трёх ошибок, решает сервер
   const alive = useRef(true), raf = useRef(0), t0 = useRef(0), flashes = useRef([]), rhythm = useRef([]), drag = useRef(null), press = useRef(0), ph = useRef('cold');
   ph.current = phase;
   useEffect(() => { alive.current = true; return () => { alive.current = false; cancelAnimationFrame(raf.current); }; }, []);
@@ -389,11 +390,11 @@ function CyberPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
   useEffect(() => { if (phase === 'cold' && !lock) listen(); }, [phase, lock]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const showFlashes = async () => {
-    setPhase('show'); setFlash(null);
+    setPhase('show'); setFlash(null); setMsg('');
     await sleep(700);
     for (const f of flashes.current) {
       if (!alive.current) return;
-      setFlash(f); buzz('light'); await sleep(480);
+      setFlash(f); buzz('light'); await sleep(950); // CYBERFIX-3012: было 480 — яркость не успевали сравнить
       setFlash(null); await sleep(300);
     }
     if (alive.current) { setLocks([]); setPhase('ring'); }
@@ -403,11 +404,16 @@ function CyberPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
       let j = await call({ skin: 'cyber', op: 'reveal' });
       if (j && j.error === 'cold') { await sleep(1200); j = await call({ skin: 'cyber', op: 'reveal' }); }
       if (!alive.current || locked(j)) return;
+      if (j && j.hint) setHint(true);
       if (j && j.solved) { win(); return; }
       if (!j || !j.ok) throw new Error('x');
       if (j.stage === 2) { rhythm.current = j.rhythm; showEye(); return; }
       flashes.current = j.flashes; showFlashes();
-    } catch { if (alive.current) { setMsg(T.err); setPhase('cold'); } }
+    } catch { // CYBERFIX-3012: фаза и так 'cold', эффект сам не сработает — отсчёт запускаем заново, иначе экран зависал
+      if (!alive.current) return;
+      setMsg(T.err); setPhase('cold'); setQuiet(0);
+      await sleep(1500); if (alive.current && ph.current === 'cold') listen();
+    }
   };
   const touchCore = (e) => {
     if (phase === 'cold') { e.preventDefault(); if (!lock) { buzz('rigid'); setMsg(C.touched); t0.current = performance.now(); setQuiet(0); } return; }
@@ -418,7 +424,7 @@ function CyberPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
     const long = performance.now() - press.current >= CY_LONG_MS ? 1 : 0;
     press.current = 0; setEyeOn(false); buzz(long ? 'heavy' : 'light');
     const b = [...beats, long]; setBeats(b);
-    if (b.length >= CY_BEATS) sendBeats(b);
+    if (b.length >= (rhythm.current.length || CY_BEATS)) sendBeats(b);
   };
 
   // 2) кольцо: тянем пальцем по кругу, знак под «оком» (сверху) закрепляем
@@ -428,6 +434,7 @@ function CyberPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
   const topGlyph = ((rot % 8) + 8) % 8;
   const lockOne = () => { if (phase !== 'ring' || locks.length >= CY_SIGNS) return; buzz('medium'); setLocks([...locks, topGlyph]); };
   const fail = async (j) => {
+    if (j.hint) setHint(true);
     buzz('bad'); setPhase('wrong'); setMsg(C.wrong + (j.left ? ' ' + C.left.replace('{n}', j.left) : ''));
     await sleep(1900); if (!alive.current) return;
     setLocks([]); setBeats([]); setRot(0);
@@ -483,7 +490,7 @@ function CyberPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
         {phase === 'cold' && <svg className="ncy-quiet" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" pathLength="1" style={{ strokeDashoffset: 1 - quiet }} /></svg>}
         <i className="ncy-noise" />
         <i className="ncy-eye" />
-        {flash && <Glyph g={flash.g} cls={flash.c ? 'is-cyan' : 'is-pink'} style={{ left: flash.x + '%', top: flash.y + '%', opacity: flash.l / 100 }} />}
+        {flash && <span className="ncy-flash" style={{ left: flash.x + '%', top: flash.y + '%' }}><Glyph g={flash.g} cls={flash.c ? 'is-cyan' : 'is-pink'} style={{ opacity: flash.l / 100 }} /></span>}
         {(phase === 'ring' || phase === 'check') && (
           <div className="ncy-ring" onPointerDown={ringDown} onPointerMove={ringMove} onPointerUp={ringUp} onPointerCancel={ringUp}>
             {Array.from({ length: 8 }, (_, i) => {
@@ -508,9 +515,9 @@ function CyberPuzzle({ T, lang, mintLabel, onMint, onSolved, onClose }) {
           </>
         )}
         {(phase === 'beat' || phase === 'check2' || phase === 'eye') && (
-          <div className="ncy-beats" dir="ltr">{Array.from({ length: CY_BEATS }, (_, i) => <span key={i} className={beats[i] == null ? '' : beats[i] ? 'is-long' : 'is-short'} />)}</div>
+          <div className="ncy-beats" dir="ltr">{Array.from({ length: rhythm.current.length || CY_BEATS }, (_, i) => <span key={i} className={beats[i] == null ? '' : beats[i] ? 'is-long' : 'is-short'} />)}</div>
         )}
-        <span className="npz-msg" aria-live="polite">{lock > 0 ? C.wait.replace('{t}', mmss(lock)) : msg || (phase === 'cold' ? C.cold : '')}</span>
+        <span className="npz-msg" aria-live="polite">{lock > 0 ? C.wait.replace('{t}', mmss(lock)) : msg || (phase === 'cold' ? C.cold : hint && (phase === 'show' || phase === 'ring') ? C.hint : '')}</span>
         {phase === 'win' && <><button type="button" className="tp-mint-go" onClick={onMint}>{mintLabel}</button><button type="button" className="tp-mint-later" onClick={onClose}>{T.later}</button></>}
       </div>
     </div>

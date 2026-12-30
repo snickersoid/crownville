@@ -17,7 +17,9 @@
 .ncy-g { position: absolute; width: 22%; height: 22%; margin: -11% 0 0 -11%; fill: none; stroke-width: 7; stroke-linecap: round; stroke-linejoin: round; pointer-events: none; }
 .ncy-g.is-cyan { stroke: #00e5ff; filter: drop-shadow(0 0 6px #00e5ff); }
 .ncy-g.is-pink { stroke: #ff2bd6; filter: drop-shadow(0 0 6px #ff2bd6); }
-.ncy-core > .ncy-g { animation: ncyFlash .48s ease-out both; }
+/* CYBERFIX-3012: знак всегда на одинаковой тёмной подложке, иначе ядро за ним искажает яркость */
+.ncy-flash { position: absolute; width: 34%; height: 34%; margin: -17% 0 0 -17%; border-radius: 50%; background: #05040f; box-shadow: 0 0 0 1.5px rgba(150, 140, 200, .35); pointer-events: none; animation: ncyFlash .3s ease-out both; }
+.ncy-flash .ncy-g { left: 50%; top: 50%; width: 62%; height: 62%; margin: -31% 0 0 -31%; }
 @keyframes ncyFlash { 0% { transform: scale(.6) } 25% { transform: scale(1.1) } 100% { transform: scale(1) } }
 .ncy-ring { position: absolute; inset: 0; touch-action: none; cursor: grab; }
 .ncy-ring .ncy-g { left: 50%; top: 50%; width: 15%; height: 15%; margin: -7.5% 0 0 -7.5%; stroke: rgba(0, 229, 255, .55); transition: transform .18s; }
