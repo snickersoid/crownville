@@ -1,3 +1,4 @@
+// LAMP50-3112: фонд = половина потраченных CROWN.
 // LAMPFUND-1912: подраздел «Лампа джина» в разделе «Король» (Олег 19.12.2026). Данные: GET /api/lamp-fund/state (server/routes/lamp-fund.js).
 import { trx } from '../i18n/tx.js';
 import { useState, useEffect, useCallback, useRef } from 'react';
@@ -6,13 +7,13 @@ import { useT } from '../i18n';
 const TX = {
   ru: {
     title: 'Лампа джина', sub: 'NFT «Стамбул»', lamps: 'ламп', open: 'Подробнее', close: 'Свернуть',
-    intro: "Лампа Аладдина исполняет желания: джинн делит между владельцами 10 ламп «Стамбул» половину дохода платформы от Royal Tap.",
+    intro: "Лампа Аладдина исполняет желания: джинн делит между владельцами 10 ламп «Стамбул» половину CROWN, потраченных в Royal Tap.",
     total: 'Покупки в Royal Tap', pool: "Фонд ламп", day: 'За 24 ч', accrued: 'Уже начислено лампам',
     seats: 'Места ламп', place: 'Место', share: 'Доля', free: 'свободно', you: 'ты', est: '≈ из всех покупок', got: 'начислено',
     rulesT: 'Как это работает',
     rules: [
       "Лампу можно сминтить, только когда у тебя есть все 6 NFT скинов.",
-      "Половина дохода платформы от Royal Tap идёт в фонд ламп: 60% — трём первым лампам (50/30/20), 40% — остальным поровну.",
+      "Половина потраченных в Royal Tap CROWN (с покупок за GRAM - половина дохода платформы) идёт в фонд ламп: 60% — трём первым лампам (50/30/20), 40% — остальным поровну.",
       "Раздача раз в неделю, в понедельник 00:00 МСК, в CROWN.",
       "Доля несобранной лампы копится и достанется тому, кто её соберёт. Без полного набора NFT лампа на паузе.",
     ],
@@ -24,13 +25,13 @@ const TX = {
   },
   en: {
     title: "Genie's Lamp", sub: 'NFT "Istanbul"', lamps: 'lamps', open: 'Details', close: 'Collapse',
-    intro: "Aladdin's lamp grants wishes: the genie shares half of the platform's Royal Tap income among the owners of the 10 Istanbul lamps.",
+    intro: "Aladdin's lamp grants wishes: the genie shares half of the CROWN spent in Royal Tap among the owners of the 10 Istanbul lamps.",
     total: 'Royal Tap purchases', pool: "Lamp fund", day: 'Last 24h', accrued: 'Already credited to lamps',
     seats: 'Lamp seats', place: 'Place', share: 'Share', free: 'free', you: 'you', est: '≈ of all purchases', got: 'credited',
     rulesT: 'How it works',
     rules: [
       "You can mint a lamp only when you hold all 6 skin NFTs.",
-      "Half of the platform's Royal Tap income goes to the lamp fund: 60% to the first three lamps (50/30/20), 40% shared equally by the rest.",
+      "Half of the CROWN spent in Royal Tap (for GRAM purchases, half of the platform's income) goes to the lamp fund: 60% to the first three lamps (50/30/20), 40% shared equally by the rest.",
       "Payout once a week, Monday 00:00 Moscow time, in CROWN.",
       "An uncollected lamp's share is saved for whoever collects it. Without the full NFT set a lamp is paused.",
     ],
@@ -42,13 +43,13 @@ const TX = {
   },
   uk: {
     title: 'Лампа джина', sub: 'NFT «Стамбул»', lamps: 'ламп', open: 'Докладніше', close: 'Згорнути',
-    intro: "Лампа Аладдіна виконує бажання: джин ділить між власниками 10 ламп «Стамбул» половину доходу платформи від Royal Tap.",
+    intro: "Лампа Аладдіна виконує бажання: джин ділить між власниками 10 ламп «Стамбул» половину CROWN, витрачених у Royal Tap.",
     total: 'Покупки в Royal Tap', pool: "Фонд ламп", day: 'За 24 год', accrued: 'Вже нараховано лампам',
     seats: 'Місця ламп', place: 'Місце', share: 'Частка', free: 'вільно', you: 'ти', est: '≈ з усіх покупок', got: 'нараховано',
     rulesT: 'Як це працює',
     rules: [
       "Лампу можна змінтити, лише коли в тебе є всі 6 NFT скинів.",
-      "Половина доходу платформи від Royal Tap іде у фонд ламп: 60% — трьом першим лампам (50/30/20), 40% — решті порівну.",
+      "Половина витрачених у Royal Tap CROWN (з покупок за GRAM - половина доходу платформи) іде у фонд ламп: 60% — трьом першим лампам (50/30/20), 40% — решті порівну.",
       "Роздача раз на тиждень, у понеділок 00:00 за Москвою, у CROWN.",
       "Частка незібраної лампи копиться і дістанеться тому, хто її збере. Без повного набору NFT лампа на паузі.",
     ],
@@ -60,13 +61,13 @@ const TX = {
   },
   es: {
     title: 'Lámpara del genio', sub: 'NFT «Estambul»', lamps: 'lámparas', open: 'Detalles', close: 'Ocultar',
-    intro: "La lámpara de Aladino concede deseos: el genio reparte la mitad de los ingresos de la plataforma en Royal Tap entre los dueños de las 10 lámparas Estambul.",
+    intro: "La lámpara de Aladino concede deseos: el genio reparte la mitad de los CROWN gastados en Royal Tap entre los dueños de las 10 lámparas Estambul.",
     total: 'Compras en Royal Tap', pool: "Fondo de lámparas", day: 'Últimas 24 h', accrued: 'Ya acreditado a lámparas',
     seats: 'Puestos', place: 'Puesto', share: 'Parte', free: 'libre', you: 'tú', est: '≈ de todas las compras', got: 'acreditado',
     rulesT: 'Cómo funciona',
     rules: [
       "Solo puedes mintear una lámpara cuando tienes los 6 NFT de skins.",
-      "La mitad de los ingresos de la plataforma en Royal Tap va al fondo: 60% a las tres primeras lámparas (50/30/20), 40% a partes iguales entre el resto.",
+      "La mitad de los CROWN gastados en Royal Tap (en compras con GRAM, la mitad de los ingresos de la plataforma) va al fondo: 60% a las tres primeras lámparas (50/30/20), 40% a partes iguales entre el resto.",
       "Reparto una vez por semana, lunes 00:00 (hora de Moscú), en CROWN.",
       "La parte de una lámpara sin dueño se guarda para quien la reúna. Sin el set completo de NFT la lámpara queda en pausa.",
     ],
@@ -78,13 +79,13 @@ const TX = {
   },
   pt: {
     title: 'Lâmpada do gênio', sub: 'NFT «Istambul»', lamps: 'lâmpadas', open: 'Detalhes', close: 'Recolher',
-    intro: "A lâmpada de Aladim realiza desejos: o gênio divide metade da receita da plataforma no Royal Tap entre os donos das 10 lâmpadas Istambul.",
+    intro: "A lâmpada de Aladim realiza desejos: o gênio divide metade dos CROWN gastos no Royal Tap entre os donos das 10 lâmpadas Istambul.",
     total: 'Compras no Royal Tap', pool: "Fundo das lâmpadas", day: 'Últimas 24 h', accrued: 'Já creditado às lâmpadas',
     seats: 'Lugares', place: 'Lugar', share: 'Parte', free: 'livre', you: 'você', est: '≈ de todas as compras', got: 'creditado',
     rulesT: 'Como funciona',
     rules: [
       "Você só pode mintar uma lâmpada quando tiver os 6 NFTs de skins.",
-      "Metade da receita da plataforma no Royal Tap vai para o fundo: 60% para as três primeiras lâmpadas (50/30/20), 40% igualmente entre as demais.",
+      "Metade dos CROWN gastos no Royal Tap (nas compras com GRAM, metade da receita da plataforma) vai para o fundo: 60% para as três primeiras lâmpadas (50/30/20), 40% igualmente entre as demais.",
       "Distribuição uma vez por semana, segunda 00:00 (horário de Moscou), em CROWN.",
       "A parte de uma lâmpada sem dono fica guardada para quem a reunir. Sem o conjunto completo de NFTs a lâmpada fica em pausa.",
     ],
@@ -96,13 +97,13 @@ const TX = {
   },
   tr: {
     title: 'Cin Lambası', sub: 'NFT «İstanbul»', lamps: 'lamba', open: 'Ayrıntılar', close: 'Kapat',
-    intro: "Alaaddin'in lambası dilek gerçekleştirir: cin, platformun Royal Tap gelirinin yarısını 10 İstanbul lambasının sahipleri arasında paylaştırır.",
+    intro: "Alaaddin'in lambası dilek gerçekleştirir: cin, Royal Tap'te harcanan CROWN'un yarısını 10 İstanbul lambasının sahipleri arasında paylaştırır.",
     total: 'Royal Tap alımları', pool: "Lamba fonu", day: 'Son 24 saat', accrued: 'Lambalara yazılan',
     seats: 'Lamba yerleri', place: 'Sıra', share: 'Pay', free: 'boş', you: 'sen', est: '≈ tüm alımlardan', got: 'yazıldı',
     rulesT: 'Nasıl çalışır',
     rules: [
       "Lambayı ancak 6 skin NFT'sinin hepsine sahipken mint edebilirsin.",
-      "Platformun Royal Tap gelirinin yarısı lamba fonuna gider: %60 ilk üç lambaya (50/30/20), %40 diğerlerine eşit.",
+      "Royal Tap'te harcanan CROWN'un yarısı (GRAM alımlarında platform gelirinin yarısı) lamba fonuna gider: %60 ilk üç lambaya (50/30/20), %40 diğerlerine eşit.",
       "Dağıtım haftada bir, pazartesi 00:00 (Moskova saati), CROWN ile.",
       "Toplanmamış lambanın payı birikir ve onu toplayana kalır. Tam NFT seti yoksa lamba duraklatılır.",
     ],
@@ -114,13 +115,13 @@ const TX = {
   },
   ar: {
     title: 'مصباح الجني', sub: 'NFT «إسطنبول»', lamps: 'مصابيح', open: 'التفاصيل', close: 'إخفاء',
-    intro: "مصباح علاء الدين يحقق الأمنيات: يقسم الجني نصف دخل المنصة من Royal Tap بين مالكي مصابيح إسطنبول العشرة.",
+    intro: "مصباح علاء الدين يحقق الأمنيات: يقسم الجني نصف عملات CROWN المنفقة في Royal Tap بين مالكي مصابيح إسطنبول العشرة.",
     total: 'مشتريات Royal Tap', pool: "صندوق المصابيح", day: 'آخر 24 ساعة', accrued: 'المقيّد للمصابيح',
     seats: 'مقاعد المصابيح', place: 'المركز', share: 'الحصة', free: 'شاغر', you: 'أنت', est: '≈ من كل المشتريات', got: 'مقيّد',
     rulesT: 'كيف يعمل',
     rules: [
       "لا يمكنك سكّ المصباح إلا عندما تملك كل الـ NFT الستة للسكنات.",
-      "نصف دخل المنصة من Royal Tap يذهب إلى صندوق المصابيح: 60% لأول ثلاثة مصابيح (50/30/20) و40% بالتساوي للبقية.",
+      "نصف عملات CROWN المنفقة في Royal Tap (وفي مشتريات GRAM نصف دخل المنصة) يذهب إلى صندوق المصابيح: 60% لأول ثلاثة مصابيح (50/30/20) و40% بالتساوي للبقية.",
       "التوزيع مرة في الأسبوع، الاثنين 00:00 بتوقيت موسكو، بـ CROWN.",
       "حصة المصباح غير المجموع تُدّخر لمن يجمعه. بدون مجموعة NFT كاملة يتوقف المصباح.",
     ],
