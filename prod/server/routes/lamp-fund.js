@@ -17,7 +17,8 @@ import db from '../db.js';
 import { followStatus, followEnabled } from '../nft-skins-follow.js';
 
 const SEATS = 10;
-const FUND_OF_PLATFORM = 0.5; // фонд ламп = половина дохода платформы (поправка 19.12)
+const FUND_OF_PLATFORM = 0.5; // GRAM: фонд ламп = половина дохода платформы (поправка 19.12)
+const FUND_OF_CROWN = 0.5; // LAMP50-3112 (Олег 31.12): фонд = 50% ВСЕХ потраченных CROWN; сжигание 25% идёт из доли игры
 const SKIN_PLATFORM = { gram: 0.5, crown: 0.75 }; // доля платформы у скинов — как у бустов Royal Tap
 const TOP_W = [0.5, 0.3, 0.2];
 const TOP_PART = 0.6; // 60% фонда — топ-3 (50/30/20), 40% — места 4–10 поровну
@@ -77,12 +78,12 @@ async function scan() {
 
 // crown — вся покупка в CROWN; platform — что по факту осталось платформе, в CROWN.
 const BOOSTS_SQL = `
-SELECT l.at,
+SELECT l.at, l.pay,
   CASE WHEN l.pay='crown' THEN l.amount_nano/1e9 ELSE o.gram_nano/1e9 * COALESCE(o.rate,0) END AS crown,
   CASE WHEN l.pay='crown' THEN l.treasury_nano/1e9 ELSE l.team_nano/1e9 * COALESCE(o.rate,0) END AS platform
   FROM tapper_boost_ledger l JOIN tapper_boost_orders o USING (qid) WHERE NOT l.sim`;
 const SKINS_SQL = `
-SELECT at, crown, crown * CASE WHEN pay_in='crown' THEN ${SKIN_PLATFORM.crown} ELSE ${SKIN_PLATFORM.gram} END AS platform FROM (
+SELECT at, pay_in AS pay, crown, crown * CASE WHEN pay_in='crown' THEN ${SKIN_PLATFORM.crown} ELSE ${SKIN_PLATFORM.gram} END AS platform FROM (
   SELECT sp.created_at AS at, sp.pay_in, CASE WHEN sp.pay_in='crown' THEN sp.paid
     ELSE COALESCE(NULLIF(sp.crown,0), sp.gram * (SELECT o.rate FROM tapper_boost_orders o WHERE o.rate > 0
       ORDER BY abs(extract(epoch FROM o.created_at - sp.created_at)) LIMIT 1), 0) END AS crown
@@ -156,7 +157,7 @@ async function compute(demo, me) {
   for (const row of rows) {
     const amt = Number(row.crown) || 0, plat = Math.max(0, Number(row.platform) || 0), t = new Date(row.at).getTime();
     if (!(amt > 0)) continue;
-    const f = plat * FUND_OF_PLATFORM;
+    const f = row.pay === 'crown' ? amt * FUND_OF_CROWN : plat * FUND_OF_PLATFORM;
     total += amt; platform += plat; fund += f;
     recent.push({ at: t, fund: f, pay: row.pay || null });
     if (t >= lastClose) { cur += f; continue; }
